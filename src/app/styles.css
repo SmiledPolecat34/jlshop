@@ -734,13 +734,6 @@ label {
 .detail-image {
   aspect-ratio: 1;
 }
-.detail-image .product-photo {
-  padding: 5%;
-  transition: transform 0.25s ease;
-}
-.detail-image.zoomed .product-photo {
-  transform: scale(1.55);
-}
 .gallery-controls {
   display: flex;
   gap: 8px;

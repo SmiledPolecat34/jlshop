@@ -395,9 +395,10 @@ test('menu et panier plein écran, filtres accessibles après défilement sur mo
   await expect(toggle).toBeFocused();
 });
 
-test('le maillot rétro Brésil 2002 ouvre une galerie Wix locale', async ({
+test('la galerie Wix affiche un aperçu et suit la souris ou le clavier en zoom', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const product = products.find(
     (item) => item.sourceUrl && /bresil.*2002/i.test(item.sourceUrl),
   );
@@ -405,9 +406,62 @@ test('le maillot rétro Brésil 2002 ouvre une galerie Wix locale', async ({
   await page.goto('/produit/' + product!.id);
   const image = page.locator('.detail-image img');
   await expect(image).toHaveAttribute('src', product!.gallery![0]);
+  const secondPhoto = page.getByRole('button', { name: 'Photo 2', exact: true });
+  await secondPhoto.hover();
+  await expect(image).toHaveAttribute('src', product!.gallery![1]);
+  await expect(secondPhoto).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('heading', { name: product!.name, exact: true }).hover();
+  await expect(image).toHaveAttribute('src', product!.gallery![0]);
   await page.getByRole('button', { name: 'Photo suivante' }).click();
   await expect(image).toHaveAttribute('src', product!.gallery![1]);
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
+
+  const zoom = page.getByRole('button', { name: 'Agrandir le maillot' });
+  await zoom.press('Enter');
+  const viewport = page.getByRole('group', { name: /Image agrandie/ });
+  const photo = viewport.locator('.gallery-photo');
+  await expect(viewport).toBeFocused();
+  await expect(photo).toHaveCSS('transform', 'matrix(1.55, 0, 0, 1.55, 0, 0)');
+  await viewport.press('ArrowRight');
+  await expect(photo).toHaveAttribute('style', /transform-origin: 62% 50%/);
+  const bounds = (await viewport.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width * 0.8, bounds.y + bounds.height * 0.25);
+  const pan = await photo.evaluate((element) => (element as HTMLElement).style.transformOrigin);
+  expect(parseFloat(pan)).toBeCloseTo(80, 0);
+  await viewport.press('Escape');
+  await expect(zoom).toBeFocused();
+  await expect(page.locator('.detail-image')).not.toHaveClass(/zoomed/);
+});
+
+test.describe('galerie tactile', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('le doigt déplace la photo agrandie', async ({ context, page }) => {
+    const product = products.find((item) => item.sourceUrl && /bresil.*2002/i.test(item.sourceUrl));
+    await page.goto('/produit/' + product!.id);
+    await page.getByRole('button', { name: 'Photo 2', exact: true }).tap();
+    await expect(page.locator('.detail-image img')).toHaveAttribute('src', product!.gallery![1]);
+    await page.getByRole('button', { name: 'Agrandir le maillot' }).tap();
+    const viewport = page.locator('.gallery-viewport');
+    const bounds = (await viewport.boundingBox())!;
+    const x = Math.round(bounds.x + bounds.width / 2);
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: x - 65, y: y - 40 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const pan = await viewport.locator('.gallery-photo').evaluate((element) => {
+      return (element as HTMLElement).style.transformOrigin.split(' ').map(parseFloat);
+    });
+    expect(pan[0]).toBeGreaterThan(50);
+    expect(pan[1]).toBeGreaterThan(50);
+  });
 });

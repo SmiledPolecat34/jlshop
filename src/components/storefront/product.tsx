@@ -4,7 +4,6 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  ChevronLeft,
   ChevronRight,
   Home,
   Minus,
@@ -15,17 +14,15 @@ import {
   ShoppingBag,
   Shirt,
   Truck,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
 import type { StoreConfig } from '@/commerce/config';
-import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
-import { FavoriteButton, ProductGrid } from './catalog';
+import { ProductGrid } from './catalog';
+import { ProductGallery } from './product-gallery';
 import { ShopDialog } from './overlays';
 import { SizeDrawer } from './size-drawer';
 
@@ -175,17 +172,6 @@ export function ProductPage({
   const [withName, setWithName] = useState(false);
   const [withNumber, setWithNumber] = useState(false);
   const [added, setAdded] = useState(false);
-  const [detail, setDetail] = useState(false);
-  const [index, setIndex] = useState(0);
-  const photos = product.gallery?.length
-    ? product.gallery
-    : product.image
-      ? [product.image]
-      : [];
-  const showPhoto = (target: number) => {
-    setIndex((target + photos.length) % photos.length);
-    setDetail(false);
-  };
   const [guide, setGuide] = useState<'advisor' | 'table' | null>(null);
   const [sizeAlert, setSizeAlert] = useState(0);
   const sizes = useRef<HTMLDivElement>(null);
@@ -249,83 +235,10 @@ export function ProductPage({
         <span aria-current="page">{product.name}</span>
       </Crumb>
       <div className="product-detail">
-        <div className="product-gallery">
-          <div className={'detail-image ' + (detail ? 'zoomed' : '')}>
-            <ProductImage
-              product={{ ...product, image: photos[index] ?? product.image }}
-              priority
-            />
-            {config.features.favorites && <FavoriteButton product={product} />}
-            {photos.length > 0 && (
-              <>
-                <span className="gallery-count" aria-hidden="true">
-                  {index + 1} / {photos.length}
-                </span>
-                {photos.length > 1 && (
-                  <>
-                    <button
-                      className="icon gallery-arrow prev"
-                      type="button"
-                      aria-label="Photo précédente"
-                      onClick={() => showPhoto(index - 1)}
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button
-                      className="icon gallery-arrow next"
-                      type="button"
-                      aria-label="Photo suivante"
-                      onClick={() => showPhoto(index + 1)}
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </>
-                )}
-                <button
-                  className="icon gallery-zoom"
-                  type="button"
-                  aria-label={
-                    detail ? 'Revenir à la vue générale' : 'Agrandir le maillot'
-                  }
-                  aria-pressed={detail}
-                  onClick={() => setDetail(!detail)}
-                >
-                  {detail ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
-                </button>
-              </>
-            )}
-          </div>
-          {photos.length > 1 && (
-            <div className="gallery-controls">
-              {photos.map((photo, number) => (
-                <button
-                  key={photo}
-                  type="button"
-                  className="gallery-thumb"
-                  aria-label={'Photo ' + (number + 1)}
-                  aria-pressed={index === number}
-                  onClick={() => showPhoto(number)}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{ backgroundImage: 'url(' + photo + ')' }}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-          {product.imageIllustrative && (
-            <p className="photo-note">
-              Photo d’illustration. Le modèle ou la saison photographiés peuvent
-              différer.{' '}
-              {product.imageSourceId && (
-                <Link href={'/credits-photos#photo-' + product.imageSourceId}>
-                  Crédit photo
-                </Link>
-              )}
-            </p>
-          )}
-        </div>
+        <ProductGallery
+          product={product}
+          favorites={config.features.favorites}
+        />
         <div className="product-description">
           <h1>{product.name}</h1>
           <p className="eyebrow product-kicker">
