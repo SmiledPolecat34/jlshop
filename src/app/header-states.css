@@ -1,0 +1,139 @@
+/* ------------------------------------------------------------------
+   En-tête : mode réduit après un certain défilement, pastille favoris
+   et message de confirmation lors d'un ajout ou d'un retrait.
+------------------------------------------------------------------- */
+@keyframes fav-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+@media (min-width: 1051px) {
+  .shop-header .header-inner {
+    width: min(1420px, calc(100% - 112px));
+  }
+
+  .shop-header.is-scrolled .header-inner {
+    width: min(1120px, calc(100% - 112px));
+    height: 54px;
+    padding: 0 8px 0 20px;
+    box-shadow: 0 10px 28px #0a0f1a33;
+  }
+
+  .shop-header.is-scrolled .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .shop-header.is-scrolled .header-brand .brand {
+    font-size: 1.45rem;
+  }
+
+  .shop-header.is-scrolled .shop-nav {
+    gap: 0;
+    font-size: 0.8125rem;
+  }
+
+  .shop-header.is-scrolled .shop-nav > a,
+  .shop-header.is-scrolled .shop-nav .mega-item > a,
+  .shop-header.is-scrolled .header-popover > summary {
+    padding: 7px 10px;
+  }
+
+  .shop-header.is-scrolled .header-actions .icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .shop-header.is-scrolled .header-actions .bag-icon {
+    width: auto;
+    min-width: 0;
+    height: 38px;
+    gap: 8px;
+    margin-left: 4px;
+    padding: 0 7px 0 13px;
+  }
+
+  .shop-header.is-scrolled .header-actions .bag-icon b {
+    display: none;
+  }
+
+  .shop-header.is-scrolled .header-actions .bag-icon .cart-count {
+    min-width: 24px;
+    height: 24px;
+    line-height: 24px;
+  }
+}
+
+@media (min-width: 1051px) and (max-width: 1239px) {
+  .shop-header.is-scrolled .header-inner {
+    width: calc(100% - 112px);
+  }
+}
+
+.shop-header .header-actions .fav-count {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: #3d7fad;
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1;
+  box-sizing: content-box;
+}
+
+.shop-header .header-actions .fav-count.is-bump {
+  animation: header-bump 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.fav-toast {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-radius: 99px;
+  background: #0a0f1a;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 14px 34px #0a0f1a52;
+  animation: fav-toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.fav-toast a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fav-toast a:hover {
+  color: #3d7fad;
+}
+
+@media (max-width: 480px) {
+  .fav-toast {
+    right: 12px !important;
+    left: 12px;
+    justify-content: space-between;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fav-toast,
+  .shop-header .header-actions .fav-count.is-bump {
+    animation: none !important;
+  }
+}

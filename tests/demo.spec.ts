@@ -18,7 +18,8 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
     .last()
     .click();
   await page.getByText('M', { exact: true }).click();
-  await page.getByLabel('Ajouter un flocage').check();
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Ajouter un numéro').check();
   await page.getByLabel('Nom', { exact: true }).fill('DEMO');
   await page.getByLabel('Numéro', { exact: true }).fill('10');
   await page.getByRole('button', { name: 'Ajouter au panier' }).click();
@@ -52,13 +53,26 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
     'GOFOFR20261201',
   );
   await expect(page.getByTitle('Prévisualisation du bordereau')).toBeVisible();
+  await expect(page.getByLabel('Nom du destinataire')).toHaveValue(
+    'Camille Martin',
+  );
+  await expect(page.getByLabel('Code postal', { exact: true })).toHaveValue(
+    '75011',
+  );
   await page.getByLabel('Référence commande').fill(id);
+  await expect(
+    page.getByText('Correspondance incertaine.', { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel('Commande à associer').selectOption(id);
   await page.getByRole('button', { name: 'Valider l’expédition' }).click();
   await page.getByRole('button', { name: 'Simuler la notification' }).click();
   await expect(page.getByText(/Notification simulée/)).toBeVisible();
   await page.getByRole('link', { name: 'Voir le suivi client' }).click();
   await expect(page.getByText('GOFO · GOFOFR20261201')).toBeVisible();
   await expect(page.getByText('Expédiée')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Suivi chez GOFO' }),
+  ).toHaveAttribute('href', 'https://www.gofo.com/fr/tracking-results/');
 });
 
 test('catalogue assisté par lots et configuration persistante', async ({
@@ -112,8 +126,14 @@ for (const width of [375, 430, 768, 1440, 1920]) {
       await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 });
       for (const [name, path] of [
         ['boutique', '/'],
+        ['catalogue', '/catalogue'],
+        ['nations', '/catalogue?collection=Nations'],
+        ['produit', '/produit/psg-domicile'],
         ['administration', '/admin/commandes'],
         ['configuration', '/admin/settings/storefront'],
+        ['fournisseurs', '/admin/fournisseurs'],
+        ['expeditions', '/admin/expeditions'],
+        ['assistant', '/admin/catalog-assistant'],
       ]) {
         await page.goto(path);
         await expect(
@@ -122,8 +142,25 @@ for (const width of [375, 430, 768, 1440, 1920]) {
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
-        if (name !== 'configuration' && [375, 1440].includes(width)) {
-          await page.evaluate(() => document.fonts.ready);
+        if (
+          [
+            'boutique',
+            'administration',
+            'produit',
+            'catalogue',
+            'nations',
+          ].includes(name) &&
+          [375, 1440].includes(width)
+        ) {
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.all(
+              [...document.images].map((image) => {
+                image.loading = 'eager';
+                return image.decode();
+              }),
+            );
+          });
           await page.screenshot({
             path: info.outputPath(name + '-' + width + '.png'),
             fullPage: true,

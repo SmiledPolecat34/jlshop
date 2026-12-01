@@ -17,32 +17,41 @@ Sans installation globale de pnpm, préfixer les commandes par `npx --yes`. Ouvr
 
 | Route | Démonstration |
 | --- | --- |
-| `/` et `/catalogue` | Collections, filtres, recherche, favoris et fiches produit |
-| `/panier` et `/commande` | Quantités, flocage, totaux et confirmation fictive |
-| `/suivi` | Consultation par référence, dont `JL-1001` |
+| `/` et `/catalogue` | Sélection de maillots, navigation persistante, filtres latéraux sur ordinateur, recherche avec aperçus, favoris et fiches avec zoom |
+| `/catalogue?collection=Nations` | Sélection par pays et filtre de navigation par région |
+| `/panier` et `/commande` | Aperçu du panier depuis la navigation, quantités, flocage, totaux et confirmation fictive |
+| `/suivi` | Consultation par référence, dont `JL-1001`, copie du numéro et lien vers le transporteur |
 | `/admin/commandes` | Détail, sélections groupées, préparation par fournisseur et confirmation de transmission |
-| `/admin/expeditions` | Exemple GOFO, import et lecture locale de PDF, saisie manuelle, suivi et notification simulée |
-| `/admin/catalog-assistant` | Recherche locale avec **PSG domicile**, comparaison, format carré WebP et import simulé |
-| `/admin/settings/storefront` | Identité, contenu des sections, ordre, aperçu et activation des fonctionnalités |
+| `/admin/fournisseurs` | Ajout, édition, suppression, numéro WhatsApp fictif et attribution de produits |
+| `/admin/expeditions` | Exemple GOFO, extraction PDF locale, rapprochement par référence, nom et code postal, puis validation et notification simulées |
+| `/admin/catalog-assistant` | Bibliothèque multiclub, filtre par équipe, traitement par lot, comparaison côte à côte ou au curseur et import WebP simulé |
+| `/admin/settings/storefront` | Identité, maillots mis en avant, sections, ordre, aperçu et activation des fonctionnalités |
+| `/credits-photos` | Provenance, auteur et licence des photos de démonstration |
 
-Le fichier [bordereau d’exemple](public/bordereau-gofo-demo.pdf) contient la référence JL-1001. La lecture PDF examine le texte des cinq premières pages. Les scans nécessitent une saisie manuelle. Toutes les modifications utilisent la clé locale `jlshop-demo-v1`. Une nouvelle fenêtre de navigation privée permet de retrouver les données initiales.
+Le [bordereau d’exemple](public/bordereau-gofo-demo.pdf) contient JL-1001, Camille Martin et 75011. Une référence exacte sans indice contradictoire ou un couple nom–code postal unique produit une suggestion. La validation reste manuelle. En cas d’homonymie, de données contradictoires ou d’indice insuffisant, le gestionnaire choisit lui-même la commande. La lecture PDF examine les cinq premières pages de texte. Les scans nécessitent une saisie manuelle. Les liens de suivi ouvrent les portails des transporteurs, où le numéro peut être collé.
+
+Les nouveaux paniers et commandes utilisent l’association fournisseur en vigueur à la validation. La suppression désassocie les produits pour les futurs achats et préserve l’historique des commandes. Le numéro WhatsApp est stocké au format international et sert à la simulation locale.
+
+Toutes les modifications utilisent la clé locale `jlshop-demo-v1`. Les données existantes sont conservées lors du chargement. Une nouvelle fenêtre de navigation privée permet de retrouver les données initiales.
 
 ## Organisation
 
 - `src/app` contient les routes Next.js App Router, la métadonnée robots et les styles de la boutique.
-- `src/components` contient l’interface et le registre de sections d’accueil. Les composants partagés affichent les produits et les éléments de marque.
+- `src/components/storefront/` regroupe navigation, accueil, catalogue, fiches, panier et suivi. `src/components/admin/` contient les écrans de gestion spécialisés. Les points d’entrée de l’interface restent `storefront.tsx` et `admin.tsx`.
 - `src/commerce/data.ts` contient les types, données fictives et calculs de prix.
-- `src/commerce/store.ts` fournit les opérations de démonstration et la persistance Zustand.
-- `src/commerce/config.ts` définit le schéma Zod, les paramètres par défaut et le contrat de configuration.
-- `src/commerce/shipping.ts` gère la lecture locale du bordereau et les rapprochements de références.
+- `src/commerce/services.ts` définit les contrats TypeScript et les services Mock du catalogue, des commandes et des fournisseurs. `src/commerce/store.ts` reste propriétaire de l’état et de la persistance Zustand.
+- `src/commerce/config.ts` définit le schéma Zod et la configuration active. `src/commerce/store-content.ts` centralise les mises en avant, collections, liens de championnat et textes d’accueil.
+- `src/commerce/shipping.ts` gère la lecture PDF locale, le rapprochement et les liens transporteurs. `catalog-query.ts`, `photos.ts` et `image-processing.ts` gèrent la recherche, la provenance et le format des photos.
 
-Le logo et les deux photos PSG proviennent des fichiers fournis. Les autres modèles utilisent des silhouettes temporaires. Les catégories et plusieurs noms de produits viennent du [catalogue Wix de JLSHOP](https://jlsh00p.wixsite.com/jlshop). Les accueils de Wix et de [CentralMaillot](https://centralmaillot.com/) ont été consultés en tailles ordinateur et mobile. La direction graphique est propre à JLSHOP.
+Le logo, les deux photos PSG et les douze visuels de la planche proviennent des fichiers fournis. La planche a été découpée dans `public/images/collection-fournie`. Les 14 visuels du catalogue sont présentés sur fond blanc au format carré de 800 × 800 px. Les photos d’archive restent disponibles dans l’assistant avec leurs licences. [Crédits et licences des photos](docs/photo-sources.md)
+
+L’accueil, le catalogue et une fiche de CentralMaillot ont été comparés sur ordinateur et mobile. La direction graphique de la maquette reste propre à JLSHOP. [CentralMaillot](https://centralmaillot.com/)
 
 ## Réutilisation et intégrations futures
 
 Créer ultérieurement un dépôt GitHub Template `commerce-starter` à partir de ce code. Remplacer les images de `public/images`, les données de `src/commerce/data.ts` et `defaultConfig`. Enregistrer les variantes d’interface dans les composants, puis vérifier les sections et fonctionnalités activées. Modifier le nom du paquet et la clé de stockage avant de créer une autre boutique sur la même origine.
 
-Pour une intégration Shopify, connecter la Storefront API au catalogue et aux collections, puis remplacer le panier local par Shopify Cart et sa redirection Checkout. Placer l’Admin GraphQL API et la vérification des signatures des webhooks derrière des routes serveur authentifiées. Utiliser Customer Account API pour les historiques et le suivi. Utiliser les métachamps et métaobjets comme sources de configuration selon les besoins. Une future intégration WhatsApp peut encoder le texte du brouillon dans un lien Click to Chat fourni pour le numéro vérifié du fournisseur. Aucune clé ni endpoint commercial n’est nécessaire à la maquette.
+Pour une intégration Shopify, implémenter `StorefrontCatalogGateway` côté serveur et transformer les résultats Storefront API en objets `Product`. Conserver l’identifiant Shopify de la variante jusqu’au panier, puis remplacer la création locale par Shopify Cart et la redirection Checkout. Placer l’Admin GraphQL API, les mutations de catalogue et la vérification des webhooks derrière des routes serveur authentifiées. Utiliser Customer Account API pour les historiques et le suivi, et les métachamps ou métaobjets pour la configuration. Les fournisseurs et le rapprochement restent des services métiers distincts. Aucune clé ni API commerciale n’est nécessaire à la maquette.
 
 L’administration de démonstration est accessible à tout utilisateur du navigateur. Les données persistées peuvent être modifiées localement. Un environnement commercial devra authentifier les accès, valider les écritures côté serveur et utiliser un stockage partagé.
 
@@ -56,6 +65,6 @@ pnpm test
 pnpm build
 ```
 
-Les tests Playwright couvrent la commande fictive, la transmission fournisseur, l’import PDF, le suivi, le traitement des images, les réglages persistants et les largeurs de 375, 430, 768, 1440 et 1920 px.
+Les tests Playwright couvrent aussi la gestion des fournisseurs, leurs associations, les homonymes lors du rapprochement, les liens transporteurs, le filtre multiclub, la comparaison au clavier et les filtres mobiles. Les écrans principaux de la boutique et de l’administration sont vérifiés à 375, 430, 768, 1440 et 1920 px. La suite démarre son propre serveur dans `.next-playwright`, y compris quand une session de développement est déjà ouverte.
 
-Les captures sont disponibles dans [docs/captures](docs/captures) pour la boutique et l’administration aux formats 375 et 1440 px.
+Les captures de l’accueil, du catalogue, d’une fiche produit et des commandes sont disponibles dans [docs/captures](docs/captures) aux formats 375 et 1440 px.

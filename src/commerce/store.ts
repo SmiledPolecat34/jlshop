@@ -7,29 +7,45 @@ import {
 } from './config';
 import {
   demoOrders,
-  products,
+  suppliers,
   type CartLine,
   type Order,
-  type Product,
+  type Supplier,
 } from './data';
+import {
+  mockCatalog,
+  mockOrders,
+  mockSuppliers,
+  type CheckoutDetails,
+  type ProductOverrides,
+  type SupplierInput,
+} from './services';
 
 type State = {
   cart: CartLine[];
   favorites: string[];
   orders: Order[];
   recent: string[];
-  overrides: Record<string, Partial<Pick<Product, 'image' | 'price' | 'name'>>>;
+  overrides: ProductOverrides;
+  suppliers: Supplier[];
   config: StoreConfig;
   add: (line: CartLine) => void;
   quantity: (key: string, value: number) => void;
   favorite: (id: string) => void;
-  checkout: (customer: string, email: string) => string | undefined;
+  checkout: (details: CheckoutDetails) => string | undefined;
   updateOrders: (ids: string[], update: (order: Order) => Order) => void;
   updateProducts: (changes: State['overrides']) => void;
   saveConfig: (config: StoreConfig) => void;
+  saveSupplier: (
+    id: string | undefined,
+    input: SupplierInput,
+    productIds: string[],
+  ) => void;
+  removeSupplier: (id: string) => void;
 };
 
 const configuration = new MockConfigurationProvider();
+const legacyPalette = { primary: '#10162b', accent: '#e5fa52' };
 
 export const useShop = create<State>()(
   persist(
@@ -39,6 +55,7 @@ export const useShop = create<State>()(
       orders: demoOrders,
       recent: [],
       overrides: {},
+      suppliers,
       config: defaultConfig,
       add: (line) =>
         set(({ cart }) => ({
@@ -65,25 +82,22 @@ export const useShop = create<State>()(
             ? favorites.filter((item) => item !== id)
             : [...favorites, id],
         })),
-      checkout: (customer, email) => {
-        const { cart } = get();
+      checkout: (details) => {
+        const { cart, overrides } = get();
         if (!cart.length) return;
-        const id = 'JL-' + crypto.randomUUID().slice(0, 8).toUpperCase();
-        const order: Order = {
-          id,
-          customer,
-          email,
-          lines: cart,
-          date: new Date().toISOString(),
-          status: 'À transmettre',
-          transmissions: [],
-        };
+        const order = mockOrders.create(
+          cart.map((line) => ({
+            ...line,
+            supplier: overrides[line.product]?.supplier ?? line.supplier,
+          })),
+          details,
+        );
         set(({ orders, recent }) => ({
           orders: [order, ...orders],
-          recent: [id, ...recent],
+          recent: [order.id, ...recent],
           cart: [],
         }));
-        return id;
+        return order.id;
       },
       updateOrders: (ids, update) =>
         set(({ orders }) => ({
@@ -104,6 +118,43 @@ export const useShop = create<State>()(
           },
         })),
       saveConfig: (config) => set({ config: configuration.validate(config) }),
+      saveSupplier: (id, input, productIds) =>
+        set((state) => {
+          const next = mockSuppliers.save(state.suppliers, id, input);
+          const supplierId = id ?? next.at(-1)!.id;
+          const overrides = { ...state.overrides };
+          for (const product of mockCatalog.list(overrides)) {
+            if (productIds.includes(product.id)) {
+              overrides[product.id] = {
+                ...overrides[product.id],
+                supplier: supplierId,
+              };
+            } else if (product.supplier === supplierId) {
+              overrides[product.id] = {
+                ...overrides[product.id],
+                supplier: '',
+              };
+            }
+          }
+          return { suppliers: next, overrides };
+        }),
+      removeSupplier: (id) =>
+        set((state) => {
+          const overrides = { ...state.overrides };
+          for (const product of mockCatalog.list(overrides)) {
+            if (product.supplier === id)
+              overrides[product.id] = {
+                ...overrides[product.id],
+                supplier: '',
+              };
+          }
+          return {
+            suppliers: state.suppliers.map((item) =>
+              item.id === id ? { ...item, archived: true, whatsapp: '' } : item,
+            ),
+            overrides,
+          };
+        }),
     }),
     {
       name: 'jlshop-demo-v1',
@@ -114,16 +165,32 @@ export const useShop = create<State>()(
         if (stored?.config) {
           try {
             config = configuration.validate(stored.config);
+            // Ancienne palette par défaut : bascule vers noir, blanc et bleu.
+            if (
+              config.accent === legacyPalette.accent &&
+              config.primary === legacyPalette.primary
+            )
+              config = {
+                ...config,
+                accent: defaultConfig.accent,
+                primary: defaultConfig.primary,
+              };
           } catch {
             /* Restore defaults for obsolete settings. */
           }
         }
-        return { ...current, ...stored, config };
+        const orders =
+          stored?.orders?.map((order) => {
+            if (order.postalCode) return order;
+            const sample = demoOrders.find(
+              (item) => item.id === order.id && item.email === order.email,
+            );
+            return sample ? { ...order, postalCode: sample.postalCode } : order;
+          }) ?? current.orders;
+        return { ...current, ...stored, config, orders };
       },
     },
   ),
 );
 
-export function catalog(overrides: State['overrides']): Product[] {
-  return products.map((product) => ({ ...product, ...overrides[product.id] }));
-}
+export const catalog = mockCatalog.list;

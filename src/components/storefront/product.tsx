@@ -1,0 +1,597 @@
+'use client';
+
+import { useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Minus,
+  PackageCheck,
+  Plus,
+  Ruler,
+  ShoppingBag,
+  Shirt,
+  Truck,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { useShop } from '@/commerce/store';
+import { motion, useReducedMotion } from 'motion/react';
+import { euros, type Product } from '@/commerce/data';
+import { relatedProducts } from '@/commerce/catalog-query';
+import type { StoreConfig } from '@/commerce/config';
+import { sizeChart } from '@/commerce/store-content';
+import { ProductImage } from '../shared';
+import { Crumb } from './chrome';
+import { FavoriteButton, ProductGrid } from './catalog';
+import { ShopDialog } from './overlays';
+
+const nameFee = 2.5;
+const numberFee = 2.5;
+
+const accordions = [
+  [
+    'Conception & finitions',
+    'Coupe classique, tissu léger et respirant, écusson et couleurs fidèles à l’équipe. Le détail de la fabrication dépend du fournisseur choisi pour la commande.',
+    'Un maillot choisi comme pour la tribune.',
+  ],
+  [
+    'Livraison & retours',
+    'La livraison et les retours sont simulés pour la maquette. Les frais sont indiqués dans le panier.',
+    'Le suivi reste disponible à tout moment sur la page',
+  ],
+  [
+    'Guide d’entretien',
+    'Lave ton maillot à l’envers à 30 °C maximum et laisse-le sécher à l’air libre. Évite le sèche-linge et ne repasse jamais directement sur les flocages.',
+    'Suis ces règles simples et ton maillot vieillira aussi bien que ceux des pros.',
+  ],
+] as const;
+
+function FlockExample({
+  name,
+  number,
+  close,
+}: {
+  name: string;
+  number: string;
+  close: () => void;
+}) {
+  const shownName = (name.trim() || 'Votre nom').toUpperCase();
+  const shownNumber = number.trim() || '10';
+  return (
+    <>
+      <div className="flock-preview">
+        <svg
+          viewBox="0 0 220 190"
+          role="img"
+          aria-label={'Aperçu : ' + shownName + ' ' + shownNumber}
+        >
+          <path
+            d="M72 16 L40 32 L8 68 L34 90 L52 74 L52 172 L168 172 L168 74 L186 90 L212 68 L180 32 L148 16 Q110 40 72 16Z"
+            fill="#fff"
+            stroke="#d5dbe6"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <text
+            x="110"
+            y="68"
+            textAnchor="middle"
+            className="flock-name"
+            fontSize={shownName.length > 10 ? 12 : 16}
+          >
+            {shownName}
+          </text>
+          <text x="110" y="132" textAnchor="middle" className="flock-number">
+            {shownNumber}
+          </text>
+          <g className="flock-mark">
+            <circle cx="62" cy="62" r="9" />
+            <text x="62" y="66" textAnchor="middle">
+              A
+            </text>
+            <circle cx="62" cy="122" r="9" />
+            <text x="62" y="126" textAnchor="middle">
+              B
+            </text>
+          </g>
+        </svg>
+        <small>Aperçu indicatif de l’emplacement, vu de dos</small>
+      </div>
+      <ul className="flock-list">
+        <li>
+          <span className="mk">A</span>
+          <b>Nom</b> <span>· dans le dos</span>
+          <em>+{euros(nameFee)}</em>
+        </li>
+        <li>
+          <span className="mk">B</span>
+          <b>Numéro</b> <span>· dans le dos</span>
+          <em>+{euros(numberFee)}</em>
+        </li>
+      </ul>
+      <p className="flock-tip">
+        <b>Astuce :</b> lave le maillot à l’envers à 30 °C maximum.
+      </p>
+      <button type="button" className="button dark" onClick={close}>
+        Compris, je continue
+      </button>
+    </>
+  );
+}
+
+function Step({
+  number,
+  title,
+  tag,
+  children,
+}: {
+  number: string;
+  title: string;
+  tag?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="step-head">
+      <h2>
+        <span className="step-num">
+          {number}
+          <i>.</i>
+        </span>
+        {title}
+      </h2>
+      {tag && <span className="step-tag">{tag}</span>}
+      {children}
+    </div>
+  );
+}
+
+export function ProductPage({
+  product,
+  config,
+  items,
+}: {
+  product: Product;
+  config: StoreConfig;
+  items: Product[];
+}) {
+  const add = useShop((state) => state.add);
+  const reduceMotion = useReducedMotion();
+  const [size, setSize] = useState('');
+  const [qty, setQty] = useState(1);
+  const [withName, setWithName] = useState(false);
+  const [withNumber, setWithNumber] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [detail, setDetail] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const [example, setExample] = useState(false);
+  const [nameText, setNameText] = useState('');
+  const [numberText, setNumberText] = useState('');
+  const personalization = config.features.personalization;
+  const extras =
+    (personalization && withName ? nameFee : 0) +
+    (personalization && withNumber ? numberFee : 0);
+  const [whole, cents] = product.price.toFixed(2).split('.');
+  const saving =
+    config.features.promotions && product.previousPrice
+      ? product.previousPrice - product.price
+      : 0;
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!size) return;
+    const data = new FormData(event.currentTarget);
+    const custom = [
+      personalization && withName ? data.get('name') : '',
+      personalization && withNumber ? data.get('number') : '',
+    ]
+      .join(' ')
+      .trim()
+      .toUpperCase();
+    add({
+      key: JSON.stringify([product.id, size, custom]),
+      product: product.id,
+      name: product.name,
+      supplier: product.supplier,
+      size,
+      quantity: qty,
+      unitPrice: product.price + extras,
+      printing: custom,
+    });
+    setAdded(true);
+  }
+  return (
+    <div className="wrap inner-page product-page">
+      <Crumb>
+        <Link href={'/catalogue?collection=' + encodeURIComponent(product.collection)}>
+          {product.collection}
+        </Link>
+        <ChevronRight size={14} />
+        <Link href={'/catalogue?team=' + encodeURIComponent(product.team)}>
+          {product.team}
+        </Link>
+        <ChevronRight size={14} />
+        <span aria-current="page">{product.name}</span>
+      </Crumb>
+      <div className="product-detail">
+        <div className="product-gallery">
+          <div className={'detail-image ' + (detail ? 'zoomed' : '')}>
+            <ProductImage product={product} priority />
+            {config.features.favorites && <FavoriteButton product={product} />}
+            {!!product.image && (
+              <>
+                <span className="gallery-count" aria-hidden="true">
+                  {detail ? 2 : 1} / 2
+                </span>
+                <button
+                  className="icon gallery-arrow prev"
+                  type="button"
+                  aria-label="Photo précédente"
+                  onClick={() => setDetail(!detail)}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  className="icon gallery-arrow next"
+                  type="button"
+                  aria-label="Photo suivante"
+                  onClick={() => setDetail(!detail)}
+                >
+                  <ChevronRight size={18} />
+                </button>
+                <button
+                  className="icon gallery-zoom"
+                  type="button"
+                  aria-label={
+                    detail ? 'Revenir à la vue générale' : 'Agrandir le maillot'
+                  }
+                  aria-pressed={detail}
+                  onClick={() => setDetail(!detail)}
+                >
+                  {detail ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="gallery-controls">
+            {(
+              [
+                ['Vue générale', false],
+                ['Détail', true],
+              ] as const
+            ).map(([label, zoomed]) => (
+              <button
+                key={label}
+                type="button"
+                className={'gallery-thumb' + (zoomed ? ' zoomed' : '')}
+                aria-label={label}
+                aria-pressed={detail === zoomed}
+                onClick={() => setDetail(zoomed)}
+              >
+                {product.image ? (
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundImage: 'url(' + product.image + ')' }}
+                  />
+                ) : (
+                  <small>{label}</small>
+                )}
+              </button>
+            ))}
+          </div>
+          {product.imageIllustrative && (
+            <p className="photo-note">
+              Photo d’illustration. Le modèle ou la saison photographiés peuvent
+              différer.{' '}
+              {product.imageSourceId && (
+                <Link href={'/credits-photos#photo-' + product.imageSourceId}>
+                  Crédit photo
+                </Link>
+              )}
+            </p>
+          )}
+        </div>
+        <div className="product-description">
+          <h1>{product.name}</h1>
+          <p className="eyebrow product-kicker">
+            {product.team} · {product.league}
+          </p>
+          <div className="product-price-panel">
+            <p className="price">
+              <span className="price-main">
+                {whole}
+                <sup>,{cents} €</sup>
+              </span>
+              {saving > 0 && product.previousPrice && (
+                <del>{euros(product.previousPrice)}</del>
+              )}
+            </p>
+            {saving > 0 ? (
+              <span className="price-saving">−{euros(saving)}</span>
+            ) : (
+              product.badge && (
+                <span className="price-saving">{product.badge}</span>
+              )
+            )}
+          </div>
+          <div className="product-assurance">
+            {config.features.tracking && (
+              <span>
+                <Truck size={16} /> Livraison suivie
+              </span>
+            )}
+            <span>
+              <PackageCheck size={16} /> Commande fictive
+            </span>
+            {config.features.personalization && (
+              <span>
+                <Shirt size={16} /> Flocage en option
+              </span>
+            )}
+          </div>
+          <form className="stack product-options" onSubmit={submit}>
+            <Step number="01" title="Taille">
+              {config.features.sizes && (
+                <button
+                  type="button"
+                  className="guide-toggle"
+                  aria-expanded={guide}
+                  onClick={() => setGuide(!guide)}
+                >
+                  <Ruler size={15} aria-hidden="true" /> Guide des tailles{' '}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              )}
+            </Step>
+            {config.features.sizes && guide && (
+              <p className="size-guide" role="note">
+                {product.category === 'Kits enfant'
+                  ? 'Âge indicatif : choisis selon la taille de l’enfant.'
+                  : 'Tour de poitrine indicatif : ' +
+                    sizeChart
+                      .map((row) => row.size + ' ' + row.chest + ' cm')
+                      .join(', ') +
+                    '.'}{' '}
+                <Link href="/guide-des-tailles">Guide complet</Link>
+              </p>
+            )}
+            <fieldset>
+              <legend className="sr-only">Taille</legend>
+              <div className="sizes">
+                {product.sizes.map((value) => (
+                  <label key={value}>
+                    <input
+                      type="radio"
+                      name="size"
+                      value={value}
+                      required
+                      checked={size === value}
+                      onChange={() => {
+                        setSize(value);
+                        setAdded(false);
+                      }}
+                    />
+                    <span>{value}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {config.features.personalization && (
+              <>
+                <Step number="02" title="Floquer le maillot" tag="Optionnel" />
+                <label className={'check flock-toggle' + (withName ? ' on' : '')}>
+                  <input
+                    type="checkbox"
+                    checked={withName}
+                    onChange={(event) => {
+                      setWithName(event.target.checked);
+                      setAdded(false);
+                    }}
+                  />{' '}
+                  <span>Ajouter un nom</span>
+                  <b>+{euros(nameFee)}</b>
+                </label>
+                {withName && (
+                  <div className="flock-card">
+                    <label>
+                      Nom
+                      <input
+                        name="name"
+                        maxLength={14}
+                        placeholder="Ex. MBAPPÉ"
+                        required
+                        onChange={(event) => {
+                          setNameText(event.target.value);
+                          setAdded(false);
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
+                <label
+                  className={'check flock-toggle' + (withNumber ? ' on' : '')}
+                >
+                  <input
+                    type="checkbox"
+                    checked={withNumber}
+                    onChange={(event) => {
+                      setWithNumber(event.target.checked);
+                      setAdded(false);
+                    }}
+                  />{' '}
+                  <span>Ajouter un numéro</span>
+                  <b>+{euros(numberFee)}</b>
+                </label>
+                {withNumber && (
+                  <div className="flock-card">
+                    <label>
+                      Numéro
+                      <input
+                        name="number"
+                        inputMode="numeric"
+                        pattern="[0-9]{1,2}"
+                        placeholder="Ex. 10"
+                        required
+                        onChange={(event) => {
+                          setNumberText(event.target.value);
+                          setAdded(false);
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="example-link"
+                  aria-haspopup="dialog"
+                  onClick={() => setExample(true)}
+                >
+                  Voir un exemple <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </>
+            )}
+            <div className="buy-row">
+              <Quantity
+                value={qty}
+                setValue={(value) => {
+                  setQty(Math.max(1, value));
+                  setAdded(false);
+                }}
+              />
+              <button className="button dark buy-cta" data-ready={!!size}>
+                {size ? (
+                  <>
+                    <ShoppingBag size={18} /> Ajouter au panier ·{' '}
+                    {euros((product.price + extras) * qty)}
+                  </>
+                ) : (
+                  'Choisissez une taille'
+                )}
+              </button>
+            </div>
+            {added && (
+              <motion.p
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                className="notice"
+                role="status"
+              >
+                Article ajouté. <Link href="/panier">Voir le panier</Link>
+              </motion.p>
+            )}
+          </form>
+          <div className="delivery-card">
+            <p className="eyebrow">Livraison suivie</p>
+            <p className="delivery-title">Suivi de ta commande en ligne</p>
+            <ol className="delivery-steps">
+              <li>
+                <span className="delivery-dot">
+                  <ShoppingBag size={13} aria-hidden="true" />
+                </span>
+                <small>Commande</small>
+                <strong>Aujourd’hui</strong>
+              </li>
+              <li>
+                <span className="delivery-dot">
+                  <PackageCheck size={13} aria-hidden="true" />
+                </span>
+                <small>Expédition</small>
+                <strong>Simulée</strong>
+              </li>
+              <li>
+                <span className="delivery-dot">
+                  <Home size={13} aria-hidden="true" />
+                </span>
+                <small>Chez toi</small>
+                <strong>Suivi en ligne</strong>
+              </li>
+            </ol>
+          </div>
+          <div className="product-accordions">
+            {accordions.map(([title, text, tagline], index) => (
+              <details key={title}>
+                <summary>
+                  <span className="acc-num">0{index + 1}</span> {title}
+                  <span className="acc-toggle" aria-hidden="true">
+                    <Plus size={13} className="plus" />
+                    <Minus size={13} className="minus" />
+                  </span>
+                </summary>
+                <p>{text}</p>
+                <p className="acc-tagline">
+                  {tagline}
+                  {index === 1 && (
+                    <>
+                      {' '}
+                      <Link href="/suivi">Suivi de commande</Link>
+                    </>
+                  )}
+                </p>
+              </details>
+            ))}
+          </div>
+          {example && (
+            <ShopDialog
+              id="flocage-example"
+              title="Le flocage chez nous"
+              mode="drawer"
+              close={() => setExample(false)}
+            >
+              <FlockExample
+                name={nameText}
+                number={numberText}
+                close={() => setExample(false)}
+              />
+            </ShopDialog>
+          )}
+        </div>
+      </div>
+      <section className="home-section similar-products">
+        <div className="section-title">
+          <h2>Produits similaires</h2>
+          <Link
+            className="text-link"
+            href={
+              '/catalogue?collection=' + encodeURIComponent(product.collection)
+            }
+          >
+            Tout voir <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <ProductGrid items={relatedProducts(product, items)} config={config} />
+      </section>
+    </div>
+  );
+}
+
+export function Quantity({
+  value,
+  setValue,
+}: {
+  value: number;
+  setValue: (value: number) => void;
+}) {
+  return (
+    <div className="qty">
+      <button
+        type="button"
+        className="icon"
+        aria-label="Diminuer la quantité"
+        onClick={() => setValue(value - 1)}
+      >
+        <Minus size={16} />
+      </button>
+      <output aria-label="Quantité">{value}</output>
+      <button
+        type="button"
+        className="icon"
+        aria-label="Augmenter la quantité"
+        onClick={() => setValue(value + 1)}
+      >
+        <Plus size={16} />
+      </button>
+    </div>
+  );
+}

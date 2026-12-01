@@ -1,0 +1,292 @@
+/* ------------------------------------------------------------------
+   Méga-menus de la navigation (Clubs, Nations, Nouveautés) : colonne de
+   catégories à gauche, équipes ou produits correspondants à droite.
+------------------------------------------------------------------- */
+@keyframes mega-pin {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+@keyframes mega-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.shop-header .header-inner {
+  position: relative;
+}
+
+.shop-header .shop-nav .mega-item > a {
+  display: flex;
+  align-items: center;
+  padding: 10px 13px;
+  border-radius: 99px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.shop-header .shop-nav .mega-item > a[aria-current='page'] {
+  background: #0a0f1a12;
+}
+
+.shop-header .mega-panel {
+  display: none;
+}
+
+@media (min-width: 1051px) {
+  .shop-header .shop-nav .mega-item > a {
+    cursor: pointer;
+  }
+
+  .shop-header .mega-item:hover > a,
+  .shop-header .mega-item:focus-within > a {
+    background: #0a0f1a;
+    color: #fff;
+  }
+
+  .shop-header:has(.mega-item:hover)::after,
+  .shop-header:has(.mega-item:focus-within)::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #0a0f1a57;
+    pointer-events: none;
+    animation: mega-fade 0.22s ease both;
+  }
+
+  .shop-header .mega-panel {
+    position: absolute;
+    top: calc(100% + 11px);
+    right: -1px;
+    left: -1px;
+    z-index: 7;
+    display: flex;
+    max-height: calc(100vh - 150px);
+    padding: 10px;
+    border: 1px solid #0a0f1a0f;
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 30px 70px #0a0f1a3d;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.16s ease,
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.22s;
+  }
+
+  .shop-header .mega-panel::before {
+    content: '';
+    position: absolute;
+    inset: -14px 0 auto;
+    height: 14px;
+  }
+
+  .shop-header .mega-item:hover .mega-panel,
+  .shop-header .mega-item:focus-within .mega-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.16s ease,
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .shop-header .mega-rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    width: 236px;
+    padding: 8px;
+    overflow-y: auto;
+    border-radius: 22px;
+    background: #f3f5f8;
+    scrollbar-width: none;
+  }
+
+  .shop-header .mega-rail a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    height: 44px;
+    padding: 0 12px 0 14px;
+    border-radius: 14px;
+    color: #3b4453;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 0.12s ease;
+  }
+
+  .shop-header .mega-rail a:hover {
+    background: #e9edf2;
+  }
+
+  .shop-header .mega-rail a svg {
+    opacity: 0.3;
+  }
+
+  .shop-header .mega-rail a.on {
+    background: #fff;
+    color: #0a0f1a;
+    font-weight: 700;
+    box-shadow:
+      0 1px 2px #0a0f1a14,
+      0 6px 16px #0a0f1a0f;
+  }
+
+  .shop-header .mega-rail a.on svg {
+    opacity: 1;
+  }
+
+  .shop-header .mega-rail .mega-all {
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    margin-top: auto;
+    border-radius: 99px;
+    background: #0a0f1a;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .shop-header .mega-rail .mega-all:hover {
+    background: #1c2535;
+  }
+
+  .shop-header .mega-rail .mega-all svg {
+    opacity: 1;
+  }
+
+  .shop-header .mega-rail a:nth-last-child(2) {
+    margin-bottom: 10px;
+  }
+
+  .shop-header .mega-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 12px 10px 26px;
+    overflow-y: auto;
+    animation: mega-pin 0.22s ease both;
+  }
+
+  .shop-header .mega-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    padding: 8px 10px 14px;
+    border-bottom: 1px solid #ecf0f2;
+  }
+
+  .shop-header .mega-head b {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .shop-header .mega-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #3b4453;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .shop-header .mega-head a:hover {
+    color: #0a0f1a;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .shop-header .mega-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: 2px 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shop-header .mega-grid a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    color: #3b4453;
+    font-size: 0.875rem;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease,
+      transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shop-header .mega-grid a:hover,
+  .shop-header .mega-grid a:focus-visible {
+    background: #f3f5f8;
+    color: #0a0f1a;
+    transform: translateX(3px);
+  }
+
+  .shop-header .mega-grid strong {
+    display: block;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .shop-header .mega-grid small {
+    display: block;
+    color: #6b7487;
+    font-size: 0.75rem;
+  }
+
+  .shop-header .mega-grid a:hover .mega-avatar,
+  .shop-header .mega-grid a:focus-visible .mega-avatar {
+    transform: scale(1.12);
+  }
+}
+
+@media (min-width: 1051px) and (max-width: 1239px) {
+  .shop-header .shop-nav .mega-item > a {
+    padding: 9px 8px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .shop-header .shop-nav .mega-item > a {
+    display: block;
+    padding: 9px;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-header .mega-panel,
+  .shop-header .mega-pane,
+  .shop-header .mega-grid a,
+  .shop-header:has(.mega-item:hover)::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

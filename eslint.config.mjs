@@ -7,6 +7,7 @@ const config = [
   {
     ignores: [
       '.next/**',
+      '.next-playwright/**',
       'next-env.d.ts',
       'test-results/**',
       'playwright-report/**',

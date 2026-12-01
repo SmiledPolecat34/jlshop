@@ -1,0 +1,160 @@
+/* Pages d'information : guide des tailles et mentions légales. */
+.info-page {
+  max-width: 860px;
+  margin-inline: auto;
+  padding-bottom: 24px;
+}
+
+.info-page h1 {
+  margin: 6px 0 14px;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.info-page h2 {
+  margin: 34px 0 14px;
+  font-size: 1.35rem;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.info-lead {
+  max-width: 62ch;
+  color: #596071;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.info-warning {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-left: 4px solid #3d7fad;
+  border-radius: 0 14px 14px 0;
+  background: #e8f0f6;
+  color: #0a0f1a;
+}
+
+.info-page section p {
+  max-width: 68ch;
+  margin-bottom: 12px;
+  color: #3b4453;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.info-page section p a {
+  color: #2f6890;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.size-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+}
+
+.size-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.size-table th,
+.size-table td {
+  padding: 13px 20px;
+  text-align: left;
+}
+
+.size-table thead th {
+  background: #f3f5f8;
+  color: #6b7487;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.size-table tbody tr {
+  border-top: 1px solid #eef0f5;
+  transition: background-color 0.15s ease;
+}
+
+.size-table tbody tr:hover {
+  background: #f6f9fb;
+}
+
+.size-table tbody th {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.info-note {
+  margin: 14px 4px 22px;
+  color: #6b7487;
+  font-size: 0.8125rem;
+}
+
+.info-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 99px;
+}
+
+.legal-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.legal-list > div {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.45fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 20px;
+}
+
+.legal-list > div + div {
+  border-top: 1px solid #eef0f5;
+}
+
+.legal-list dt {
+  color: #6b7487;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.legal-list dd {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.todo {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #e8f0f6;
+  color: #2f6890;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .legal-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

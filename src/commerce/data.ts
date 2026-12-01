@@ -8,13 +8,15 @@ export type Product = {
   price: number;
   previousPrice?: number;
   image?: string;
+  imageSourceId?: string;
+  imageIllustrative?: boolean;
   colors: [string, string];
   supplier: string;
   sizes: string[];
   badge?: string;
 };
 
-const adult = ['S', 'M', 'L', 'XL', 'XXL'];
+const adult = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 const kids = ['6 ans', '8 ans', '10 ans', '12 ans', '14 ans'];
 export const products: Product[] = [
   {
@@ -192,10 +194,33 @@ export const products: Product[] = [
   },
 ];
 
-export const suppliers = [
-  { id: 'atlas', name: 'Atlas Football', scope: 'Maillots clubs' },
-  { id: 'surface', name: 'Surface 90', scope: 'Sélections et rétro' },
-  { id: 'club', name: 'Club Textile', scope: 'Enfants et entraînement' },
+export type Supplier = {
+  id: string;
+  name: string;
+  scope: string;
+  whatsapp: string;
+  archived?: boolean;
+};
+
+export const suppliers: Supplier[] = [
+  {
+    id: 'atlas',
+    name: 'Atlas Football',
+    scope: 'Maillots clubs',
+    whatsapp: '',
+  },
+  {
+    id: 'surface',
+    name: 'Surface 90',
+    scope: 'Sélections et rétro',
+    whatsapp: '',
+  },
+  {
+    id: 'club',
+    name: 'Club Textile',
+    scope: 'Enfants et entraînement',
+    whatsapp: '',
+  },
 ];
 export const orderStatuses = [
   'À transmettre',
@@ -219,6 +244,7 @@ export type Order = {
   id: string;
   customer: string;
   email: string;
+  postalCode?: string;
   lines: CartLine[];
   date: string;
   status: OrderStatus;
@@ -249,6 +275,9 @@ export const demoOrders: Order[] = Array.from({ length: 10 }, (_, index) => {
       'Lou Laurent',
     ][index % 5],
     email: 'demo' + (index + 1) + '@example.test',
+    postalCode: ['75011', '69002', '13001', '59000', '33000', '75019'][
+      index % 6
+    ],
     date: new Date(Date.UTC(2026, 10, 28 - index)).toISOString(),
     status: orderStatuses[index % orderStatuses.length],
     transmissions: index % orderStatuses.length > 0 ? [product.supplier] : [],

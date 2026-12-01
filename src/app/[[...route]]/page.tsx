@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { products } from '@/commerce/data';
+import { mockStorefrontCatalog } from '@/commerce/services';
 import { Storefront } from '@/components/storefront';
 import { Admin } from '@/components/admin';
 
@@ -12,6 +12,9 @@ const shopPages = [
   'suivi',
   'favoris',
   'demo',
+  'credits-photos',
+  'guide-des-tailles',
+  'mentions-legales',
 ];
 const adminPages = [
   'admin',
@@ -35,7 +38,7 @@ export default async function Page({
     shopPages.includes(path) ||
     (route[0] === 'produit' &&
       route.length === 2 &&
-      products.some((product) => product.id === route[1]))
+      (await mockStorefrontCatalog.getProductByHandle(route[1])))
   ) {
     return (
       <Suspense fallback={null}>

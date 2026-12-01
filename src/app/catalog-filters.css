@@ -1,0 +1,234 @@
+/* ------------------------------------------------------------------
+   Filtres du catalogue : groupes repliables, listes à pastilles radio
+   avec compteurs, puces pour les tailles et les prix.
+------------------------------------------------------------------- */
+.catalog-page .catalog-layout .filters {
+  gap: 0;
+  padding: 8px 18px 18px;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.filters-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0 6px;
+}
+
+.filters-head h2 {
+  font:
+    800 0.8125rem/1.2 'Inter Variable',
+    sans-serif;
+}
+
+.filters-reset {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.filters-reset:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.facet {
+  border-top: 1px solid #eef0f5;
+}
+
+.facet > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 10px;
+  color: #6b7487;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.15s ease;
+}
+
+.facet > summary::-webkit-details-marker {
+  display: none;
+}
+
+.facet > summary:hover {
+  color: var(--ink);
+}
+
+.facet-chevron {
+  transition: transform 0.2s ease;
+}
+
+.facet:not([open]) .facet-chevron {
+  transform: rotate(-90deg);
+}
+
+.facet-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding-bottom: 8px;
+}
+
+.facet-options.scroll {
+  max-height: 248px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.facet-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.facet-options button:hover:not(:disabled),
+.facet-options button:focus-visible {
+  background: #f3f5f8;
+}
+
+.facet-radio {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #b9c0cf;
+  border-radius: 50%;
+  background: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.facet-options button:hover:not(:disabled) .facet-radio {
+  border-color: var(--ink);
+}
+
+.facet-options button[aria-pressed='true'] .facet-radio {
+  border-color: var(--ink);
+}
+
+.facet-options button[aria-pressed='true'] .facet-radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.facet-options button[aria-pressed='true'] .facet-label {
+  font-weight: 700;
+}
+
+.facet-label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.facet-count {
+  color: #6b7487;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.facet-options button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.facet-options.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.facet-options.chips button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.facet-options.chips button:hover:not(:disabled),
+.facet-options.chips button:focus-visible {
+  border-color: var(--ink);
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.facet-options.chips button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.active-filters button {
+  border: 1px solid #3d7fad;
+  border-radius: 99px;
+  background: #e8f0f6;
+  color: var(--ink);
+  font-weight: 700;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.active-filters button:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .catalog-page .catalog-layout .filters.filters-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facet-options button,
+  .facet-chevron,
+  .filters-reset {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Hauteur bornée : la liste défile dans la barre latérale. */
+@media (min-width: 761px) {
+  .catalog-page .catalog-layout .filters {
+    max-height: min(calc(100vh - 148px), 560px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+  }
+}

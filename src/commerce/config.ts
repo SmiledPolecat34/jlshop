@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { defaultEditorial, defaultLeagues } from './store-content';
 
 export const featureLabels = {
   reviews: 'Avis clients',
@@ -6,6 +7,7 @@ export const featureLabels = {
   newsletter: 'Newsletter',
   promotions: 'Promotions',
   search: 'Recherche avancée',
+  leagueNav: 'Accès par championnat',
   personalization: 'Personnalisation',
   sizes: 'Guide des tailles',
   suppliers: 'Gestion des fournisseurs',
@@ -25,13 +27,19 @@ const sectionType = z.enum([
   'benefits',
   'faq',
 ]);
-const flags = z.object(
-  Object.fromEntries(
-    Object.keys(featureLabels).map((key) => [key, z.boolean()]),
-  ) as Record<keyof typeof featureLabels, z.ZodBoolean>,
-);
+const flags = z
+  .object(
+    Object.fromEntries(
+      Object.keys(featureLabels).map((key) => [key, z.boolean()]),
+    ) as Record<keyof typeof featureLabels, z.ZodBoolean>,
+  )
+  .extend({ leagueNav: z.boolean().default(true) });
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
+const navItem = z.object({
+  label: z.string().min(1),
+  href: z.string().startsWith('/'),
+});
 export const configSchema = z.object({
   name: z.string().trim().min(1),
   logo: imageSource,
@@ -41,9 +49,16 @@ export const configSchema = z.object({
   typography: z.enum(['Barlow Condensed', 'Inter Variable']),
   corners: z.number().min(0).max(24),
   promotion: z.string(),
-  navigation: z.array(
-    z.object({ label: z.string().min(1), href: z.string().startsWith('/') }),
-  ),
+  navigation: z.array(navItem),
+  quickNavigation: z.array(navItem).default(defaultLeagues),
+  editorial: z
+    .object({
+      kicker: z.string().max(48),
+      backdrop: z.string().max(14),
+      mainProduct: z.string(),
+      secondProduct: z.string(),
+    })
+    .default(defaultEditorial),
   features: flags,
   sections: z
     .array(
@@ -70,8 +85,8 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   name: 'JLSHOP',
   logo: '/images/logo.jpeg',
   favicon: '/images/logo.jpeg',
-  primary: '#10162b',
-  accent: '#e5fa52',
+  primary: '#0a0f1a',
+  accent: '#3d7fad',
   typography: 'Barlow Condensed',
   corners: 10,
   promotion: 'Livraison offerte dès 60 €',
@@ -92,8 +107,8 @@ export const defaultConfig: StoreConfig = configSchema.parse({
       'LE FOOT.\nÀ PORTER.',
       'Des maillots pour le match, les tribunes et tous les jours.',
     ],
-    ['collections', 'TROUVE TON MAILLOT', 'Explore par collection'],
     ['bestsellers', 'LES PLUS VENDUS', 'Les favoris des supporters'],
+    ['collections', 'TROUVE TON MAILLOT', 'Explore par collection'],
     ['new', 'LES NOUVEAUTÉS', 'Les derniers modèles'],
     ['benefits', 'Pensé pour les supporters', ''],
     [

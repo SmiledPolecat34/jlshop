@@ -8,6 +8,7 @@ export default defineConfig({
   workers: 1,
   webServer: {
     command: 'node node_modules/next/dist/bin/next dev -p ' + port,
+    env: { JLSHOP_PLAYWRIGHT_SERVER: '1' },
     url: baseURL,
     timeout: 120_000,
   },

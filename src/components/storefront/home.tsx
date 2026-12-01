@@ -1,0 +1,275 @@
+'use client';
+
+import { type ReactNode } from 'react';
+import Link from 'next/link';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ChevronRight,
+  CircleHelp,
+  Plus,
+  Shirt,
+  Truck,
+} from 'lucide-react';
+import type { Product } from '@/commerce/data';
+import {
+  collectionCards,
+  faqs,
+  productSelections,
+  reviews,
+} from '@/commerce/store-content';
+import type { Section, StoreConfig } from '@/commerce/config';
+import { ProductImage } from '../shared';
+import { ProductGrid } from './catalog';
+
+function Hero({
+  section,
+  product,
+  secondProduct,
+  editorial,
+  collections,
+}: {
+  section: Section;
+  product: Product;
+  secondProduct?: Product;
+  editorial: StoreConfig['editorial'];
+  collections: boolean;
+}) {
+  return (
+    <section className={'hero hero-' + section.variant}>
+      <div className="hero-copy">
+        <p className="eyebrow hero-label">
+          <span /> {editorial.kicker}
+        </p>
+        <h1>
+          {section.title.split('\n').map((line, index) => (
+            <span key={index}>{line}</span>
+          ))}
+        </h1>
+        <p className="hero-description">{section.subtitle}</p>
+        <div className="hero-actions">
+          <Link href="/catalogue" className="button accent">
+            Découvrir les maillots
+          </Link>
+          {collections && (
+            <Link href="#collections" className="hero-secondary">
+              <ArrowDown size={16} /> Les collections
+            </Link>
+          )}
+        </div>
+      </div>
+      <Link
+        href={'/produit/' + product.id}
+        className="hero-visual"
+        aria-label={'Découvrir le ' + product.name}
+      >
+        <span className="pitch pitch-outer" />
+        <span className="pitch pitch-inner" />
+        <span className="hero-visual-text" aria-hidden="true">
+          {editorial.backdrop}
+        </span>
+        <div className="hero-shirt">
+          <ProductImage product={product} priority />
+        </div>
+        {secondProduct && (
+          <div className="hero-shirt-secondary" aria-hidden="true">
+            <ProductImage product={secondProduct} priority />
+          </div>
+        )}
+        <div className="hero-caption">
+          <span>
+            <small>À LA UNE</small>
+            {product.name}
+          </span>
+          <ArrowUpRight size={20} />
+        </div>
+      </Link>
+    </section>
+  );
+}
+
+export function Home({
+  config,
+  items,
+}: {
+  config: StoreConfig;
+  items: Product[];
+}) {
+  const featured =
+    items.find((item) => item.id === config.editorial.mainProduct) ?? items[0];
+  const secondary = items.find(
+    (item) =>
+      item.id === config.editorial.secondProduct && item.id !== featured?.id,
+  );
+  const selection = (ids: string[]) =>
+    ids.flatMap((id) => items.find((item) => item.id === id) ?? []);
+  const sections: Record<Section['type'], (section: Section) => ReactNode> = {
+    hero: (section) =>
+      featured && (
+        <Hero
+          section={section}
+          product={featured}
+          secondProduct={secondary}
+          editorial={config.editorial}
+          collections={config.sections.some(
+            (item) => item.type === 'collections' && item.enabled,
+          )}
+        />
+      ),
+    collections: (section) => (
+      <section id="collections" className="home-section">
+        <SectionTitle section={section} />
+        <div className="collection-grid">
+          {collectionCards.map((card) => {
+            const product =
+              items.find((item) => item.id === card.productId) ??
+              items.find((item) => item.collection === card.title);
+            return (
+              <Link
+                key={card.title}
+                href={'/catalogue?collection=' + encodeURIComponent(card.title)}
+                className={'collection-card ' + card.style}
+              >
+                <div className="collection-image" aria-hidden="true">
+                  {product && <ProductImage product={product} />}
+                </div>
+                <div className="collection-copy">
+                  <small>{card.detail}</small>
+                  <strong>{card.title}</strong>
+                </div>
+                <span className="collection-icon">
+                  <ArrowUpRight size={17} />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="collection-filters">
+          {[
+            ['Maillots', 'Maillots'],
+            ['Entraînement', 'Entraînement'],
+            ['Survêtements', 'Survêtements'],
+            ['Kits enfant', 'Kits enfant'],
+          ].map(([label, category]) => (
+            <Link
+              className="button outline"
+              key={category}
+              href={'/catalogue?category=' + encodeURIComponent(category)}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </section>
+    ),
+    bestsellers: (section) => (
+      <section className="home-section">
+        <SectionTitle section={section} href="/catalogue" />
+        <ProductGrid
+          items={selection(productSelections.bestsellers)}
+          config={config}
+          eager
+        />
+      </section>
+    ),
+    new: (section) => (
+      <section className="home-section">
+        <SectionTitle section={section} href="/catalogue?tri=nouveau" />
+        <ProductGrid items={selection(productSelections.new)} config={config} />
+      </section>
+    ),
+    benefits: (section) => (
+      <section className="benefits" aria-label={section.title}>
+        {[
+          [Truck, 'Livraison suivie', 'Suivi disponible après expédition'],
+          [Shirt, 'Flocage personnalisé', 'Ajoute ton nom et ton numéro'],
+          [
+            CircleHelp,
+            'Guide des tailles',
+            'Consulte les mesures avant de choisir',
+          ],
+        ]
+          .filter(
+            (_, index) =>
+              index === 0 ||
+              (index === 1
+                ? config.features.personalization
+                : config.features.sizes),
+          )
+          .map(([Icon, title, copy]) => {
+            const BenefitIcon = Icon as typeof Truck;
+            return (
+              <div key={String(title)}>
+                <BenefitIcon />
+                <span>
+                  <b>{String(title)}</b>
+                  <small>{String(copy)}</small>
+                </span>
+              </div>
+            );
+          })}
+      </section>
+    ),
+    reviews: (section) =>
+      config.features.reviews && (
+        <section className="home-section">
+          <SectionTitle section={section} />
+          <div className="review-grid">
+            {reviews.map(([name, copy]) => (
+              <article key={name}>
+                <span aria-label="5 étoiles">★★★★★</span>
+                <p>{copy}</p>
+                <small>{name} · Avis fictif</small>
+              </article>
+            ))}
+          </div>
+        </section>
+      ),
+    faq: (section) => (
+      <section className="home-section faq" id="questions">
+        <SectionTitle section={section} />
+        {faqs.map(([question, answer]) => (
+          <details key={question}>
+            <summary>
+              {question}
+              <Plus size={18} />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </section>
+    ),
+  };
+  return (
+    <div className="wrap home">
+      {config.sections
+        .filter((section) => section.enabled)
+        .toSorted((a, b) => a.position - b.position)
+        .map((section) => (
+          <div key={section.id} data-variant={section.variant}>
+            {sections[section.type](section)}
+          </div>
+        ))}
+    </div>
+  );
+}
+
+function SectionTitle({ section, href }: { section: Section; href?: string }) {
+  return (
+    <div className="section-title">
+      <div>
+        {section.subtitle && (
+          <p className="eyebrow">
+            <span /> {section.subtitle}
+          </p>
+        )}
+        <h2>{section.title}</h2>
+      </div>
+      {href && (
+        <Link className="text-link" href={href}>
+          Tout voir <ChevronRight size={16} />
+        </Link>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,687 @@
+'use client';
+
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import {
+  ArrowRight,
+  ChevronRight,
+  Heart,
+  Lock,
+  Menu,
+  MessageCircle,
+  RotateCcw,
+  Search,
+  ShoppingBag,
+  Truck,
+  UserRound,
+  X,
+} from 'lucide-react';
+import { useShop } from '@/commerce/store';
+import type { StoreConfig } from '@/commerce/config';
+import { Logo } from '../shared';
+import type { Product } from '@/commerce/data';
+import { carriers } from '@/commerce/shipping';
+import { buildMegaMenu, buildSubNav, megaKind } from '@/commerce/subnav';
+import { CartOverlay, SearchOverlay } from './overlays';
+
+function hoverHeaderMenu(
+  event: PointerEvent<HTMLDetailsElement>,
+  open: boolean,
+) {
+  if (
+    event.pointerType !== 'mouse' ||
+    !window.matchMedia('(min-width: 1051px) and (hover: hover)').matches
+  )
+    return;
+  const menu = event.currentTarget;
+  if (open || !menu.contains(document.activeElement)) menu.open = open;
+}
+
+function MegaAvatar({ product }: { product: Product }) {
+  return (
+    <span className="mega-avatar" aria-hidden="true">
+      {product.image ? (
+        <Image
+          src={product.image}
+          alt=""
+          fill
+          sizes="40px"
+          unoptimized
+          loading="lazy"
+        />
+      ) : (
+        product.team.slice(0, 2).toUpperCase()
+      )}
+    </span>
+  );
+}
+
+/** Incrémenté à chaque hausse de `value`, pour rejouer une animation. */
+function useBump(value: number) {
+  const [shown, setShown] = useState(value);
+  const [bump, setBump] = useState(0);
+  if (shown !== value) {
+    setShown(value);
+    if (value > shown) setBump(bump + 1);
+  }
+  return bump;
+}
+
+function subscribeScroll(onChange: () => void) {
+  window.addEventListener('scroll', onChange, { passive: true });
+  return () => window.removeEventListener('scroll', onChange);
+}
+
+export function Header({
+  config,
+  path,
+  items,
+}: {
+  config: StoreConfig;
+  path: string;
+  items: Product[];
+}) {
+  const [search, setSearch] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [cart, setCart] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const query = useSearchParams();
+  const faqAvailable = config.sections.some(
+    (section) => section.type === 'faq' && section.enabled,
+  );
+  const count = useShop((state) =>
+    state.cart.reduce((sum, line) => sum + line.quantity, 0),
+  );
+  const scrolled = useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > 90,
+    () => false,
+  );
+  const subNav = buildSubNav(items, config.quickNavigation, {
+    path,
+    collection: query.get('collection') ?? '',
+    league: query.get('league') ?? '',
+    team: query.get('team') ?? '',
+    region: query.get('region') ?? '',
+    sort: query.get('tri') ?? '',
+  });
+  const [megaGroup, setMegaGroup] = useState(0);
+  const favoriteCount = useShop((state) => state.favorites.length);
+  const bump = useBump(count);
+  const favoriteBump = useBump(favoriteCount);
+  return (
+    <header
+      className={scrolled ? 'shop-header is-scrolled' : 'shop-header'}
+      onKeyDown={(event) => {
+        if (
+          event.key !== 'Escape' ||
+          (event.target instanceof Element && event.target.closest('dialog'))
+        )
+          return;
+        event.currentTarget
+          .querySelector('details[open]')
+          ?.removeAttribute('open');
+        if (search) {
+          setSearch(false);
+          searchButton.current?.focus();
+        }
+        if (menu) {
+          setMenu(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
+      {config.features.promotions && config.promotion && (
+        <div className="promo">
+          <Truck size={15} />
+          {config.promotion}
+        </div>
+      )}
+      <div className="header-inner wrap">
+        <button
+          className="icon mobile-menu"
+          ref={menuButton}
+          type="button"
+          aria-label="Menu"
+          aria-expanded={menu}
+          aria-controls="primary-navigation"
+          onClick={() => {
+            setMenu(!menu);
+            setSearch(false);
+          }}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+        <Link
+          className="header-brand"
+          href="/"
+          aria-label={config.name + ' — Accueil'}
+          onClick={() => {
+            setMenu(false);
+            setSearch(false);
+          }}
+        >
+          <Logo config={config} />
+        </Link>
+        <nav
+          className={menu ? 'shop-nav open' : 'shop-nav'}
+          id="primary-navigation"
+          aria-label="Navigation principale"
+        >
+          {config.navigation.map((item) => {
+            const link = (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={
+                  path === 'catalogue' &&
+                  query.size === 1 &&
+                  new URL(
+                    item.href,
+                    'https://store.invalid',
+                  ).searchParams.toString() === query.toString()
+                    ? 'page'
+                    : undefined
+                }
+                onClick={() => setMenu(false)}
+              >
+                {item.label}
+              </Link>
+            );
+            const mega = buildMegaMenu(megaKind(item.href), items);
+            if (!mega) return link;
+            const current = Math.min(megaGroup, mega.groups.length - 1);
+            const group = mega.groups[current];
+            return (
+              <div
+                className="mega-item"
+                key={item.href}
+                onPointerLeave={() => setMegaGroup(0)}
+              >
+                {link}
+                <div className="mega-panel">
+                  <div className="mega-rail" role="group" aria-label={item.label}>
+                    {mega.groups.map((entry, index) => (
+                      <Link
+                        key={entry.href}
+                        href={entry.href}
+                        className={index === current ? 'on' : undefined}
+                        onPointerEnter={() => setMegaGroup(index)}
+                        onFocus={() => setMegaGroup(index)}
+                        onClick={() => setMenu(false)}
+                      >
+                        {entry.label}
+                        <ChevronRight size={15} aria-hidden="true" />
+                      </Link>
+                    ))}
+                    <Link
+                      className="mega-all"
+                      href={mega.allHref}
+                      onClick={() => setMenu(false)}
+                    >
+                      {mega.allLabel} <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                  <div className="mega-pane" key={group.href}>
+                    <div className="mega-head">
+                      <b>{group.label}</b>
+                      <Link href={group.href}>
+                        Voir la page {group.label}{' '}
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <ul className="mega-grid">
+                      {group.rows.map((row) => (
+                        <li key={row.href}>
+                          <Link href={row.href} onClick={() => setMenu(false)}>
+                            <MegaAvatar product={row.product} />
+                            <span>
+                              <strong>{row.label}</strong>
+                              <small>{row.detail}</small>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <details
+            className="header-popover"
+            name="header-popovers"
+            onPointerEnter={(event) => hoverHeaderMenu(event, true)}
+            onPointerLeave={(event) => hoverHeaderMenu(event, false)}
+          >
+            <summary>Aide</summary>
+            <div>
+              <Link
+                href="/suivi"
+                onClick={(event) =>
+                  event.currentTarget
+                    .closest('details')
+                    ?.removeAttribute('open')
+                }
+              >
+                Suivi de commande
+              </Link>
+              {config.features.sizes && (
+                <Link
+                  href="/guide-des-tailles"
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest('details')
+                      ?.removeAttribute('open');
+                    setMenu(false);
+                  }}
+                >
+                  Guide des tailles
+                </Link>
+              )}
+              {faqAvailable && (
+                <Link
+                  href="/#questions"
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest('details')
+                      ?.removeAttribute('open');
+                    setMenu(false);
+                  }}
+                >
+                  Questions fréquentes
+                </Link>
+              )}
+              <Link
+                href="/mentions-legales"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest('details')
+                    ?.removeAttribute('open');
+                  setMenu(false);
+                }}
+              >
+                Mentions légales
+              </Link>
+            </div>
+          </details>
+          {config.features.promotions && config.promotion && (
+            <details
+              className="header-popover header-offers"
+              name="header-popovers"
+              onPointerEnter={(event) => hoverHeaderMenu(event, true)}
+              onPointerLeave={(event) => hoverHeaderMenu(event, false)}
+            >
+              <summary>Offres</summary>
+              <div>
+                <p>
+                  <Truck size={16} /> {config.promotion}
+                </p>
+                <Link
+                  href="/catalogue"
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest('details')
+                      ?.removeAttribute('open');
+                    setMenu(false);
+                  }}
+                >
+                  Découvrir les maillots
+                </Link>
+              </div>
+            </details>
+          )}
+          {config.features.favorites && (
+            <Link
+              className="mobile-nav-link"
+              href="/favoris"
+              onClick={() => setMenu(false)}
+            >
+              Favoris
+            </Link>
+          )}
+          <Link
+            className="mobile-nav-link"
+            href="/suivi"
+            onClick={() => setMenu(false)}
+          >
+            Suivi de commande
+          </Link>
+        </nav>
+        <div className="header-actions">
+          {config.features.search && (
+            <button
+              className="icon"
+              ref={searchButton}
+              aria-label="Rechercher"
+              aria-haspopup="dialog"
+              aria-expanded={search}
+              aria-controls="header-search"
+              onClick={() => {
+                setSearch(!search);
+                setMenu(false);
+              }}
+            >
+              {search ? <X /> : <Search />}
+            </button>
+          )}
+          {config.features.favorites && (
+            <Link
+              className="icon secondary-icon"
+              aria-label="Favoris"
+              href="/favoris"
+            >
+              <Heart />
+              {favoriteCount > 0 && (
+                <span
+                  key={favoriteBump}
+                  className={
+                    favoriteBump ? 'fav-count is-bump' : 'fav-count'
+                  }
+                  aria-hidden="true"
+                >
+                  {favoriteCount}
+                </span>
+              )}
+            </Link>
+          )}
+          <Link
+            className="icon account-icon"
+            aria-label="Suivi de commande"
+            href="/suivi"
+          >
+            <UserRound />
+          </Link>
+          <button
+            className="icon bag-icon"
+            type="button"
+            aria-label={'Panier, ' + count + ' article(s)'}
+            aria-haspopup="dialog"
+            aria-expanded={cart}
+            onClick={() => {
+              setCart(true);
+              setMenu(false);
+            }}
+          >
+            <ShoppingBag />
+            <b>Panier</b>
+            <span key={bump} className={bump ? 'cart-count is-bump' : 'cart-count'}>
+              {count}
+            </span>
+          </button>
+        </div>
+      </div>
+      {search && <SearchOverlay items={items} close={() => setSearch(false)} />}
+      {cart && (
+        <CartOverlay
+          items={items}
+          close={() => setCart(false)}
+          promotion={config.features.promotions ? config.promotion : ''}
+          promotionsEnabled={config.features.promotions}
+        />
+      )}
+      {(path === '' || path === 'catalogue') &&
+        config.features.leagueNav &&
+        !!config.quickNavigation.length && (
+          <nav className="league-nav wrap" aria-label={subNav.label}>
+            {subNav.entries.map((entry) => (
+              <div className="league-item" key={entry.href}>
+                <Link
+                  href={entry.href}
+                  aria-current={entry.active ? 'page' : undefined}
+                >
+                  {entry.label}
+                </Link>
+                {!!entry.rows.length && (
+                  <div
+                    className="league-panel"
+                    style={
+                      {
+                        '--cols': Math.min(3, entry.rows.length),
+                      } as CSSProperties
+                    }
+                  >
+                    <div className="league-panel-head">
+                      <b>{entry.label}</b>
+                      <Link href={entry.href}>
+                        Voir la page <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <ul>
+                      {entry.rows.map((row) => (
+                        <li key={row.href}>
+                          <Link href={row.href}>
+                            <MegaAvatar product={row.product} />
+                            <span>
+                              <strong>{row.label}</strong>
+                              <small>{row.detail}</small>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+        )}
+    </header>
+  );
+}
+
+const paymentMethods = [
+  ['Visa', '/images/brands/visa.svg'],
+  ['Mastercard', '/images/brands/mastercard.svg'],
+  ['Apple Pay', '/images/brands/applepay.svg'],
+  ['Google Pay', '/images/brands/googlepay.svg'],
+] as const;
+
+const carrierLogos: Record<string, string> = {
+  DHL: '/images/brands/dhl.svg',
+  UPS: '/images/brands/ups.svg',
+};
+
+const socialLinks = [
+  ['TikTok', '/images/brands/tiktok.svg', 'https://www.tiktok.com'],
+  ['Instagram', '/images/brands/instagram.svg', 'https://www.instagram.com'],
+] as const;
+
+function BrandLogo({ name, src }: { name: string; src: string }) {
+  return (
+    <>
+      <Image
+        className="brand-logo"
+        src={src}
+        alt=""
+        width={36}
+        height={22}
+        unoptimized
+      />
+      <span className="sr-only">{name}</span>
+    </>
+  );
+}
+
+export function Footer({ config }: { config: StoreConfig }) {
+  const [subscribed, setSubscribed] = useState(false);
+  const faqAvailable = config.sections.some(
+    (section) => section.type === 'faq' && section.enabled,
+  );
+  const faqHref = faqAvailable ? '/#questions' : '/suivi';
+  const reassurance = [
+    {
+      icon: Truck,
+      title:
+        config.features.promotions && config.promotion
+          ? config.promotion
+          : 'Livraison suivie',
+      detail: 'Suivi en ligne',
+      href: '/catalogue',
+    },
+    {
+      icon: Lock,
+      title: 'Paiement simulé',
+      detail: 'Aucun débit réel (maquette)',
+      href: faqHref,
+    },
+    {
+      icon: RotateCcw,
+      title: 'Retours et échanges',
+      detail: 'Simulés pour la maquette',
+      href: faqHref,
+    },
+    {
+      icon: MessageCircle,
+      title: 'Une question ?',
+      detail: 'Suivi de commande en ligne',
+      href: '/suivi',
+    },
+  ];
+  return (
+    <footer className="shop-footer">
+      <div className="footer-reassure">
+        <div className="wrap">
+          {reassurance.map(({ icon: Icon, title, detail, href }) => (
+            <Link className="reassure-card" href={href} key={title}>
+              <span className="reassure-icon">
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span>
+                <strong>{title}</strong>
+                <small>{detail}</small>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+      <div className="wrap footer-grid">
+        <div className="footer-brand">
+          <Link href="/">
+            <Logo config={config} />
+          </Link>
+          <p>Maillots et tenues de football.</p>
+          <small>Maquette e-commerce</small>
+          <div className="footer-social">
+            {socialLinks.map(([name, logo, href]) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name + ' (nouvel onglet)'}
+                title={name}
+              >
+                <Image
+                  className="social-logo"
+                  src={logo}
+                  alt=""
+                  width={18}
+                  height={18}
+                  unoptimized
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h2>Boutique</h2>
+          {config.navigation.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <div>
+          <h2>Informations</h2>
+          <Link href="/suivi">Suivi de commande</Link>
+          {faqAvailable && <Link href="/#questions">Questions fréquentes</Link>}
+          <Link href="/mentions-legales">Mentions légales</Link>
+          <Link href="/credits-photos">Crédits photos</Link>
+          <Link href="/demo">Accès démonstration</Link>
+        </div>
+        <div>
+          <h2>Aide</h2>
+          {config.features.sizes && (
+            <Link href="/guide-des-tailles">Guide des tailles</Link>
+          )}
+          {config.features.favorites && <Link href="/favoris">Mes favoris</Link>}
+          <Link href="/panier">Mon panier</Link>
+        </div>
+        {config.features.newsletter && (
+          <div className="footer-news">
+            <h2>Les nouveautés par e-mail</h2>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSubscribed(true);
+              }}
+            >
+              <input
+                type="email"
+                placeholder="Ton adresse e-mail"
+                aria-label="Adresse e-mail newsletter"
+                required
+              />
+              <button className="button accent">OK</button>
+            </form>
+            {subscribed && <small role="status">Inscription simulée.</small>}
+          </div>
+        )}
+      </div>
+      <div className="footer-pay">
+        <div className="wrap">
+          <div className="pay-group">
+            <b>Moyens de paiement (simulés)</b>
+            <ul aria-label="Moyens de paiement simulés">
+              {paymentMethods.map(([name, logo]) => (
+                <li key={name} className="logo-chip" title={name}>
+                  <BrandLogo name={name} src={logo} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pay-group">
+            <b>Modes de livraison</b>
+            <ul aria-label="Transporteurs pris en charge">
+              {carriers.map((name) =>
+                carrierLogos[name] ? (
+                  <li key={name} className="logo-chip" title={name}>
+                    <BrandLogo name={name} src={carrierLogos[name]} />
+                  </li>
+                ) : (
+                  <li key={name} className="name-chip">
+                    {name}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+          <p>
+            © {config.name}. <span>Maquette de la boutique</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function Crumb({ children }: { children: ReactNode }) {
+  return (
+    <div className="crumb">
+      <Link href="/">Accueil</Link>
+      <ChevronRight size={14} />
+      {children}
+    </div>
+  );
+}

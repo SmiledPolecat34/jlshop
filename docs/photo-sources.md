@@ -1,0 +1,24 @@
+# Sources des photographies de démonstration
+
+La planche « Collection de 12 maillots de football.png » fournie par JLSHOP a été divisée en douze visuels indépendants et recadrés dans `public/images/collection-fournie`. Ces images sont utilisées par défaut pour les douze produits correspondants. Les photographies d’archive ci-dessous restent disponibles comme alternatives dans l’assistant.
+
+Les deux visuels PSG fournis par JLSHOP sont des fichiers du projet. Les photos ci-dessous reproduisent des articles d’archive, des vêtements génériques ou des détails textiles. Elles illustrent la maquette et doivent être identifiées sur les fiches lorsqu’elles diffèrent du modèle affiché.
+
+Les fichiers `*-source.webp` sont des réductions WebP des photographies sources. Les fichiers de catalogue sont des adaptations détourées, cadrées et placées sur un fond blanc de 800 × 800 px. Le recadrage laisse les motifs et couleurs d’origine. Les adaptations conservent les conditions de licence des originaux, notamment de partage à l’identique lorsqu’elles s’appliquent. L’attribution est également disponible dans `public/images/catalog/credits.json`.
+
+| Produit | Photographie et crédit | Licence | Usage dans la maquette |
+| --- | --- | --- | --- |
+| `france-domicile` | [Maillot France bleu d’archive](https://www.flickr.com/photos/70690537@N02/15716794730) · Steve-©-foto | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Maillot d’archive photographié porté, saison et coupe illustratives. |
+| `brazil-domicile` | [Maillot Brésil jaune numéro 10](https://www.flickr.com/photos/7430882@N03/4763240568) · nahweeyang | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Maillot d’archive photographié sur mannequin, saison illustrative. |
+| `madrid-domicile` | [Maillot Real Madrid de David Beckham](https://commons.wikimedia.org/wiki/File:Beckham_shirt_Real_Madrid.jpg) · Chris Brown | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Vue arrière d’un maillot d’archive, différente de la saison proposée. |
+| `bresil-retro` | [Maillot vintage Brésil jaune](https://commons.wikimedia.org/wiki/File:Nike_Brazil_national_football_team_home_jersey.JPG) · BrokenSphere | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | Maillot de collection d’une autre saison que la référence 1998. |
+| `argentine-domicile` | [Maillot Argentine Coupe du monde 1978](https://commons.wikimedia.org/wiki/File:ArgentinaShirt1978WorldCup.jpg) · Sportingn | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | Maillot de 1978 utilisé pour illustrer les couleurs de la sélection. |
+| `paris-enfant` | [Maillot Paris Saint-Germain 2012](https://www.flickr.com/photos/66463488@N06/8334640972) · Doha Stadium Plus | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Maillot adulte d’archive, illustration des couleurs du club pour la fiche enfant. |
+| `portugal-enfant` | [Maillot Portugal domicile 2006](https://commons.wikimedia.org/wiki/File:Portugal-2006-2007-home-shirt.jpg) · Strologoff | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Maillot adulte de 2006, illustration des couleurs de la sélection pour la fiche enfant. |
+| `france-entrainement` | [Détail du textile et de l’écusson France 2012](https://www.flickr.com/photos/36946290@N04/7350541564) · johnnymip | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Photographie de détail du maillot 2012, utilisée comme illustration textile. |
+| `manchester-retro` | [Maillot Manchester United de Ryan Giggs, 1992](https://www.flickr.com/photos/97681386@N00/262772785) · edwin.11 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Photographie de musée du maillot porté par Ryan Giggs lors de la finale FA Youth Cup 1992. Le bas sort du cadre d’origine. |
+| `bayern-domicile` | [Maillot historique du Bayern Munich](https://www.flickr.com/photos/60179301@N00/30630407) · Ben Sutherland | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Maillot d’archive photographié porté, saison et coupe illustratives. |
+| `haiti-revolution` | [Maillot Haïti, match de 2004](https://memoria.ebc.com.br/agenciabrasil/galeria/2004-08-18/18-de-agosto-de-2004?foto=4123c6d6798f8) · Antônio Milena / Agência Brasil | [CC BY 3.0 Brésil](https://creativecommons.org/licenses/by/3.0/br/) | Vue arrière d’un maillot historique de la sélection, utilisée pour illustrer ses couleurs. |
+| `paris-survetement` | [Veste de sport noire zippée](https://www.pexels.com/photo/a-man-in-black-zip-up-jacket-5878659/) · Pexels | [Licence Pexels](https://www.pexels.com/license/) | Veste générique, sans association documentée avec le club de Paris. |
+
+La copie de la photographie du Portugal 2006 provient d’une [page de redistribution avec crédit](https://www.cristianoronaldojerseys.com/portugal/2006-home/).

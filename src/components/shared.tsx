@@ -2,6 +2,7 @@
 
 import { useEffect, type CSSProperties } from 'react';
 import Image from 'next/image';
+import { ImageOff } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
@@ -30,6 +31,7 @@ export function Logo({ config }: { config: StoreConfig }) {
           alt=""
           fill
           sizes="38px"
+          loading="eager"
           unoptimized
           className={config.logo === '/images/logo.jpeg' ? 'jl-original' : ''}
         />
@@ -57,18 +59,9 @@ export function ProductImage({
       loading={priority ? 'eager' : 'lazy'}
     />
   ) : (
-    <div
-      className="placeholder-shirt"
-      role="img"
-      aria-label="Illustration temporaire de maillot"
-      style={
-        {
-          '--shirt': product.colors[0],
-          '--stripe': product.colors[1],
-        } as CSSProperties
-      }
-    >
-      <span />
+    <div className="unavailable-photo">
+      <ImageOff size={28} aria-hidden="true" />
+      <span>Photo indisponible</span>
     </div>
   );
 }
