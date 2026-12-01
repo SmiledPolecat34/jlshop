@@ -74,12 +74,12 @@
 
 .shop-header .header-actions .fav-count {
   position: absolute;
-  top: 2px;
-  right: 1px;
+  top: -3px;
+  right: -6px;
   display: grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 16px;
+  height: 16px;
   padding: 0 4px;
   border: 2px solid #fff;
   border-radius: 99px;
@@ -135,5 +135,40 @@
   .fav-toast,
   .shop-header .header-actions .fav-count.is-bump {
     animation: none !important;
+  }
+}
+
+/* Mobile : menu et recherche à gauche, logo centré, compte et panier à droite. */
+@media (max-width: 1050px) {
+  .shop-header .header-inner {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .shop-header .header-actions {
+    display: contents;
+  }
+
+  .shop-header .mobile-menu {
+    order: 1;
+  }
+
+  .shop-header .header-actions > button:first-child:not(.bag-icon) {
+    order: 2;
+  }
+
+  .shop-header .header-brand {
+    order: 3;
+    justify-self: center;
+  }
+
+  .shop-header .header-actions .account-icon {
+    order: 4;
+  }
+
+  .shop-header .header-actions .bag-icon {
+    order: 5;
   }
 }

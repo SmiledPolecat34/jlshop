@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Search, ShoppingBag, Truck, X } from 'lucide-react';
+import { ArrowRight, Plus, Search, ShoppingBag, Truck, X } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { queryCatalog } from '@/commerce/catalog-query';
 import { delivery, euros, total, type Product } from '@/commerce/data';
@@ -12,12 +13,14 @@ import { ProductImage } from '../shared';
 export function ShopDialog({
   id,
   title,
+  kicker,
   mode,
   close,
   children,
 }: {
   id: string;
   title: string;
+  kicker?: string;
   mode: 'search' | 'drawer';
   close: () => void;
   children: ReactNode;
@@ -57,14 +60,22 @@ export function ShopDialog({
     >
       <div className="dialog-content">
         <header className="spread">
-          <h2 id={id + '-title'}>{title}</h2>
+          <div>
+            {kicker && <p className="dialog-kicker">— {kicker}</p>}
+            <h2
+              id={id + '-title'}
+              className={mode === 'search' ? 'sr-only' : undefined}
+            >
+              {title}
+            </h2>
+          </div>
           <button
             className="icon dialog-close"
             type="button"
             onClick={dismiss}
             aria-label="Fermer"
           >
-            <X size={20} />
+            {mode === 'search' ? <span>Fermer</span> : <X size={20} />}
           </button>
         </header>
         {children}
@@ -109,9 +120,19 @@ export function SearchOverlay({
     (id) => items.find((item) => item.id === id) ?? [],
   );
   const results = query.trim()
-    ? queryCatalog(items, { q: query }, true).slice(0, 6)
+    ? queryCatalog(items, { q: query }, true).slice(0, 8)
     : featured;
-  const suggestions = [...new Set(items.map((item) => item.team))].slice(0, 6);
+  const popular = [...new Set(items.map((item) => item.team))]
+    .slice(0, 6)
+    .map((team) => ({
+      label: team,
+      href: '/catalogue?team=' + encodeURIComponent(team),
+      product: items.find((item) => item.team === team),
+    }));
+  const collections = [
+    { label: 'Rétro', href: '/catalogue?collection=R%C3%A9tro' },
+    { label: 'Enfants', href: '/catalogue?collection=Enfants' },
+  ];
   return (
     <ShopDialog
       id="header-search"
@@ -121,35 +142,50 @@ export function SearchOverlay({
     >
       <form className="overlay-search-form" action="/catalogue" role="search">
         <label className="search-input">
-          <Search size={19} />
+          <Search size={20} aria-hidden="true" />
           <input
             autoFocus
             aria-label="Rechercher un produit"
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Club, pays, maillot…"
+            placeholder="Club, nation, rétro…"
+            autoComplete="off"
           />
         </label>
-        <button className="button dark">Rechercher</button>
+        <button className="search-submit" aria-label="Rechercher">
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
       </form>
       <div className="search-overlay-body">
         <section>
-          <h3>Explorer par équipe</h3>
+          <h3>Populaires</h3>
           <div className="search-suggestions">
-            {suggestions.map((team) => (
-              <Link
-                key={team}
-                onClick={close}
-                href={'/catalogue?team=' + encodeURIComponent(team)}
-              >
-                {team}
+            {popular.map(({ label, href, product }) => (
+              <Link key={label} onClick={close} href={href}>
+                {product?.image ? (
+                  <span className="chip-avatar" aria-hidden="true">
+                    <Image
+                      src={product.image}
+                      alt=""
+                      fill
+                      sizes="28px"
+                      unoptimized
+                    />
+                  </span>
+                ) : null}
+                {label}
+              </Link>
+            ))}
+            {collections.map(({ label, href }) => (
+              <Link key={label} onClick={close} href={href}>
+                {label}
               </Link>
             ))}
           </div>
         </section>
         <section>
-          <h3>{query.trim() ? 'Résultats' : 'À découvrir'}</h3>
+          <h3>{query.trim() ? 'Résultats' : 'Les plus vendus'}</h3>
           {results.length ? (
             <div className="search-preview-grid">
               {results.map((product) => (
@@ -242,24 +278,61 @@ export function CartOverlay({
       ) : (
         <>
           <div className="drawer-empty">
-            <ShoppingBag size={26} />
-            <h3>Ton panier est vide</h3>
-            <Link
-              className="button dark"
-              href="/catalogue?tri=nouveau"
-              onClick={close}
-            >
-              Voir les nouveautés
+            <span className="drawer-empty-icon">
+              <ShoppingBag size={34} aria-hidden="true" />
+            </span>
+            <div>
+              <h3>Panier vide</h3>
+              <p>Ton panier est vide. Ton prochain maillot t’attend.</p>
+              <Link
+                className="button dark"
+                href="/catalogue?tri=nouveau"
+                onClick={close}
+              >
+                Voir les nouveautés <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <div className="drawer-heading-row">
+            <h3 className="drawer-heading">
+              Les plus <span>vendus</span>
+            </h3>
+            <Link href="/catalogue" onClick={close}>
+              Tout voir <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
-          <h3 className="drawer-heading">Les favoris des supporters</h3>
-          <div className="stack">
-            {featured.map((product) => (
-              <ProductPreview
-                key={product.id}
-                product={product}
-                close={close}
-              />
+          <div className="drawer-best">
+            {featured.map((product, index) => (
+              <article key={product.id}>
+                <div className="drawer-best-media">
+                  <Link
+                    href={'/produit/' + product.id}
+                    onClick={close}
+                    aria-label={product.name}
+                  >
+                    <ProductImage product={product} />
+                  </Link>
+                  <span className="drawer-rank" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <Link
+                    className="drawer-add"
+                    href={'/produit/' + product.id}
+                    onClick={close}
+                    aria-label={'Choisir une taille : ' + product.name}
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                  </Link>
+                </div>
+                <Link
+                  className="drawer-best-name"
+                  href={'/produit/' + product.id}
+                  onClick={close}
+                >
+                  {product.name}
+                </Link>
+                <strong>{euros(product.price)}</strong>
+              </article>
             ))}
           </div>
         </>

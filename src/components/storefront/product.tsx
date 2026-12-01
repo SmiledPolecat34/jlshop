@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Minus,
   PackageCheck,
   Plus,
+  MessageSquare,
   Ruler,
   ShoppingBag,
   Shirt,
@@ -22,11 +23,11 @@ import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
 import type { StoreConfig } from '@/commerce/config';
-import { sizeChart } from '@/commerce/store-content';
 import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
 import { FavoriteButton, ProductGrid } from './catalog';
 import { ShopDialog } from './overlays';
+import { SizeDrawer } from './size-drawer';
 
 const nameFee = 2.5;
 const numberFee = 2.5;
@@ -112,6 +113,16 @@ function FlockExample({
           <em>+{euros(numberFee)}</em>
         </li>
       </ul>
+      <div className="flock-cards">
+        <p className="elsewhere">
+          <b>✗ Ailleurs</b>
+          Flocage qui craquelle, polices fantaisie.
+        </p>
+        <p>
+          <b>✓ Chez nous</b>
+          Thermocollage pro. Tient lavage après lavage.
+        </p>
+      </div>
       <p className="flock-tip">
         <b>Astuce :</b> lave le maillot à l’envers à 30 °C maximum.
       </p>
@@ -165,7 +176,9 @@ export function ProductPage({
   const [withNumber, setWithNumber] = useState(false);
   const [added, setAdded] = useState(false);
   const [detail, setDetail] = useState(false);
-  const [guide, setGuide] = useState(false);
+  const [guide, setGuide] = useState<'advisor' | 'table' | null>(null);
+  const [sizeAlert, setSizeAlert] = useState(0);
+  const sizes = useRef<HTMLDivElement>(null);
   const [example, setExample] = useState(false);
   const [nameText, setNameText] = useState('');
   const [numberText, setNumberText] = useState('');
@@ -180,7 +193,18 @@ export function ProductPage({
       : 0;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!size) return;
+    if (!size) {
+      setSizeAlert((count) => count + 1);
+      requestAnimationFrame(() => {
+        const first = sizes.current?.querySelector('input');
+        first?.focus({ preventScroll: true });
+        sizes.current?.scrollIntoView({
+          block: 'center',
+          behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+      });
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const custom = [
       personalization && withName ? data.get('name') : '',
@@ -336,39 +360,32 @@ export function ProductPage({
                 <button
                   type="button"
                   className="guide-toggle"
-                  aria-expanded={guide}
-                  onClick={() => setGuide(!guide)}
+                  aria-haspopup="dialog"
+                  onClick={() => setGuide('table')}
                 >
                   <Ruler size={15} aria-hidden="true" /> Guide des tailles{' '}
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
               )}
             </Step>
-            {config.features.sizes && guide && (
-              <p className="size-guide" role="note">
-                {product.category === 'Kits enfant'
-                  ? 'Âge indicatif : choisis selon la taille de l’enfant.'
-                  : 'Tour de poitrine indicatif : ' +
-                    sizeChart
-                      .map((row) => row.size + ' ' + row.chest + ' cm')
-                      .join(', ') +
-                    '.'}{' '}
-                <Link href="/guide-des-tailles">Guide complet</Link>
-              </p>
-            )}
             <fieldset>
               <legend className="sr-only">Taille</legend>
-              <div className="sizes">
+              <div
+                className={'sizes' + (sizeAlert ? ' invalid' : '')}
+                key={sizeAlert}
+                ref={sizes}
+              >
                 {product.sizes.map((value) => (
                   <label key={value}>
                     <input
                       type="radio"
                       name="size"
                       value={value}
-                      required
                       checked={size === value}
+                      aria-describedby={sizeAlert ? 'size-error' : undefined}
                       onChange={() => {
                         setSize(value);
+                        setSizeAlert(0);
                         setAdded(false);
                       }}
                     />
@@ -377,6 +394,35 @@ export function ProductPage({
                 ))}
               </div>
             </fieldset>
+            {sizeAlert > 0 && (
+              <p id="size-error" className="size-error" role="alert">
+                Choisissez votre taille pour ajouter ce maillot au panier.
+              </p>
+            )}
+            {config.features.sizes && (
+              <button
+                type="button"
+                className="size-finder"
+                aria-haspopup="dialog"
+                onClick={() => setGuide('advisor')}
+              >
+                <MessageSquare size={16} aria-hidden="true" /> Trouver ma taille
+                idéale
+              </button>
+            )}
+            {guide && (
+              <SizeDrawer
+                kids={product.category === 'Kits enfant'}
+                initialTab={guide}
+                available={product.sizes}
+                close={() => setGuide(null)}
+                onPick={(value) => {
+                  setSize(value);
+                  setSizeAlert(0);
+                  setAdded(false);
+                }}
+              />
+            )}
             {config.features.personalization && (
               <>
                 <Step number="02" title="Floquer le maillot" tag="Optionnel" />
@@ -535,6 +581,7 @@ export function ProductPage({
           {example && (
             <ShopDialog
               id="flocage-example"
+              kicker="Flocage"
               title="Le flocage chez nous"
               mode="drawer"
               close={() => setExample(false)}

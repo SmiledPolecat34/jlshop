@@ -260,10 +260,6 @@
   margin-top: 0;
 }
 
-.storefront .catalog-page {
-  max-width: 1320px;
-}
-
 .catalog-layout {
   --facet-gap: clamp(16px, 3vw, 35px);
   display: grid;

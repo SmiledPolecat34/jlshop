@@ -31,13 +31,13 @@ export const nationRegions: Record<string, string[]> = {
 };
 
 export const sizeChart = [
-  { size: 'S', height: '160-170 cm', chest: 94 },
-  { size: 'M', height: '165-175 cm', chest: 98 },
-  { size: 'L', height: '170-180 cm', chest: 102 },
-  { size: 'XL', height: '175-185 cm', chest: 106 },
-  { size: '2XL', height: '180-190 cm', chest: 110 },
-  { size: '3XL', height: '185-195 cm', chest: 114 },
-  { size: '4XL', height: '190-200 cm', chest: 120 },
+  { size: 'S', height: '160-170 cm', chest: 100, fitted: 94 },
+  { size: 'M', height: '165-175 cm', chest: 104, fitted: 98 },
+  { size: 'L', height: '170-180 cm', chest: 108, fitted: 102 },
+  { size: 'XL', height: '175-185 cm', chest: 112, fitted: 106 },
+  { size: '2XL', height: '180-190 cm', chest: 116, fitted: 110 },
+  { size: '3XL', height: '185-195 cm', chest: 120, fitted: 114 },
+  { size: '4XL', height: '190-200 cm', chest: 124, fitted: 120 },
 ];
 
 export const kidsSizeChart = [

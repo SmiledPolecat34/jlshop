@@ -12,6 +12,8 @@ import { ProductPage } from './storefront/product';
 import { Basket, Tracking } from './storefront/checkout';
 import { PhotoCredits } from './storefront/photo-credits';
 import { LegalNotice, SizeGuide } from './storefront/info-pages';
+import { AccountPage } from './storefront/account';
+import { DocPage, docSlugs } from './storefront/doc-pages';
 
 export function Storefront({ path }: { path: string }) {
   useLocalShop();
@@ -42,6 +44,9 @@ export function Storefront({ path }: { path: string }) {
     );
   if (path === 'suivi') page = <Tracking config={config} />;
   if (path === 'credits-photos') page = <PhotoCredits />;
+  if (path === 'compte' || path.startsWith('compte/'))
+    page = <AccountPage path={path} config={config} />;
+  if (docSlugs.includes(path)) page = <DocPage slug={path} config={config} />;
   if (path === 'guide-des-tailles') page = <SizeGuide />;
   if (path === 'mentions-legales') page = <LegalNotice config={config} />;
   if (path === 'favoris')

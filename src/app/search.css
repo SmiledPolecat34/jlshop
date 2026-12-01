@@ -1,0 +1,307 @@
+/* ------------------------------------------------------------------
+   Recherche : grand panneau, champ en pilule, populaires et plus vendus.
+   Fiche produit : animation quand aucune taille n'est choisie.
+------------------------------------------------------------------- */
+@keyframes size-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-7px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(3px);
+  }
+}
+
+.shop-dialog.search {
+  inset: clamp(10px, 5vh, 52px) 0 auto;
+  width: min(1420px, calc(100vw - 28px));
+  max-height: 88dvh;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 34px;
+  box-shadow: 0 30px 80px #0a0f1a4d;
+  animation: header-drop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.shop-dialog.search::backdrop {
+  background: #0a0f1a66;
+}
+
+.shop-dialog.search .dialog-content {
+  position: relative;
+  gap: 28px;
+  padding: 20px clamp(16px, 3vw, 40px) 36px;
+}
+
+.shop-dialog.search .dialog-content > header {
+  position: absolute;
+  top: 20px;
+  right: clamp(16px, 3vw, 40px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 58px;
+}
+
+.shop-dialog.search .dialog-close {
+  width: auto;
+  height: auto;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.shop-dialog.search .dialog-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.overlay-search-form {
+  position: relative;
+  display: block;
+  padding-right: 92px;
+}
+
+.overlay-search-form .search-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  height: 58px;
+  padding: 0 66px 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: #f3f5f8;
+  color: #596071;
+}
+
+.overlay-search-form input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 500;
+  outline: none;
+}
+
+.search-submit {
+  position: absolute;
+  top: 50%;
+  right: 100px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.search-submit:hover {
+  background: #1c2535;
+}
+
+.search-submit:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.shop-dialog.search .search-overlay-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.36fr) minmax(0, 1fr);
+  gap: 28px clamp(28px, 5vw, 64px);
+}
+
+.shop-dialog.search .search-overlay-body h3 {
+  margin: 0 0 16px;
+  color: #596071;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shop-dialog.search .search-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop-dialog.search .search-suggestions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shop-dialog.search .search-suggestions a:has(.chip-avatar) {
+  padding-left: 6px;
+}
+
+.shop-dialog.search .search-suggestions a:hover,
+.shop-dialog.search .search-suggestions a:focus-visible {
+  border-color: var(--ink);
+  background: #f3f5f8;
+  transform: translateY(-2px);
+}
+
+.chip-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eef0f5;
+}
+
+.chip-avatar img {
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.shop-dialog.search .search-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px clamp(20px, 3vw, 40px);
+}
+
+.shop-dialog.search .product-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px;
+  border-radius: 16px;
+  transition:
+    background-color 0.15s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shop-dialog.search .product-preview:hover,
+.shop-dialog.search .product-preview:focus-visible {
+  background: #f6f7fa;
+  transform: translateX(3px);
+}
+
+.shop-dialog.search .preview-image {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.shop-dialog.search .product-preview strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.shop-dialog.search .product-preview small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .shop-dialog.search {
+    border-radius: 24px;
+  }
+
+  .shop-dialog.search .search-overlay-body,
+  .shop-dialog.search .search-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overlay-search-form {
+    padding-right: 76px;
+  }
+
+  .search-submit {
+    right: 84px;
+  }
+
+  .shop-dialog.search .dialog-content > header {
+    top: 20px;
+  }
+}
+
+/* Taille manquante : cartes en alerte, secousse et message. */
+.product-page .product-options .sizes.invalid span {
+  border-color: #d6455d;
+  animation: size-shake 0.45s ease;
+}
+
+.product-page .product-options .sizes.invalid input:checked + span {
+  border-color: var(--ink);
+}
+
+.size-error {
+  padding: 14px 18px;
+  border: 1px solid #f1b8c1;
+  border-radius: 14px;
+  background: #fdecee;
+  color: #a01c27;
+  font-size: 0.875rem;
+  font-weight: 700;
+  animation: header-drop 0.2s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-dialog.search,
+  .product-page .product-options .sizes.invalid span,
+  .size-error,
+  .shop-dialog.search .search-suggestions a,
+  .shop-dialog.search .product-preview {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.shop-dialog.search .product-preview {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.shop-dialog.search .product-preview:hover,
+.shop-dialog.search .product-preview:focus-visible {
+  background: #f6f7fa;
+}

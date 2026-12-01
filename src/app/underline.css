@@ -1,0 +1,121 @@
+/* ------------------------------------------------------------------
+   Survol des liens textuels : un fond doux se remplit de gauche à droite
+   (au lieu d'un soulignement). Le décalage du padding est compensé par une
+   marge négative pour que le texte ne bouge pas.
+------------------------------------------------------------------- */
+.storefront .footer-grid > div:not(.footer-brand) > a,
+.crumb a,
+.shop-header .mega-head a,
+.shop-header .league-nav .league-panel-head a,
+.drawer-heading-row a,
+.account-back,
+.account-who button,
+.order-card > a,
+.info-page section p a,
+.product-accordions details p.acc-tagline a,
+.legal-list a {
+  margin: -3px -8px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background-image: linear-gradient(#e4edf4, #e4edf4);
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 0 100%;
+  transition:
+    background-size 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.2s ease;
+}
+
+/* Pastilles à bordure (« Tout voir ») : même remplissage, sans toucher aux marges. */
+.text-link {
+  background-image: linear-gradient(#eef1f6, #eef1f6);
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 0 100%;
+  transition:
+    background-size 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.2s ease;
+}
+
+.fav-toast a {
+  margin: -3px -8px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background-image: linear-gradient(#ffffff2e, #ffffff2e);
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 0 100%;
+  transition: background-size 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.storefront .footer-grid > div:not(.footer-brand) > a {
+  justify-self: start;
+}
+
+.storefront .footer-grid > div:not(.footer-brand) > a:hover,
+.storefront .footer-grid > div:not(.footer-brand) > a:focus-visible,
+.crumb a:hover,
+.crumb a:focus-visible,
+.shop-header .mega-head a:hover,
+.shop-header .mega-head a:focus-visible,
+.shop-header .league-nav .league-panel-head a:hover,
+.shop-header .league-nav .league-panel-head a:focus-visible,
+.drawer-heading-row a:hover,
+.drawer-heading-row a:focus-visible,
+.account-back:hover,
+.account-back:focus-visible,
+.account-who button:hover,
+.account-who button:focus-visible,
+.order-card > a:hover,
+.order-card > a:focus-visible,
+.info-page section p a:hover,
+.info-page section p a:focus-visible,
+.product-accordions details p.acc-tagline a:hover,
+.product-accordions details p.acc-tagline a:focus-visible,
+.legal-list a:hover,
+.legal-list a:focus-visible,
+.text-link:hover,
+.text-link:focus-visible,
+.fav-toast a:hover,
+.fav-toast a:focus-visible {
+  background-size: 100% 100%;
+  text-decoration: none !important;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  border-color: var(--ink);
+}
+
+/* Liens soulignés au repos : le trait reste, le fond s'ajoute au survol. */
+.account-who button,
+.order-card > a,
+.info-page section p a,
+.product-accordions details p.acc-tagline a,
+.legal-list a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fav-toast a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront .footer-grid > div:not(.footer-brand) > a,
+  .crumb a,
+  .shop-header .mega-head a,
+  .shop-header .league-nav .league-panel-head a,
+  .drawer-heading-row a,
+  .account-back,
+  .account-who button,
+  .order-card > a,
+  .info-page section p a,
+  .product-accordions details p.acc-tagline a,
+  .legal-list a,
+  .text-link,
+  .fav-toast a {
+    transition: none;
+  }
+}

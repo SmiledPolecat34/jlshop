@@ -305,19 +305,19 @@
 
 .pay-group li.logo-chip {
   justify-content: center;
-  min-width: 62px;
-  height: 34px;
+  min-width: 72px;
+  height: 40px;
   padding: 0 12px;
 }
 
 .brand-logo {
-  width: 36px;
-  height: 22px;
+  width: 48px;
+  height: 28px;
   object-fit: contain;
 }
 
 .pay-group li.name-chip {
-  height: 34px;
+  height: 40px;
   padding: 0 14px;
   letter-spacing: 0.02em;
 }
@@ -325,4 +325,19 @@
 .social-logo {
   width: 18px;
   height: 18px;
+}
+
+.footer-extra {
+  display: inline-flex;
+  gap: 14px;
+  margin-inline-start: 14px;
+}
+
+.footer-extra a {
+  color: #6b7487;
+  font-weight: 600;
+}
+
+.footer-extra a:hover {
+  color: var(--ink);
 }

@@ -177,7 +177,7 @@ test('la barre latérale reste stable au survol et le tri s’utilise au clavier
   const shadow = await sidebar.evaluate(
     (panel) => getComputedStyle(panel).boxShadow,
   );
-  await sidebar.hover();
+  await sidebar.hover({ position: { x: 24, y: 24 } });
   expect(await sidebar.boundingBox()).toEqual(original);
   await expect(sidebar).toHaveCSS('box-shadow', shadow);
 

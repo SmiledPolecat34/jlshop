@@ -13,6 +13,11 @@ import './header-states.css';
 import './footer.css';
 import './info-pages.css';
 import './catalog-filters.css';
+import './account.css';
+import './mobile-menu.css';
+import './search.css';
+import './cursors.css';
+import './underline.css';
 
 export const metadata: Metadata = {
   title: defaultConfig.name + ' — Maillots de football',

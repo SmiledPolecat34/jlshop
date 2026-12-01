@@ -13,6 +13,12 @@ import {
   type Supplier,
 } from './data';
 import {
+  demoIdentity,
+  normalizeEmail,
+  type Account,
+  type Provider,
+} from './account';
+import {
   mockCatalog,
   mockOrders,
   mockSuppliers,
@@ -29,6 +35,13 @@ type State = {
   overrides: ProductOverrides;
   suppliers: Supplier[];
   config: StoreConfig;
+  accounts: Account[];
+  session: string | null;
+  register: (account: Account) => string | undefined;
+  signIn: (id: string) => void;
+  signInWith: (provider: Exclude<Provider, 'site'>) => void;
+  signOut: () => void;
+  saveAccount: (id: string, patch: Partial<Account>) => string | undefined;
   add: (line: CartLine) => void;
   quantity: (key: string, value: number) => void;
   favorite: (id: string) => void;
@@ -57,6 +70,50 @@ export const useShop = create<State>()(
       overrides: {},
       suppliers,
       config: defaultConfig,
+      accounts: [],
+      session: null,
+      register: (account) => {
+        if (
+          get().accounts.some(
+            (item) => normalizeEmail(item.email) === normalizeEmail(account.email),
+          )
+        )
+          return 'Un compte existe déjà avec cet e-mail.';
+        set(({ accounts }) => ({
+          accounts: [...accounts, account],
+          session: account.id,
+        }));
+      },
+      signIn: (id) => set({ session: id }),
+      signInWith: (provider) =>
+        set(({ accounts }) => {
+          const identity = demoIdentity(provider);
+          const known = accounts.find((item) => item.email === identity.email);
+          if (known) return { session: known.id };
+          const account: Account = {
+            ...identity,
+            id: 'compte-' + provider,
+            provider,
+            createdAt: new Date().toISOString(),
+          };
+          return { accounts: [...accounts, account], session: account.id };
+        }),
+      signOut: () => set({ session: null }),
+      saveAccount: (id, patch) => {
+        const email = patch.email && normalizeEmail(patch.email);
+        if (
+          email &&
+          get().accounts.some(
+            (item) => item.id !== id && normalizeEmail(item.email) === email,
+          )
+        )
+          return 'Un autre compte utilise déjà cet e-mail.';
+        set(({ accounts }) => ({
+          accounts: accounts.map((item) =>
+            item.id === id ? { ...item, ...patch, ...(email ? { email } : {}) } : item,
+          ),
+        }));
+      },
       add: (line) =>
         set(({ cart }) => ({
           cart: cart.some((item) => item.key === line.key)

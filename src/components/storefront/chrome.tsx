@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,6 +15,7 @@ import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   ChevronRight,
+  CircleHelp,
   Heart,
   Lock,
   Menu,
@@ -62,6 +64,147 @@ function MegaAvatar({ product }: { product: Product }) {
         product.team.slice(0, 2).toUpperCase()
       )}
     </span>
+  );
+}
+
+function MobileMenu({
+  config,
+  items,
+  close,
+  openCart,
+}: {
+  config: StoreConfig;
+  items: Product[];
+  close: () => void;
+  openCart: () => void;
+}) {
+  const favorites = useShop((state) => state.favorites.length);
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  const faqAvailable = config.sections.some(
+    (section) => section.type === 'faq' && section.enabled,
+  );
+  const featured = config.navigation.flatMap((item) => {
+    const kind = megaKind(item.href);
+    return kind === 'Clubs' || kind === 'Nations' ? [{ item, kind }] : [];
+  });
+  const others = config.navigation.filter((item) => {
+    const kind = megaKind(item.href);
+    return kind !== 'Clubs' && kind !== 'Nations';
+  });
+  const faces = (kind: string) => {
+    const wanted =
+      kind === 'Clubs'
+        ? items.filter((entry) => entry.collection === 'Clubs')
+        : items.filter((entry) => entry.league === 'Sélections');
+    const seen = new Set<string>();
+    return wanted
+      .filter((entry) => !seen.has(entry.team) && !!seen.add(entry.team))
+      .slice(0, 3);
+  };
+  return (
+    <>
+      <div className="mobile-backdrop" onClick={close} />
+      <nav
+        className="mobile-panel"
+        id="mobile-menu"
+        aria-label="Navigation principale"
+      >
+        <div className="mobile-panel-top">
+          <button
+            type="button"
+            className="mobile-panel-close"
+            aria-label="Fermer le menu"
+            autoFocus
+            onClick={close}
+          >
+            <X size={22} />
+          </button>
+          {config.features.search && (
+            <form
+              className="mobile-panel-search"
+              action="/catalogue"
+              role="search"
+            >
+              <Search size={18} aria-hidden="true" />
+              <input
+                name="q"
+                type="search"
+                placeholder="Rechercher un club…"
+                aria-label="Rechercher un maillot"
+              />
+            </form>
+          )}
+        </div>
+        <div className="mobile-panel-body">
+          {featured.map(({ item, kind }) => (
+            <Link
+              key={item.href}
+              className="mobile-feature"
+              href={item.href}
+              onClick={close}
+            >
+              <b>{item.label}</b>
+              <span className="mobile-faces" aria-hidden="true">
+                {faces(kind).map((entry) => (
+                  <MegaAvatar key={entry.id} product={entry} />
+                ))}
+              </span>
+              <span className="mobile-go" aria-hidden="true">
+                <ArrowRight size={16} />
+              </span>
+            </Link>
+          ))}
+          <div className="mobile-tiles">
+            {others.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={close}
+              >
+                <b>{item.label}</b>
+                <span className="mobile-go" aria-hidden="true">
+                  <ArrowRight size={15} />
+                </span>
+              </Link>
+            ))}
+            {config.features.favorites && (
+              <Link href="/favoris" onClick={close}>
+                <b>Mes favoris{favorites > 0 ? ' (' + favorites + ')' : ''}</b>
+                <span className="mobile-go" aria-hidden="true">
+                  <Heart size={15} />
+                </span>
+              </Link>
+            )}
+          </div>
+          {config.features.promotions && config.promotion && (
+            <p className="mobile-promo">
+              <Truck size={20} aria-hidden="true" />
+              <b>{config.promotion}</b>
+            </p>
+          )}
+        </div>
+        <div className="mobile-panel-bar">
+          <Link href="/compte" onClick={close}>
+            <UserRound size={18} aria-hidden="true" /> Compte
+          </Link>
+          <Link
+            href={faqAvailable ? '/#questions' : '/guide-des-tailles'}
+            onClick={close}
+          >
+            <CircleHelp size={18} aria-hidden="true" /> Aide
+          </Link>
+          <button type="button" className="dark" onClick={openCart}>
+            <ShoppingBag size={18} aria-hidden="true" /> Panier
+          </button>
+        </div>
+      </nav>
+    </>
   );
 }
 
@@ -154,7 +297,7 @@ export function Header({
           type="button"
           aria-label="Menu"
           aria-expanded={menu}
-          aria-controls="primary-navigation"
+          aria-controls="mobile-menu"
           onClick={() => {
             setMenu(!menu);
             setSearch(false);
@@ -174,7 +317,7 @@ export function Header({
           <Logo config={config} />
         </Link>
         <nav
-          className={menu ? 'shop-nav open' : 'shop-nav'}
+          className="shop-nav"
           id="primary-navigation"
           aria-label="Navigation principale"
         >
@@ -341,23 +484,18 @@ export function Header({
               </div>
             </details>
           )}
-          {config.features.favorites && (
-            <Link
-              className="mobile-nav-link"
-              href="/favoris"
-              onClick={() => setMenu(false)}
-            >
-              Favoris
-            </Link>
-          )}
-          <Link
-            className="mobile-nav-link"
-            href="/suivi"
-            onClick={() => setMenu(false)}
-          >
-            Suivi de commande
-          </Link>
         </nav>
+        {menu && (
+          <MobileMenu
+            config={config}
+            items={items}
+            close={() => setMenu(false)}
+            openCart={() => {
+              setMenu(false);
+              setCart(true);
+            }}
+          />
+        )}
         <div className="header-actions">
           {config.features.search && (
             <button
@@ -397,8 +535,8 @@ export function Header({
           )}
           <Link
             className="icon account-icon"
-            aria-label="Suivi de commande"
-            href="/suivi"
+            aria-label="Mon compte"
+            href="/compte"
           >
             <UserRound />
           </Link>
@@ -604,19 +742,21 @@ export function Footer({ config }: { config: StoreConfig }) {
         </div>
         <div>
           <h2>Informations</h2>
-          <Link href="/suivi">Suivi de commande</Link>
-          {faqAvailable && <Link href="/#questions">Questions fréquentes</Link>}
+          <Link href="/livraison-retours">Livraison &amp; Retours</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
-          <Link href="/credits-photos">Crédits photos</Link>
-          <Link href="/demo">Accès démonstration</Link>
+          <Link href="/rgpd">RGPD</Link>
+          <Link href="/cgv">CGV</Link>
+          <Link href="/cookies">Cookies</Link>
+          <Link href="/cookies#gerer">Gérer mes cookies</Link>
         </div>
         <div>
           <h2>Aide</h2>
           {config.features.sizes && (
             <Link href="/guide-des-tailles">Guide des tailles</Link>
           )}
-          {config.features.favorites && <Link href="/favoris">Mes favoris</Link>}
-          <Link href="/panier">Mon panier</Link>
+          <Link href="/contact">Contactez-nous</Link>
+          <Link href="/suivi">Suivre ma commande</Link>
+          {faqAvailable && <Link href="/#questions">Questions fréquentes</Link>}
         </div>
         {config.features.newsletter && (
           <div className="footer-news">
@@ -669,6 +809,10 @@ export function Footer({ config }: { config: StoreConfig }) {
           </div>
           <p>
             © {config.name}. <span>Maquette de la boutique</span>
+            <span className="footer-extra">
+              <Link href="/credits-photos">Crédits photos</Link>
+              <Link href="/demo">Accès démonstration</Link>
+            </span>
           </p>
         </div>
       </div>

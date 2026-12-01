@@ -15,6 +15,15 @@ const shopPages = [
   'credits-photos',
   'guide-des-tailles',
   'mentions-legales',
+  'livraison-retours',
+  'rgpd',
+  'cgv',
+  'cookies',
+  'contact',
+  'compte',
+  'compte/commandes',
+  'compte/adresses',
+  'compte/details',
 ];
 const adminPages = [
   'admin',

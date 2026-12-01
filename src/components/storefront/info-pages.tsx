@@ -24,7 +24,8 @@ export function SizeGuide() {
               <tr>
                 <th scope="col">Taille</th>
                 <th scope="col">Hauteur</th>
-                <th scope="col">Poitrine</th>
+                <th scope="col">Poitrine (classique)</th>
+                <th scope="col">Poitrine (ajustée)</th>
               </tr>
             </thead>
             <tbody>
@@ -33,6 +34,7 @@ export function SizeGuide() {
                   <th scope="row">{row.size}</th>
                   <td>{row.height}</td>
                   <td>{row.chest} cm</td>
+                  <td>{row.fitted} cm</td>
                 </tr>
               ))}
             </tbody>

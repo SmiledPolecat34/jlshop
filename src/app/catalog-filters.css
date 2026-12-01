@@ -86,13 +86,6 @@
   padding-bottom: 8px;
 }
 
-.facet-options.scroll {
-  max-height: 248px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-}
-
 .facet-options button {
   display: flex;
   align-items: center;
@@ -223,12 +216,10 @@
   }
 }
 
-/* Hauteur bornée : la liste défile dans la barre latérale. */
+
+/* La barre latérale est plus haute que les résultats : l'espace en trop va sous la grille, pas entre la recherche et les maillots. */
 @media (min-width: 761px) {
-  .catalog-page .catalog-layout .filters {
-    max-height: min(calc(100vh - 148px), 560px);
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
+  .catalog-layout {
+    grid-template-rows: auto minmax(0, 1fr);
   }
 }
