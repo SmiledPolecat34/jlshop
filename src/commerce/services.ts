@@ -44,31 +44,40 @@ export interface SupplierService {
   ): Supplier[];
 }
 
+const photosById = new Map(catalogPhotos.map((photo) => [photo.id, photo]));
+const firstPhotoByProduct = new Map(
+  [...catalogPhotos].reverse().map((photo) => [photo.productId, photo]),
+);
+const productsById = new Map(products.map((product) => [product.id, product]));
+
+function resolveProduct(
+  product: Product,
+  custom?: ProductOverrides[string],
+): Product {
+  const photo = custom?.image
+    ? photosById.get(custom.imageSourceId ?? '')
+    : firstPhotoByProduct.get(product.id);
+  return {
+    ...product,
+    ...custom,
+    image: custom?.image ?? photo?.image ?? product.image,
+    gallery: custom?.image ? undefined : product.gallery,
+    imageSourceId: photo?.id,
+    imageIllustrative: photo
+      ? photo.illustrative || photo.productId !== product.id
+      : Boolean(custom?.image),
+  };
+}
+
 export const mockCatalog: CatalogService = {
   list: (overrides) =>
-    products.map((product) => {
-      const custom = overrides[product.id];
-      const defaultPhoto = catalogPhotos.find(
-        (photo) => photo.productId === product.id,
-      );
-      const photo = custom?.image
-        ? catalogPhotos.find((item) => item.id === custom.imageSourceId)
-        : defaultPhoto;
-      return {
-        ...product,
-        ...custom,
-        image: custom?.image ?? defaultPhoto?.image ?? product.image,
-        imageSourceId: photo?.id,
-        imageIllustrative: photo
-          ? photo.illustrative || photo.productId !== product.id
-          : Boolean(custom?.image),
-      };
-    }),
+    products.map((product) => resolveProduct(product, overrides[product.id])),
 };
 
 export const mockStorefrontCatalog: StorefrontCatalogGateway = {
   async getProductByHandle(handle) {
-    return mockCatalog.list({}).find((product) => product.id === handle);
+    const product = productsById.get(handle);
+    return product && resolveProduct(product);
   },
 };
 

@@ -24,6 +24,10 @@
     sans-serif;
 }
 
+.filters-close {
+  display: none;
+}
+
 .filters-reset {
   padding: 5px 12px;
   border: 1px solid var(--line);
@@ -205,6 +209,28 @@
   .catalog-page .catalog-layout .filters.filters-open {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .filters-open .filters-head {
+    position: sticky;
+    top: var(--filters-sticky-top, 120px);
+    z-index: 2;
+    padding: 8px 0;
+    background: white;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filters-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: white;
+    font-size: 0.73rem;
+    font-weight: 750;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -216,10 +242,53 @@
   }
 }
 
-
 /* La barre latérale est plus haute que les résultats : l'espace en trop va sous la grille, pas entre la recherche et les maillots. */
 @media (min-width: 761px) {
   .catalog-layout {
     grid-template-rows: auto minmax(0, 1fr);
   }
+}
+
+.load-more {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 40px 0 8px;
+  text-align: center;
+}
+
+.load-more p {
+  color: #596071;
+  font-size: 0.875rem;
+}
+
+.load-more b {
+  color: var(--ink);
+}
+
+.load-more-bar {
+  display: block;
+  width: min(280px, 70%);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e3e7ee;
+}
+
+.load-more-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--ink);
+  transition: width 0.3s ease;
+}
+
+.load-more .button {
+  min-height: 52px;
+  padding-inline: 32px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

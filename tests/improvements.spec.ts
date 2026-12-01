@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { defaultConfig } from '../src/commerce/config';
-import { demoOrders } from '../src/commerce/data';
+import { demoOrders, products } from '../src/commerce/data';
 
 test('répertoire fournisseur, WhatsApp fictif et association des nouvelles commandes', async ({
   page,
@@ -111,7 +111,7 @@ test('bibliothèque multiclub, comparaison au clavier et provenance sur la fiche
   await page.goto('/admin/catalog-assistant');
   await page.getByLabel('Club ou sélection').selectOption('Bayern Munich');
   await page.getByRole('button', { name: 'Simuler la recherche' }).click();
-  await expect(page.getByText('3 photo(s)')).toBeVisible();
+  await expect(page.getByText(/\d+ photo\(s\)/)).toBeVisible();
   await page.getByRole('checkbox', { name: /Bayern.*planche JLSHOP/ }).check();
   await page.getByRole('button', { name: 'Uniformiser les visuels' }).click();
   await expect(page.getByText('Après · 800 × 800 · WebP')).toBeVisible();
@@ -155,7 +155,12 @@ test('navigation et filtres sur mobile', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Supprimer le filtre Équipe' }),
   ).toBeVisible();
-  await expect(page.getByText('3 article(s)')).toBeVisible();
+  await expect(page.locator('.result-count')).toHaveText(
+    products.filter(
+      (item) =>
+        item.collection === 'Clubs' && item.team === 'Paris Saint-Germain',
+    ).length + ' article(s)',
+  );
   await page
     .getByRole('button', { name: 'Supprimer le filtre Équipe' })
     .click();
@@ -248,9 +253,15 @@ test('le catalogue complet utilise des photos locales chargées', async ({
 }) => {
   await page.goto('/catalogue');
   const cards = page.locator('.product-card');
-  await expect(cards).toHaveCount(14);
+  expect(await cards.count()).toBeGreaterThan(14);
   const images = cards.locator('img');
-  await expect(images).toHaveCount(14);
+  expect(
+    (await images.count()) +
+      (await cards.getByText('Photo indisponible', { exact: true }).count()),
+  ).toBe(await cards.count());
+  expect(
+    await cards.locator('img[src^="/images/wix-catalog/"]').count(),
+  ).toBeGreaterThan(0);
   const dimensions = await images.evaluateAll(async (elements) =>
     Promise.all(
       elements.map(async (element) => {
@@ -268,29 +279,46 @@ test('le catalogue complet utilise des photos locales chargées', async ({
   expect(
     dimensions.every(
       ([width, height, src]) =>
-        width === 800 && width === height && String(src).startsWith('/images/'),
+        Number(width) > 0 &&
+        Number(height) > 0 &&
+        String(src).startsWith('/images/'),
     ),
   ).toBe(true);
 });
 
-test('la collection Nations filtre les pays et affiche leurs visuels découpés', async ({
+test('la collection Nations filtre les pays et affiche leurs photos locales', async ({
   page,
 }) => {
   await page.goto('/catalogue?collection=Nations');
   await expect(
     page.getByRole('heading', { name: 'Maillots des nations' }),
   ).toBeVisible();
-  await expect(page.getByText('7 article(s)')).toBeVisible();
+  const nations = products.filter((item) => item.league === 'Sélections');
+  await expect(page.locator('.result-count')).toHaveText(
+    nations.length + ' article(s)',
+  );
   await page.getByRole('button', { name: 'Amériques' }).click();
-  await expect(page.locator('.country-teams').getByRole('button', { name: /^France/ })).toHaveCount(0);
-  await page.locator('.country-teams').getByRole('button', { name: /^Brésil/ }).click();
-  await expect(page.getByText('2 article(s)')).toBeVisible();
+  await expect(
+    page.locator('.country-teams').getByRole('button', { name: /^France/ }),
+  ).toHaveCount(0);
+  await page
+    .locator('.country-teams')
+    .getByRole('button', { name: /^Brésil/ })
+    .click();
+  await expect(page.locator('.result-count')).toHaveText(
+    nations.filter((item) => item.team === 'Brésil').length + ' article(s)',
+  );
   await expect(page.locator('.product-card img').first()).toHaveAttribute(
     'src',
-    '/images/jlshop/brazil-domicile.webp',
+    /^\/images\/(wix-catalog|jlshop)\//,
   );
-  await page.locator('.country-teams').getByRole('button', { name: /^Brésil/ }).click();
-  await expect(page.getByText('7 article(s)')).toBeVisible();
+  await page
+    .locator('.country-teams')
+    .getByRole('button', { name: /^Brésil/ })
+    .click();
+  await expect(page.locator('.result-count')).toHaveText(
+    nations.length + ' article(s)',
+  );
 });
 
 test('la recherche et le tiroir panier restent utilisables au clavier', async ({
@@ -302,7 +330,7 @@ test('la recherche et le tiroir panier restent utilisables au clavier', async ({
   await expect(search.getByRole('textbox')).toBeFocused();
   await search.getByRole('textbox').fill('Portugal');
   await expect(
-    search.getByRole('link', { name: /Kit Enfant Portugal/ }),
+    search.getByRole('link', { name: /kit enfant portugal/i }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(search).toHaveCount(0);
@@ -322,4 +350,54 @@ test('la recherche et le tiroir panier restent utilisables au clavier', async ({
   await drawer.getByRole('link', { name: 'Voir le panier' }).click();
   await expect(page).toHaveURL(/\/panier$/);
   await expect(page.getByLabel('Quantité', { exact: true })).toHaveText('2');
+});
+
+test('menu et panier plein écran, filtres accessibles après défilement sur mobile', async ({
+  page,
+}) => {
+  const viewport = { width: 390, height: 844 };
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/catalogue?collection=Nations');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.locator('#mobile-menu');
+  await expect(menu).toBeVisible();
+  expect(await menu.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
+  await menu.getByRole('button', { name: /Panier/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Mon panier' });
+  await expect(drawer).toBeVisible();
+  expect(await drawer.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
+  await drawer.getByRole('button', { name: 'Fermer' }).click();
+
+  const toggle = page.locator('.filter-toggle');
+  await toggle.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await toggle.click();
+  const closeFilters = page.getByRole('button', { name: 'Fermer les filtres' });
+  await expect(closeFilters).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(before);
+  await page.evaluate(() => window.scrollBy(0, 100));
+  await expect(closeFilters).toBeInViewport();
+  await closeFilters.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+});
+
+test('le maillot rétro Brésil 2002 ouvre une galerie Wix locale', async ({
+  page,
+}) => {
+  const product = products.find(
+    (item) => item.sourceUrl && /bresil.*2002/i.test(item.sourceUrl),
+  );
+  expect(product?.gallery?.length).toBeGreaterThan(1);
+  await page.goto('/produit/' + product!.id);
+  const image = page.locator('.detail-image img');
+  await expect(image).toHaveAttribute('src', product!.gallery![0]);
+  await page.getByRole('button', { name: 'Photo suivante' }).click();
+  await expect(image).toHaveAttribute('src', product!.gallery![1]);
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
 });

@@ -1,3 +1,5 @@
+import { jlshopLegacyProducts, jlshopProducts } from './jlshop-catalog';
+
 export type Product = {
   id: string;
   name: string;
@@ -8,6 +10,8 @@ export type Product = {
   price: number;
   previousPrice?: number;
   image?: string;
+  gallery?: string[];
+  sourceUrl?: string;
   imageSourceId?: string;
   imageIllustrative?: boolean;
   colors: [string, string];
@@ -18,7 +22,7 @@ export type Product = {
 
 const adult = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 const kids = ['6 ans', '8 ans', '10 ans', '12 ans', '14 ans'];
-export const products: Product[] = [
+const baseProducts: Product[] = [
   {
     id: 'psg-domicile',
     name: 'Maillot PSG Domicile 2 étoiles',
@@ -192,6 +196,15 @@ export const products: Product[] = [
     supplier: 'club',
     sizes: adult,
   },
+];
+
+export const products: Product[] = [
+  ...baseProducts.map((product) => ({
+    ...product,
+    ...jlshopLegacyProducts.get(product.id),
+    ...(product.badge ? { badge: product.badge } : {}),
+  })),
+  ...jlshopProducts,
 ];
 
 export type Supplier = {

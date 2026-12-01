@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { Heart, Search, SlidersHorizontal } from 'lucide-react';
@@ -14,6 +14,8 @@ import { Crumb } from './chrome';
 import { CountryPicker } from './countries';
 import { CatalogChoice } from './catalog-choice';
 import { CatalogFacet } from './catalog-facet';
+
+const pageSize = 24;
 
 const facetOrder = [
   'collection',
@@ -75,7 +77,8 @@ export function FavoriteButton({ product }: { product: Product }) {
           >
             {toast.added ? (
               <>
-                Ajouté à vos favoris <Link href="/favoris">Voir mes favoris</Link>
+                Ajouté à vos favoris{' '}
+                <Link href="/favoris">Voir mes favoris</Link>
               </>
             ) : (
               'Retiré de vos favoris'
@@ -154,6 +157,9 @@ export function Catalog({
 }) {
   const search = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersPanel = useRef<HTMLElement>(null);
+  const filtersToggle = useRef<HTMLButtonElement>(null);
+  const [pages, setPages] = useState({ key: '', count: 1 });
   const filters = Object.fromEntries(search);
   function filter(key: string, value: string) {
     const query = new URLSearchParams(location.search);
@@ -174,6 +180,37 @@ export function Catalog({
       : filters;
   const shown = queryCatalog(items, effective, config.features.search);
   const activeFilters = dimensions.filter(({ key }) => filters[key]).length;
+  const filterKey = search.toString();
+  const pageCount = pages.key === filterKey ? pages.count : 1;
+  const visible = shown.slice(0, pageCount * pageSize);
+
+  function setMobileFilters(open: boolean) {
+    setFiltersOpen(open);
+    requestAnimationFrame(() => {
+      if (!window.matchMedia('(max-width: 760px)').matches) return;
+      const panel = filtersPanel.current;
+      const header = document.querySelector<HTMLElement>('.shop-header');
+      const top = header
+        ? header.offsetHeight +
+          Math.min(0, Number.parseFloat(getComputedStyle(header).top) || 0) +
+          8
+        : 8;
+      panel?.style.setProperty('--filters-sticky-top', top + 'px');
+      const element = open ? panel : filtersToggle.current;
+      if (!element) return;
+      if (open)
+        panel
+          ?.querySelector<HTMLButtonElement>('.filters-close')
+          ?.focus({ preventScroll: true });
+      else element.focus({ preventScroll: true });
+      window.scrollTo({
+        top: window.scrollY + element.getBoundingClientRect().top - top,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+      });
+    });
+  }
   return (
     <div className="wrap inner-page catalog-page">
       <Crumb>Catalogue</Crumb>
@@ -208,9 +245,10 @@ export function Catalog({
           <button
             type="button"
             className="button outline filter-toggle"
+            ref={filtersToggle}
             aria-expanded={filtersOpen}
             aria-controls="catalog-filters"
-            onClick={() => setFiltersOpen(!filtersOpen)}
+            onClick={() => setMobileFilters(!filtersOpen)}
           >
             <SlidersHorizontal size={17} /> Filtres{' '}
             {activeFilters > 0 && <span>({activeFilters})</span>}
@@ -226,10 +264,18 @@ export function Catalog({
         <aside
           className={'filters ' + (filtersOpen ? 'filters-open' : '')}
           id="catalog-filters"
+          ref={filtersPanel}
           aria-labelledby="catalog-facets-title"
         >
           <div className="filters-head">
             <h2 id="catalog-facets-title">Affiner la sélection</h2>
+            <button
+              type="button"
+              className="filters-close"
+              onClick={() => setMobileFilters(false)}
+            >
+              Fermer les filtres
+            </button>
             {activeFilters > 0 && (
               <button
                 type="button"
@@ -249,7 +295,7 @@ export function Catalog({
             const count = (value: string) =>
               queryCatalog(
                 items,
-                { ...effective, [key]: value },
+                { ...effective, [key]: value, tri: '' },
                 config.features.search,
               ).length;
             return (
@@ -297,7 +343,42 @@ export function Catalog({
             </div>
           )}
           {shown.length ? (
-            <ProductGrid items={shown} config={config} eager />
+            <>
+              <ProductGrid items={visible} config={config} eager />
+              {shown.length > pageSize && (
+                <div className="load-more">
+                  <p>
+                    Vous avez vu <b>{visible.length}</b> maillots sur{' '}
+                    <b>{shown.length}</b>
+                  </p>
+                  <span
+                    className="load-more-bar"
+                    role="progressbar"
+                    aria-label="Maillots affichés"
+                    aria-valuemin={0}
+                    aria-valuemax={shown.length}
+                    aria-valuenow={visible.length}
+                  >
+                    <i
+                      style={{
+                        width: (visible.length / shown.length) * 100 + '%',
+                      }}
+                    />
+                  </span>
+                  {visible.length < shown.length && (
+                    <button
+                      type="button"
+                      className="button dark"
+                      onClick={() =>
+                        setPages({ key: filterKey, count: pageCount + 1 })
+                      }
+                    >
+                      Voir plus de maillots
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
           ) : (
             <div className="empty">
               <p>Aucun résultat pour cette recherche.</p>

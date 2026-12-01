@@ -176,6 +176,16 @@ export function ProductPage({
   const [withNumber, setWithNumber] = useState(false);
   const [added, setAdded] = useState(false);
   const [detail, setDetail] = useState(false);
+  const [index, setIndex] = useState(0);
+  const photos = product.gallery?.length
+    ? product.gallery
+    : product.image
+      ? [product.image]
+      : [];
+  const showPhoto = (target: number) => {
+    setIndex((target + photos.length) % photos.length);
+    setDetail(false);
+  };
   const [guide, setGuide] = useState<'advisor' | 'table' | null>(null);
   const [sizeAlert, setSizeAlert] = useState(0);
   const sizes = useRef<HTMLDivElement>(null);
@@ -241,29 +251,36 @@ export function ProductPage({
       <div className="product-detail">
         <div className="product-gallery">
           <div className={'detail-image ' + (detail ? 'zoomed' : '')}>
-            <ProductImage product={product} priority />
+            <ProductImage
+              product={{ ...product, image: photos[index] ?? product.image }}
+              priority
+            />
             {config.features.favorites && <FavoriteButton product={product} />}
-            {!!product.image && (
+            {photos.length > 0 && (
               <>
                 <span className="gallery-count" aria-hidden="true">
-                  {detail ? 2 : 1} / 2
+                  {index + 1} / {photos.length}
                 </span>
-                <button
-                  className="icon gallery-arrow prev"
-                  type="button"
-                  aria-label="Photo précédente"
-                  onClick={() => setDetail(!detail)}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  className="icon gallery-arrow next"
-                  type="button"
-                  aria-label="Photo suivante"
-                  onClick={() => setDetail(!detail)}
-                >
-                  <ChevronRight size={18} />
-                </button>
+                {photos.length > 1 && (
+                  <>
+                    <button
+                      className="icon gallery-arrow prev"
+                      type="button"
+                      aria-label="Photo précédente"
+                      onClick={() => showPhoto(index - 1)}
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      className="icon gallery-arrow next"
+                      type="button"
+                      aria-label="Photo suivante"
+                      onClick={() => showPhoto(index + 1)}
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </>
+                )}
                 <button
                   className="icon gallery-zoom"
                   type="button"
@@ -278,32 +295,25 @@ export function ProductPage({
               </>
             )}
           </div>
-          <div className="gallery-controls">
-            {(
-              [
-                ['Vue générale', false],
-                ['Détail', true],
-              ] as const
-            ).map(([label, zoomed]) => (
-              <button
-                key={label}
-                type="button"
-                className={'gallery-thumb' + (zoomed ? ' zoomed' : '')}
-                aria-label={label}
-                aria-pressed={detail === zoomed}
-                onClick={() => setDetail(zoomed)}
-              >
-                {product.image ? (
+          {photos.length > 1 && (
+            <div className="gallery-controls">
+              {photos.map((photo, number) => (
+                <button
+                  key={photo}
+                  type="button"
+                  className="gallery-thumb"
+                  aria-label={'Photo ' + (number + 1)}
+                  aria-pressed={index === number}
+                  onClick={() => showPhoto(number)}
+                >
                   <span
                     aria-hidden="true"
-                    style={{ backgroundImage: 'url(' + product.image + ')' }}
+                    style={{ backgroundImage: 'url(' + photo + ')' }}
                   />
-                ) : (
-                  <small>{label}</small>
-                )}
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
           {product.imageIllustrative && (
             <p className="photo-note">
               Photo d’illustration. Le modèle ou la saison photographiés peuvent

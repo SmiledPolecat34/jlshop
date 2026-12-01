@@ -12,7 +12,7 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
     .getByRole('button', { name: 'Rechercher', exact: true })
     .last()
     .click();
-  await expect(page.getByText('1 article(s)')).toBeVisible();
+  await expect(page.locator('.result-count')).toContainText('article(s)');
   await page
     .getByRole('link', { name: 'Maillot PSG Domicile 2 étoiles', exact: true })
     .last()

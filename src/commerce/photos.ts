@@ -1,4 +1,5 @@
 import { products } from './data';
+import { jlshopPages } from './jlshop-catalog';
 import { normalizeSearch } from './catalog-query';
 import catalogCredits from '../../public/images/catalog/credits.json';
 
@@ -20,6 +21,8 @@ export type CatalogPhoto = CatalogCredit & {
   team: string;
   illustrative: boolean;
 };
+
+const productsById = new Map(products.map((product) => [product.id, product]));
 
 const userPhotos: CatalogPhoto[] = [
   {
@@ -66,7 +69,7 @@ const sheetProducts = [
 ];
 
 const suppliedSheet = sheetProducts.flatMap((id): CatalogPhoto[] => {
-  const product = products.find((item) => item.id === id);
+  const product = productsById.get(id);
   if (!product) return [];
   const image = '/images/collection-fournie/' + id + '.webp';
   return [
@@ -86,30 +89,12 @@ const suppliedSheet = sheetProducts.flatMap((id): CatalogPhoto[] => {
   ];
 });
 
-const wixPages: Record<string, string> = {
-  'psg-domicile': 'product-page/maillot-psg-domicile-26-27-jl-shop-jl-shop',
-  'psg-jordan': 'product-page/maillot-psg-edition-night-25-26-jl-shop-jl-shop',
-  'france-domicile':
-    'product-page/maillot-equipe-de-france-domicile-2026-jl-shop-jl-shop',
-  'brazil-domicile':
-    'product-page/maillot-bresil-domicile-2026-jl-shop-jl-shop',
-  'argentine-domicile':
-    'product-page/maillot-argentine-domicile-2026-jl-shop-jl-shop',
-  'bresil-retro': 'product-page/maillot-retro-bresil-domicile-1998-jl-shop',
-  'portugal-enfant':
-    'product-page/kit-enfant-portugal-domicile-2026-jl-shop-jl-shop',
-  'france-entrainement': 'product-page/maillot-training-france-bleu-jl-shop',
-  'manchester-retro':
-    'product-page/maillot-retro-manchester-united-domicile-1992-94-jl-shop',
-  'bayern-domicile': 'product-page/maillot-bayern-munich-domicile-24-25-jl-shop',
-};
-
 /** Photos de la boutique JLSHOP, reprises pour la maquette avec l'accord du propriétaire. */
-const jlshopSite = Object.entries(wixPages).flatMap(
+const jlshopSite = Object.entries(jlshopPages).flatMap(
   ([id, page]): CatalogPhoto[] => {
-    const product = products.find((item) => item.id === id);
-    if (!product) return [];
-    const image = '/images/jlshop/' + id + '.webp';
+    const product = productsById.get(id);
+    const image = product?.gallery?.[0];
+    if (!product || !image) return [];
     return [
       {
         id: 'jlshop-' + id,
@@ -120,7 +105,7 @@ const jlshopSite = Object.entries(wixPages).flatMap(
           'Photo de la boutique JLSHOP, reprise avec l’accord du propriétaire pour la maquette',
         license: '',
         licenseUrl: '',
-        sourceUrl: 'https://jlsh00p.wixsite.com/jlshop/' + page,
+        sourceUrl: page,
         productId: id,
         team: product.team,
         illustrative: false,
@@ -138,7 +123,7 @@ export const catalogPhotos: CatalogPhoto[] = [
     return {
       ...photo,
       productId,
-      team: products.find((item) => item.id === productId)?.team ?? '',
+      team: productsById.get(productId)?.team ?? '',
       illustrative: true,
     };
   }),
@@ -171,7 +156,7 @@ export function searchPhotos(query: string, team: string) {
   if (!tokens.length) return candidates;
   return candidates
     .map((photo) => {
-      const product = products.find((item) => item.id === photo.productId);
+      const product = productsById.get(photo.productId);
       const text = normalizeSearch(
         [photo.title, photo.team, product?.name, product?.league].join(' '),
       ).replace(/-/g, ' ');
