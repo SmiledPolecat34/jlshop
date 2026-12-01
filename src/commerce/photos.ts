@@ -1,5 +1,4 @@
 import { products } from './data';
-import { jlshopPages } from './jlshop-catalog';
 import { normalizeSearch } from './catalog-query';
 import catalogCredits from '../../public/images/catalog/credits.json';
 
@@ -90,29 +89,27 @@ const suppliedSheet = sheetProducts.flatMap((id): CatalogPhoto[] => {
 });
 
 /** Photos de la boutique JLSHOP, reprises pour la maquette avec l'accord du propriétaire. */
-const jlshopSite = Object.entries(jlshopPages).flatMap(
-  ([id, page]): CatalogPhoto[] => {
-    const product = productsById.get(id);
-    const image = product?.gallery?.[0];
-    if (!product || !image) return [];
-    return [
-      {
-        id: 'jlshop-' + id,
-        title: product.name + ' · photo JLSHOP',
-        image,
-        original: image,
-        credit:
-          'Photo de la boutique JLSHOP, reprise avec l’accord du propriétaire pour la maquette',
-        license: '',
-        licenseUrl: '',
-        sourceUrl: page,
-        productId: id,
-        team: product.team,
-        illustrative: false,
-      },
-    ];
-  },
-);
+const jlshopSite = products.flatMap((product): CatalogPhoto[] => {
+  const { id, sourceUrl } = product;
+  const image = product.gallery?.[0];
+  if (!sourceUrl || !image) return [];
+  return [
+    {
+      id: 'jlshop-' + id,
+      title: product.name + ' · photo JLSHOP',
+      image,
+      original: image,
+      credit:
+        'Photo de la boutique JLSHOP, reprise avec l’accord du propriétaire pour la maquette',
+      license: '',
+      licenseUrl: '',
+      sourceUrl,
+      productId: id,
+      team: product.team,
+      illustrative: false,
+    },
+  ];
+});
 
 export const catalogPhotos: CatalogPhoto[] = [
   ...jlshopSite,

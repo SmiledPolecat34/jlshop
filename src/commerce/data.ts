@@ -1,4 +1,4 @@
-import { jlshopLegacyProducts, jlshopProducts } from './jlshop-catalog';
+import { existingWixProducts, importedWixProducts } from './wix-products';
 
 export type Product = {
   id: string;
@@ -201,10 +201,11 @@ const baseProducts: Product[] = [
 export const products: Product[] = [
   ...baseProducts.map((product) => ({
     ...product,
-    ...jlshopLegacyProducts.get(product.id),
+    ...existingWixProducts.get(product.id),
+    name: product.name,
     ...(product.badge ? { badge: product.badge } : {}),
   })),
-  ...jlshopProducts,
+  ...importedWixProducts,
 ];
 
 export type Supplier = {

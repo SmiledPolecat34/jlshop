@@ -523,19 +523,14 @@
   border-color: var(--ink);
 }
 
-.country-kit {
+.country-flag {
   display: block;
-  position: relative;
   width: 52px;
   height: 52px;
-  overflow: hidden;
+  object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: white;
-}
-
-.country-kit .product-photo {
-  padding: 5px;
 }
 
 .storefront .faq,
@@ -861,7 +856,7 @@
     font-size: 0.66rem;
   }
 
-  .country-kit {
+  .country-flag {
     width: 43px;
     height: 43px;
   }
