@@ -36,6 +36,12 @@ Toutes les modifications utilisent la clé locale `jlshop-demo-v1`. Les données
 
 ## Organisation
 
+### Catalogue Wix
+
+La maquette charge localement les 394 fiches publiques du catalogue JLSHOP et leurs galeries. Les 803 photos récupérées sont dans `public/images/wix-catalog`. Les fiches qui n’ont pas de photo accessible affichent « Photo indisponible ». Au moment de l’import, le CDN Wix a refusé 31 photos, laissant 18 fiches source sans visuel importable.
+
+Pour actualiser les données de démonstration depuis les pages publiques autorisées, lancer `node scripts/import-wix-catalog.mjs`, puis vérifier `src/commerce/wix-catalog.json` et les galeries avant livraison. L’import ne contacte Wix qu’à l’exécution du script.
+
 - `src/app` contient les routes Next.js App Router, la métadonnée robots et les styles de la boutique.
 - `src/components/storefront/` regroupe navigation, accueil, catalogue, fiches, panier et suivi. `src/components/admin/` contient les écrans de gestion spécialisés. Les points d’entrée de l’interface restent `storefront.tsx` et `admin.tsx`.
 - `src/commerce/data.ts` contient les types, données fictives et calculs de prix.
@@ -43,7 +49,7 @@ Toutes les modifications utilisent la clé locale `jlshop-demo-v1`. Les données
 - `src/commerce/config.ts` définit le schéma Zod et la configuration active. `src/commerce/store-content.ts` centralise les mises en avant, collections, liens de championnat et textes d’accueil.
 - `src/commerce/shipping.ts` gère la lecture PDF locale, le rapprochement et les liens transporteurs. `catalog-query.ts`, `photos.ts` et `image-processing.ts` gèrent la recherche, la provenance et le format des photos.
 
-Le logo, les deux photos PSG et les douze visuels de la planche proviennent des fichiers fournis. La planche a été découpée dans `public/images/collection-fournie`. Les 14 visuels du catalogue sont présentés sur fond blanc au format carré de 800 × 800 px. Les photos d’archive restent disponibles dans l’assistant avec leurs licences. [Crédits et licences des photos](docs/photo-sources.md)
+Le logo, les deux photos PSG et les douze visuels de la planche proviennent des fichiers fournis. Les visuels découpés sur fond blanc restent dans `public/images/collection-fournie`. Les photos d’archive restent disponibles dans l’assistant avec leurs licences. [Crédits et licences des photos](docs/photo-sources.md)
 
 L’accueil, le catalogue et une fiche de CentralMaillot ont été comparés sur ordinateur et mobile. La direction graphique de la maquette reste propre à JLSHOP. [CentralMaillot](https://centralmaillot.com/)
 
