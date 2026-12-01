@@ -38,8 +38,8 @@ function Hero({
   collections: boolean;
 }) {
   const router = useRouter();
-  const target = '/produit/' + product.id;
-  function open(event: MouseEvent<HTMLAnchorElement>) {
+  const second = secondProduct;
+  function open(event: MouseEvent<HTMLAnchorElement>, side: 'a' | 'b') {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -50,9 +50,29 @@ function Hero({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     )
       return;
+    const visual = event.currentTarget.closest<HTMLElement>('.hero-visual');
+    if (!visual) return;
     event.preventDefault();
-    playHeroTransition(event.currentTarget, () => router.push(target), target);
+    const target = new URL(event.currentTarget.href).pathname;
+    router.prefetch(target);
+    playHeroTransition(visual, side, () => router.push(target), target);
   }
+  const pick = (item: Product, side: 'a' | 'b', label: string) => (
+    <Link
+      href={'/produit/' + item.id}
+      className={'hero-pick hero-pick-' + side}
+      aria-label={'Découvrir le ' + item.name}
+      onClick={(event) => open(event, side)}
+    >
+      <span className="hero-caption">
+        <span>
+          <small>{label}</small>
+          {item.name}
+        </span>
+        <ArrowUpRight size={20} />
+      </span>
+    </Link>
+  );
   return (
     <section className={'hero hero-' + section.variant}>
       <div className="hero-copy">
@@ -66,7 +86,7 @@ function Hero({
         </h1>
         <p className="hero-description">{section.subtitle}</p>
         <div className="hero-actions">
-          <Link href={section.href || '/catalogue'} className="button accent">
+          <Link href="/catalogue" className="button accent">
             Découvrir les maillots
           </Link>
           {collections && (
@@ -76,12 +96,7 @@ function Hero({
           )}
         </div>
       </div>
-      <Link
-        href={target}
-        onClick={open}
-        className="hero-visual"
-        aria-label={'Découvrir le ' + product.name}
-      >
+      <div className={'hero-visual' + (second ? ' has-two' : '')}>
         <span className="pitch pitch-outer" />
         <span className="pitch pitch-inner" />
         <span className="hero-visual-text" aria-hidden="true">
@@ -90,19 +105,14 @@ function Hero({
         <div className="hero-shirt">
           <ProductImage product={product} priority />
         </div>
-        {secondProduct && (
+        {second && (
           <div className="hero-shirt-secondary" aria-hidden="true">
-            <ProductImage product={secondProduct} priority />
+            <ProductImage product={second} priority />
           </div>
         )}
-        <div className="hero-caption">
-          <span>
-            <small>À LA UNE</small>
-            {product.name}
-          </span>
-          <ArrowUpRight size={20} />
-        </div>
-      </Link>
+        {pick(product, 'a', 'À LA UNE')}
+        {second && pick(second, 'b', 'SÉLECTION')}
+      </div>
     </section>
   );
 }

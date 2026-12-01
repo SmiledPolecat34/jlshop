@@ -250,10 +250,12 @@ export function Header({
   config,
   path,
   items,
+  previewWindow,
 }: {
   config: StoreConfig;
   path: string;
   items: Product[];
+  previewWindow?: Window;
 }) {
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -268,8 +270,13 @@ export function Header({
     state.cart.reduce((sum, line) => sum + line.quantity, 0),
   );
   const scrolled = useSyncExternalStore(
-    subscribeScroll,
-    readCompact,
+    previewWindow
+      ? (onChange) => {
+          previewWindow.addEventListener('scroll', onChange, { passive: true });
+          return () => previewWindow.removeEventListener('scroll', onChange);
+        }
+      : subscribeScroll,
+    previewWindow ? () => previewWindow.scrollY > 110 : readCompact,
     () => false,
   );
   const subNav = buildSubNav(items, config.quickNavigation, {

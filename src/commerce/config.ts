@@ -51,6 +51,10 @@ export const configSchema = z.object({
   corners: z.number().min(0).max(24),
   promotion: z.string(),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
+  catalogSelections: z.record(z.string(), z.object({
+    productIds: z.array(z.string()).optional(),
+    pageSize: z.number().int().min(1).max(100).optional(),
+  })).default({}),
   relatedProductCount: z.number().int().min(1).max(100).default(4),
   relatedProductIds: z.array(z.string()).optional(),
   navigation: z.array(navItem),

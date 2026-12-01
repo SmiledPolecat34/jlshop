@@ -150,7 +150,7 @@ export function ProductGrid({
 
 export function Catalog({
   config,
-  items,
+  items: allItems,
 }: {
   config: StoreConfig;
   items: Product[];
@@ -161,6 +161,10 @@ export function Catalog({
   const filtersToggle = useRef<HTMLButtonElement>(null);
   const [pages, setPages] = useState({ key: '', count: 1 });
   const filters = Object.fromEntries(search);
+  const catalogSelection = config.catalogSelections[filters.collection ?? ''];
+  const items = catalogSelection?.productIds
+    ? allItems.filter((item) => catalogSelection.productIds!.includes(item.id))
+    : allItems;
   function filter(key: string, value: string) {
     const query = new URLSearchParams(location.search);
     if (key === 'collection') {
@@ -197,7 +201,7 @@ export function Catalog({
     : filters.collection
       ? items.filter((item) => item.collection === filters.collection)
       : items;
-  const dimensions = catalogDimensions(items).map((dimension) =>
+  const dimensions = catalogDimensions(allItems).map((dimension) =>
     dimension.key === 'collection'
       ? dimension
       : catalogDimensions(collectionItems).find((entry) => entry.key === dimension.key)!,
@@ -209,7 +213,7 @@ export function Catalog({
   const activeFilters = activeDimensions.length;
   const filterKey = search.toString();
   const pageCount = pages.key === filterKey ? pages.count : 1;
-  const pageSize = config.catalogPageSize;
+  const pageSize = catalogSelection?.pageSize ?? config.catalogPageSize;
   const visible = shown.slice(0, pageCount * pageSize);
 
   function setMobileFilters(open: boolean) {

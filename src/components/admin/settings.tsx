@@ -54,6 +54,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [message, setMessage] = useState('');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
+  const [editingCollection, setEditingCollection] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
@@ -238,6 +239,57 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               Produits par page du catalogue
               <input type="number" min="1" max="100" value={draft.catalogPageSize} onChange={(event) => change('catalogPageSize', Number(event.target.value))} />
             </label>
+            <details className="cms-related">
+              <summary>Configurer les produits par collection</summary>
+              <label>
+                Page catalogue
+                <select value={editingCollection} onChange={(event) => setEditingCollection(event.target.value)}>
+                  <option value="">Tous les maillots</option>
+                  {[...new Set(items.map((item) => item.collection))].map((collection) => (
+                    <option key={collection} value={collection}>{collection}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Nombre affiché pour cette page
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={draft.catalogSelections[editingCollection]?.pageSize ?? draft.catalogPageSize}
+                  onChange={(event) => change('catalogSelections', {
+                    ...draft.catalogSelections,
+                    [editingCollection]: {
+                      ...draft.catalogSelections[editingCollection],
+                      pageSize: Number(event.target.value),
+                    },
+                  })}
+                />
+              </label>
+              <p className="muted">
+                {draft.catalogSelections[editingCollection]?.productIds
+                  ? 'Sélection personnalisée'
+                  : 'Tous les produits de cette page sont affichés.'}
+              </p>
+              <SectionProducts
+                products={editingCollection === 'Nations'
+                  ? items.filter((item) => item.league === 'Sélections')
+                  : editingCollection
+                    ? items.filter((item) => item.collection === editingCollection)
+                    : items}
+                selected={draft.catalogSelections[editingCollection]?.productIds ?? []}
+                onChange={(productIds) => change('catalogSelections', {
+                  ...draft.catalogSelections,
+                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds },
+                })}
+              />
+              {draft.catalogSelections[editingCollection]?.productIds && (
+                <button type="button" className="button outline" onClick={() => change('catalogSelections', {
+                  ...draft.catalogSelections,
+                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds: undefined },
+                })}>Afficher tous les produits</button>
+              )}
+            </details>
             <label>
               Nombre de suggestions sur les fiches produit
               <input type="number" min="1" max="100" value={draft.relatedProductCount} onChange={(event) => change('relatedProductCount', Number(event.target.value))} />

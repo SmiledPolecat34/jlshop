@@ -113,7 +113,12 @@ export function StorePreview({
           }}
           onSubmitCapture={(event) => event.preventDefault()}
         >
-          <Header config={safeConfig} path="" items={items} />
+          <Header
+            config={safeConfig}
+            path=""
+            items={items}
+            previewWindow={frameDocument.defaultView ?? undefined}
+          />
           <main>
             <Home config={config} items={items} />
             {config.pageLinks[''] && (

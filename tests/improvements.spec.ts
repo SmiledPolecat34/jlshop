@@ -30,6 +30,47 @@ test('le CMS affiche les modifications dans les aperçus ordinateur et mobile', 
   await expect(mobile.locator('.hero h1')).toContainText('NOUVELLE COLLECTION');
   expect(await mobile.locator('body').evaluate(() => innerWidth)).toBe(390);
   await expect(mobile.locator('.mobile-menu')).toBeVisible();
+  await page.getByRole('button', { name: 'Paysage', exact: true }).click();
+  expect(await mobile.locator('body').evaluate(() => innerWidth)).toBe(844);
+  await page.getByRole('button', { name: 'Tablette', exact: true }).click();
+  const tablet = page.frameLocator('iframe[title="Aperçu tablette"]');
+  expect(await tablet.locator('body').evaluate(() => innerWidth)).toBe(1024);
+  await page.getByRole('button', { name: 'Portrait', exact: true }).click();
+  expect(await tablet.locator('body').evaluate(() => innerWidth)).toBe(768);
+});
+
+test('le CMS enregistre les produits et les liens choisis', async ({ page }) => {
+  await page.goto('/admin/settings/storefront');
+  await page.getByLabel('Produits par page du catalogue').fill('6');
+  const collectionSettings = page.locator('.cms-related').first();
+  await collectionSettings.locator('summary').click();
+  await collectionSettings.getByLabel('Page catalogue').selectOption('Nations');
+  await collectionSettings.getByLabel('Nombre affiché pour cette page').fill('2');
+  await collectionSettings.getByLabel('Rechercher un produit').fill('France Domicile 2026');
+  await collectionSettings.getByLabel('Maillot France Domicile 2026', { exact: true }).check();
+  const bestsellers = page.locator('.config-section').filter({
+    has: page.getByLabel('Meilleures ventes', { exact: true }),
+  });
+  await bestsellers.getByLabel('Rechercher un produit').fill('Colombie Domicile 26');
+  await bestsellers.getByLabel('Maillot Colombie Domicile 26', { exact: true }).check();
+  await bestsellers.getByLabel('Lien du bouton de la section').fill('/catalogue?collection=Nations');
+  const pageLinks = page.locator('.cms-page-links');
+  await pageLinks.getByRole('combobox').selectOption('catalogue');
+  await pageLinks.getByLabel('Texte du bouton').fill('Découvrir le suivi');
+  await pageLinks.getByLabel('Destination', { exact: true }).fill('/suivi');
+  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
+  await expect(page.getByRole('status')).toContainText('Configuration enregistrée');
+  await page.reload();
+  await expect(page.getByLabel('Produits par page du catalogue')).toHaveValue('6');
+  await page.goto('/catalogue');
+  await expect(page.locator('.product-card')).toHaveCount(6);
+  await expect(page.getByRole('link', { name: 'Découvrir le suivi' })).toHaveAttribute('href', '/suivi');
+  await page.goto('/catalogue?collection=Nations');
+  await expect(page.locator('.product-card')).toHaveCount(1);
+  await expect(page.locator('.product-card').first()).toContainText('Maillot France Domicile 2026');
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Maillot Colombie Domicile 26' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Tout voir/ }).first()).toHaveAttribute('href', '/catalogue?collection=Nations');
 });
 
 test('répertoire fournisseur, WhatsApp fictif et association des nouvelles commandes', async ({
