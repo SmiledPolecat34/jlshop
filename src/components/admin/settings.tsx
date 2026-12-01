@@ -8,9 +8,34 @@ import {
   featureLabels,
   type StoreConfig,
 } from '@/commerce/config';
-import { Logo, theme } from '../shared';
+import { theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
+import { StorePreview } from './store-preview';
+import { SectionProducts } from './section-products';
+import { productSelections } from '@/commerce/store-content';
+
+const editablePages = [
+  ['', 'Accueil', '/'],
+  ['catalogue', 'Catalogue', '/catalogue'],
+  ['produit', 'Fiches produit', '/produit'],
+  ['panier', 'Panier', '/panier'],
+  ['commande', 'Commande', '/commande'],
+  ['suivi', 'Suivi de commande', '/suivi'],
+  ['favoris', 'Favoris', '/favoris'],
+  ['compte', 'Compte', '/compte'],
+  ['compte/commandes', 'Mes commandes', '/compte/commandes'],
+  ['compte/adresses', 'Mes adresses', '/compte/adresses'],
+  ['compte/details', 'Mes coordonnées', '/compte/details'],
+  ['guide-des-tailles', 'Guide des tailles', '/guide-des-tailles'],
+  ['livraison-retours', 'Livraison et retours', '/livraison-retours'],
+  ['mentions-legales', 'Mentions légales', '/mentions-legales'],
+  ['rgpd', 'RGPD', '/rgpd'],
+  ['cgv', 'Conditions de vente', '/cgv'],
+  ['cookies', 'Cookies', '/cookies'],
+  ['contact', 'Contact', '/contact'],
+  ['credits-photos', 'Crédits photos', '/credits-photos'],
+] as const;
 
 const sectionLabels: Record<StoreConfig['sections'][number]['type'], string> = {
   hero: 'Bannière principale',
@@ -28,6 +53,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [edits, setEdits] = useState<Partial<StoreConfig>>({});
   const [message, setMessage] = useState('');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
+  const [editingPage, setEditingPage] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
@@ -208,6 +234,24 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           </article>
           <article className="panel stack">
             <h2>Fonctionnalités</h2>
+            <label>
+              Produits par page du catalogue
+              <input type="number" min="1" max="100" value={draft.catalogPageSize} onChange={(event) => change('catalogPageSize', Number(event.target.value))} />
+            </label>
+            <label>
+              Nombre de suggestions sur les fiches produit
+              <input type="number" min="1" max="100" value={draft.relatedProductCount} onChange={(event) => change('relatedProductCount', Number(event.target.value))} />
+            </label>
+            <details className="cms-related">
+              <summary>Choisir les suggestions des fiches produit</summary>
+              <p className="muted">{draft.relatedProductIds ? 'Sélection personnalisée' : 'Suggestions automatiques selon le produit'}</p>
+              <SectionProducts products={items} selected={draft.relatedProductIds ?? []} onChange={(ids) => change('relatedProductIds', ids)} />
+              {draft.relatedProductIds && (
+                <button type="button" className="button outline" onClick={() => change('relatedProductIds', undefined)}>
+                  Utiliser les suggestions automatiques
+                </button>
+              )}
+            </details>
             <div className="feature-list">
               {(
                 Object.keys(featureLabels) as Array<keyof typeof featureLabels>
@@ -343,6 +387,29 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                     <option value="compact">Compacte</option>
                   </select>
                 </label>
+                <label>
+                  Lien du bouton de la section
+                  <input
+                    value={section.href ?? ''}
+                    placeholder={section.type === 'new' ? '/catalogue?tri=nouveau' : '/catalogue'}
+                    onChange={(event) =>
+                      change('sections', draft.sections.map((item, i) =>
+                        i === index ? { ...item, href: event.target.value || undefined } : item,
+                      ))
+                    }
+                  />
+                </label>
+                {(section.type === 'bestsellers' || section.type === 'new') && (
+                  <SectionProducts
+                    products={items}
+                    selected={section.productIds ?? productSelections[section.type]}
+                    onChange={(productIds) =>
+                      change('sections', draft.sections.map((item, i) =>
+                        i === index ? { ...item, productIds } : item,
+                      ))
+                    }
+                  />
+                )}
                 <details>
                   <summary>Aperçu de cette section</summary>
                   <div style={theme(draft)} className="mini-preview">
@@ -352,7 +419,64 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               </div>
             ))}
           </article>
-          <div className="admin-actions">
+          <article className="panel stack cms-page-links">
+            <h2>Liens des pages</h2>
+            <p className="muted">Ajoute un bouton de redirection à la page choisie.</p>
+            <label>
+              Page
+              <select value={editingPage} onChange={(event) => setEditingPage(event.target.value)}>
+                {editablePages.map(([key, title, route]) => (
+                  <option value={key} key={key}>{title} · {route}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Texte du bouton
+              <input
+                value={draft.pageLinks[editingPage]?.label ?? ''}
+                placeholder="Ex. Découvrir les nouveautés"
+                onChange={(event) => change('pageLinks', {
+                  ...draft.pageLinks,
+                  [editingPage]: { label: event.target.value, href: draft.pageLinks[editingPage]?.href ?? '' },
+                })}
+              />
+            </label>
+            <label>
+              Destination
+              <input
+                value={draft.pageLinks[editingPage]?.href ?? ''}
+                placeholder="/catalogue ou https://..."
+                onChange={(event) => change('pageLinks', {
+                  ...draft.pageLinks,
+                  [editingPage]: { label: draft.pageLinks[editingPage]?.label ?? '', href: event.target.value },
+                })}
+              />
+            </label>
+            {draft.pageLinks[editingPage] && (
+              <button type="button" className="button outline" onClick={() => {
+                const next = { ...draft.pageLinks };
+                delete next[editingPage];
+                change('pageLinks', next);
+              }}>Supprimer le lien</button>
+            )}
+          </article>
+          <article className="panel stack">
+            <h2>Liens du menu principal</h2>
+            <p className="muted">Ces liens apparaissent dans la navigation et le pied de page.</p>
+            {draft.navigation.map((link, index) => (
+              <div className="two-fields" key={index}>
+                <label>
+                  Libellé
+                  <input value={link.label} onChange={(event) => change('navigation', draft.navigation.map((item, i) => i === index ? { ...item, label: event.target.value } : item))} />
+                </label>
+                <label>
+                  Destination
+                  <input value={link.href} onChange={(event) => change('navigation', draft.navigation.map((item, i) => i === index ? { ...item, href: event.target.value } : item))} />
+                </label>
+              </div>
+            ))}
+          </article>
+          <div className="admin-actions settings-actions">
             <button className="button dark">
               Enregistrer la configuration
             </button>
@@ -367,30 +491,14 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             >
               Réinitialiser la configuration
             </button>
-          </div>
           {message && (
             <p className="notice" role="status">
               {message}
             </p>
           )}
-        </form>
-        <aside className="panel stack">
-          <h2>Aperçu de la boutique</h2>
-          <div style={theme(draft)} className="panel mini-preview">
-            <div className="panel">
-              <Logo
-                config={
-                  draft.logo.startsWith('/') ||
-                  /^https?:\/\//i.test(draft.logo) ||
-                  draft.logo.startsWith('data:image/')
-                    ? draft
-                    : { ...draft, logo: defaultConfig.logo }
-                }
-              />
-            </div>
-            <Home config={draft} items={catalog(overrides)} />
           </div>
-        </aside>
+        </form>
+        <StorePreview config={draft} items={items} />
       </div>
     </>
   );

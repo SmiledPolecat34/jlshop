@@ -36,6 +36,7 @@ const flags = z
   .extend({ leagueNav: z.boolean().default(true) });
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
+const redirectUrl = z.string().regex(/^(?:\/(?!\/)[^\s]*|#[^\s]+|https?:\/\/[^\s]+)$/i);
 const navItem = z.object({
   label: z.string().min(1),
   href: z.string().startsWith('/'),
@@ -49,7 +50,14 @@ export const configSchema = z.object({
   typography: z.enum(['Barlow Condensed', 'Inter Variable']),
   corners: z.number().min(0).max(24),
   promotion: z.string(),
+  catalogPageSize: z.number().int().min(1).max(100).default(24),
+  relatedProductCount: z.number().int().min(1).max(100).default(4),
+  relatedProductIds: z.array(z.string()).optional(),
   navigation: z.array(navItem),
+  pageLinks: z.record(z.string(), z.object({
+    label: z.string().trim().min(1),
+    href: redirectUrl,
+  })).default({}),
   quickNavigation: z.array(navItem).default(defaultLeagues),
   editorial: z
     .object({
@@ -70,6 +78,8 @@ export const configSchema = z.object({
         title: z.string(),
         subtitle: z.string(),
         variant: z.enum(['standard', 'compact']),
+        productIds: z.array(z.string()).optional(),
+        href: redirectUrl.optional(),
       }),
     )
     .refine(

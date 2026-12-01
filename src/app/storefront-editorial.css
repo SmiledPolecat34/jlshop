@@ -189,6 +189,19 @@
   color: #d6deed;
 }
 
+@media (min-width: 761px) {
+  .storefront .hero.hero-compact,
+  .storefront .hero-compact .hero-visual {
+    min-height: 340px;
+  }
+  .storefront .hero-compact h1 {
+    font-size: clamp(3rem, 5vw, 5.5rem);
+  }
+  .storefront [data-variant='compact'] > .home-section {
+    margin-top: 24px;
+  }
+}
+
 .storefront .home-section > .section-title {
   display: grid;
   justify-items: center;

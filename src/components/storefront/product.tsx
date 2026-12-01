@@ -644,7 +644,14 @@ export function ProductPage({
             Tout voir <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
-        <ProductGrid items={relatedProducts(product, items)} config={config} />
+        <ProductGrid
+          items={config.relatedProductIds
+            ? config.relatedProductIds.flatMap((id) =>
+                items.find((item) => item.id === id && id !== product.id) ?? [],
+              ).slice(0, config.relatedProductCount)
+            : relatedProducts(product, items, config.relatedProductCount)}
+          config={config}
+        />
       </section>
     </div>
   );

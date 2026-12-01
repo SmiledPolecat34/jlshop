@@ -16,7 +16,6 @@ import { CatalogChoice } from './catalog-choice';
 import { CatalogFacet } from './catalog-facet';
 import { nationRegions } from '@/commerce/store-content';
 
-const pageSize = 24;
 
 const facetOrder = [
   'collection',
@@ -210,6 +209,7 @@ export function Catalog({
   const activeFilters = activeDimensions.length;
   const filterKey = search.toString();
   const pageCount = pages.key === filterKey ? pages.count : 1;
+  const pageSize = config.catalogPageSize;
   const visible = shown.slice(0, pageCount * pageSize);
 
   function setMobileFilters(open: boolean) {

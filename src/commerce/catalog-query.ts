@@ -85,7 +85,7 @@ export function queryCatalog(
   return shown;
 }
 
-export function relatedProducts(product: Product, items: Product[]) {
+export function relatedProducts(product: Product, items: Product[], limit = 4) {
   const score = (item: Product) =>
     Number(item.team === product.team) * 4 +
     Number(item.collection === product.collection) * 2 +
@@ -93,5 +93,5 @@ export function relatedProducts(product: Product, items: Product[]) {
   return items
     .filter((item) => item.id !== product.id)
     .sort((a, b) => score(b) - score(a))
-    .slice(0, 4);
+    .slice(0, limit);
 }

@@ -2,6 +2,36 @@ import { expect, test } from '@playwright/test';
 import { defaultConfig } from '../src/commerce/config';
 import { demoOrders, euros, products } from '../src/commerce/data';
 
+test('le CMS affiche les modifications dans les aperçus ordinateur et mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/admin/settings/storefront');
+  const section = page.locator('.config-section').first();
+  const desktop = page.frameLocator('iframe[title="Aperçu ordinateur"]');
+  await expect(desktop.locator('.hero')).toBeVisible();
+  await section.locator('textarea').fill('NOUVELLE COLLECTION');
+  await expect(desktop.locator('.hero h1')).toContainText('NOUVELLE COLLECTION');
+  const standardHeight = await desktop.locator('.hero').evaluate(
+    (element) => element.getBoundingClientRect().height,
+  );
+  await section.locator('select').selectOption('compact');
+  await expect
+    .poll(() => desktop.locator('.hero').evaluate(
+      (element) => element.getBoundingClientRect().height,
+    ))
+    .toBeLessThan(standardHeight);
+  await expect(page.getByRole('button', { name: 'Enregistrer la configuration' }))
+    .toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Réinitialiser la configuration' }))
+    .toBeInViewport();
+  await page.getByRole('button', { name: 'Mobile', exact: true }).click();
+  const mobile = page.frameLocator('iframe[title="Aperçu mobile"]');
+  await expect(mobile.locator('.hero h1')).toContainText('NOUVELLE COLLECTION');
+  expect(await mobile.locator('body').evaluate(() => innerWidth)).toBe(390);
+  await expect(mobile.locator('.mobile-menu')).toBeVisible();
+});
+
 test('répertoire fournisseur, WhatsApp fictif et association des nouvelles commandes', async ({
   page,
 }) => {

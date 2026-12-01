@@ -101,6 +101,8 @@ export function Storefront({ path }: { path: string }) {
         </div>
       </div>
     );
+  const pageKey = product ? 'produit' : path;
+  const pageLink = config.pageLinks[pageKey];
   return (
     <div className="storefront" style={theme(config)}>
       <a className="skip" href="#main">
@@ -109,6 +111,13 @@ export function Storefront({ path }: { path: string }) {
       <Header key={'header-' + path} config={config} path={path} items={items} />
       <main id="main" key={path}>
         {page}
+        {pageLink && (
+          <div className="wrap page-custom-link">
+            <Link className="button outline" href={pageLink.href}>
+              {pageLink.label} <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
       </main>
       <Footer config={config} />
     </div>

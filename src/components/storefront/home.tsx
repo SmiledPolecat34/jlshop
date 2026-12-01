@@ -1,7 +1,9 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { playHeroTransition } from './hero-transition';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -35,6 +37,22 @@ function Hero({
   editorial: StoreConfig['editorial'];
   collections: boolean;
 }) {
+  const router = useRouter();
+  const target = '/produit/' + product.id;
+  function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    event.preventDefault();
+    playHeroTransition(event.currentTarget, () => router.push(target), target);
+  }
   return (
     <section className={'hero hero-' + section.variant}>
       <div className="hero-copy">
@@ -48,7 +66,7 @@ function Hero({
         </h1>
         <p className="hero-description">{section.subtitle}</p>
         <div className="hero-actions">
-          <Link href="/catalogue" className="button accent">
+          <Link href={section.href || '/catalogue'} className="button accent">
             Découvrir les maillots
           </Link>
           {collections && (
@@ -59,7 +77,8 @@ function Hero({
         </div>
       </div>
       <Link
-        href={'/produit/' + product.id}
+        href={target}
+        onClick={open}
         className="hero-visual"
         aria-label={'Découvrir le ' + product.name}
       >
@@ -118,7 +137,7 @@ export function Home({
       ),
     collections: (section) => (
       <section id="collections" className="home-section">
-        <SectionTitle section={section} />
+        <SectionTitle section={section} href={section.href} />
         <div className="collection-grid">
           {collectionCards.map((card) => {
             const product =
@@ -164,9 +183,9 @@ export function Home({
     ),
     bestsellers: (section) => (
       <section className="home-section">
-        <SectionTitle section={section} href="/catalogue" />
+        <SectionTitle section={section} href={section.href || '/catalogue'} />
         <ProductGrid
-          items={selection(productSelections.bestsellers)}
+          items={selection(section.productIds ?? productSelections.bestsellers)}
           config={config}
           eager
         />
@@ -174,8 +193,8 @@ export function Home({
     ),
     new: (section) => (
       <section className="home-section">
-        <SectionTitle section={section} href="/catalogue?tri=nouveau" />
-        <ProductGrid items={selection(productSelections.new)} config={config} />
+        <SectionTitle section={section} href={section.href || '/catalogue?tri=nouveau'} />
+        <ProductGrid items={selection(section.productIds ?? productSelections.new)} config={config} />
       </section>
     ),
     benefits: (section) => (
@@ -208,12 +227,15 @@ export function Home({
               </div>
             );
           })}
+        {section.href && (
+          <Link className="button outline" href={section.href}>En savoir plus</Link>
+        )}
       </section>
     ),
     reviews: (section) =>
       config.features.reviews && (
         <section className="home-section">
-          <SectionTitle section={section} />
+          <SectionTitle section={section} href={section.href} />
           <div className="review-grid">
             {reviews.map(([name, copy]) => (
               <article key={name}>
@@ -227,7 +249,7 @@ export function Home({
       ),
     faq: (section) => (
       <section className="home-section faq" id="questions">
-        <SectionTitle section={section} />
+        <SectionTitle section={section} href={section.href} />
         {faqs.map(([question, answer]) => (
           <details key={question}>
             <summary>
