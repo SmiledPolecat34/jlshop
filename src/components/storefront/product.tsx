@@ -15,7 +15,7 @@ import {
   Shirt,
   Truck,
 } from 'lucide-react';
-import { useShop } from '@/commerce/store';
+import { emptyFlockDraft, useShop } from '@/commerce/store';
 import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
@@ -166,18 +166,19 @@ export function ProductPage({
   items: Product[];
 }) {
   const add = useShop((state) => state.add);
+  const { withName, withNumber, nameText, numberText } = useShop(
+    (state) => state.flockDrafts[product.id] ?? emptyFlockDraft,
+  );
+  const saveFlockDraft = useShop((state) => state.saveFlockDraft);
   const reduceMotion = useReducedMotion();
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
-  const [withName, setWithName] = useState(false);
-  const [withNumber, setWithNumber] = useState(false);
   const [added, setAdded] = useState(false);
   const [guide, setGuide] = useState<'advisor' | 'table' | null>(null);
   const [sizeAlert, setSizeAlert] = useState(0);
   const sizes = useRef<HTMLDivElement>(null);
   const [example, setExample] = useState(false);
-  const [nameText, setNameText] = useState('');
-  const [numberText, setNumberText] = useState('');
+  const [flockToken, setFlockToken] = useState(0);
   const personalization = config.features.personalization;
   const extras =
     (personalization && withName ? nameFee : 0) +
@@ -238,6 +239,17 @@ export function ProductPage({
         <ProductGallery
           product={product}
           favorites={config.features.favorites}
+          flock={
+            config.features.personalization && (withName || withNumber)
+              ? {
+                  token: flockToken,
+                  name: withName ? nameText.trim().toUpperCase() || 'VOTRE NOM' : '',
+                  number: withNumber ? numberText.trim() || '10' : '',
+                  namePlaceholder: !nameText.trim(),
+                  numberPlaceholder: !numberText.trim(),
+                }
+              : null
+          }
         />
         <div className="product-description">
           <h1>{product.name}</h1>
@@ -354,7 +366,10 @@ export function ProductPage({
                     type="checkbox"
                     checked={withName}
                     onChange={(event) => {
-                      setWithName(event.target.checked);
+                      saveFlockDraft(product.id, {
+                        withName: event.target.checked,
+                      });
+                      if (event.target.checked) setFlockToken((token) => token + 1);
                       setAdded(false);
                     }}
                   />{' '}
@@ -369,9 +384,12 @@ export function ProductPage({
                         name="name"
                         maxLength={14}
                         placeholder="Ex. MBAPPÉ"
+                        value={nameText}
                         required
                         onChange={(event) => {
-                          setNameText(event.target.value);
+                          saveFlockDraft(product.id, {
+                            nameText: event.target.value,
+                          });
                           setAdded(false);
                         }}
                       />
@@ -385,7 +403,10 @@ export function ProductPage({
                     type="checkbox"
                     checked={withNumber}
                     onChange={(event) => {
-                      setWithNumber(event.target.checked);
+                      saveFlockDraft(product.id, {
+                        withNumber: event.target.checked,
+                      });
+                      if (event.target.checked) setFlockToken((token) => token + 1);
                       setAdded(false);
                     }}
                   />{' '}
@@ -401,9 +422,12 @@ export function ProductPage({
                         inputMode="numeric"
                         pattern="[0-9]{1,2}"
                         placeholder="Ex. 10"
+                        value={numberText}
                         required
                         onChange={(event) => {
-                          setNumberText(event.target.value);
+                          saveFlockDraft(product.id, {
+                            numberText: event.target.value,
+                          });
                           setAdded(false);
                         }}
                       />

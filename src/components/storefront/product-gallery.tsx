@@ -6,6 +6,16 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Product } from '@/commerce/data';
 import { ProductImage } from '../shared';
 import { FavoriteButton } from './catalog';
+import { FlockOverlay } from './flock-preview';
+
+/** Aperçu du flocage : le jeton change quand le client coche une option. */
+export type FlockPreview = {
+  token: number;
+  name: string;
+  number: string;
+  namePlaceholder: boolean;
+  numberPlaceholder: boolean;
+};
 
 const center = { x: 50, y: 50 };
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
@@ -20,9 +30,11 @@ const directions = new Map([
 export function ProductGallery({
   product,
   favorites,
+  flock = null,
 }: {
   product: Product;
   favorites: boolean;
+  flock?: FlockPreview | null;
 }) {
   const [selected, setSelected] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
@@ -37,6 +49,17 @@ export function ProductGallery({
       ? [product.image]
       : [];
   const visible = preview ?? selected;
+  const [seenToken, setSeenToken] = useState<number | null>(null);
+  if (flock && flock.token !== seenToken) {
+    setSeenToken(flock.token);
+    if (photos.length > 1) {
+      setSelected(1);
+      setPreview(null);
+      setZoomed(false);
+      setPan(center);
+    }
+  }
+  const flockShown = !!flock && photos.length > 1 && visible === 1;
 
   function showPhoto(target: number) {
     setSelected((target + photos.length) % photos.length);
@@ -123,6 +146,15 @@ export function ProductGallery({
               product={{ ...product, image: photos[visible] ?? product.image }}
               priority
             />
+            {flock && flockShown && (
+              <FlockOverlay
+                src={photos[1]}
+                name={flock.name}
+                number={flock.number}
+                namePlaceholder={flock.namePlaceholder}
+                numberPlaceholder={flock.numberPlaceholder}
+              />
+            )}
           </div>
         </div>
         {favorites && <FavoriteButton product={product} />}
@@ -196,6 +228,11 @@ export function ProductGallery({
             </button>
           ))}
         </div>
+      )}
+      {flockShown && (
+        <p className="photo-note">
+          Aperçu indicatif du flocage sur la photo du dos.
+        </p>
       )}
       {product.imageIllustrative && (
         <p className="photo-note">

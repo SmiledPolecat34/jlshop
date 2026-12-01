@@ -435,6 +435,47 @@ test('la galerie Wix affiche un aperçu et suit la souris ou le clavier en zoom'
   await expect(page.locator('.detail-image')).not.toHaveClass(/zoomed/);
 });
 
+test('le flocage mémorise les saisies par produit, même quand une option est décochée', async ({
+  page,
+}) => {
+  const colombia = '/produit/colombie-domicile-26';
+  await page.goto(colombia);
+  const nameToggle = page.getByLabel('Ajouter un nom');
+  const numberToggle = page.getByLabel('Ajouter un numéro');
+  const name = page.getByLabel('Nom', { exact: true });
+  const number = page.getByLabel('Numéro', { exact: true });
+  const overlay = page.locator('.flock-overlay');
+
+  await nameToggle.check();
+  await name.fill('MARTIN');
+  await numberToggle.check();
+  await number.fill('12');
+  await expect(overlay.getByText('MARTIN', { exact: true })).toBeVisible();
+  await nameToggle.uncheck();
+  await expect(overlay.getByText('MARTIN', { exact: true })).toHaveCount(0);
+  await expect(overlay.getByText('12', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(numberToggle).toBeChecked();
+  await expect(number).toHaveValue('12');
+  await expect(overlay.getByText('12', { exact: true })).toBeVisible();
+  await expect(nameToggle).not.toBeChecked();
+  await nameToggle.check();
+  await expect(name).toHaveValue('MARTIN');
+  await expect(overlay.getByText('MARTIN', { exact: true })).toBeVisible();
+
+  await page.goto('/produit/psg-domicile');
+  await expect(nameToggle).not.toBeChecked();
+  await expect(numberToggle).not.toBeChecked();
+  await page.goto(colombia);
+  await expect(name).toHaveValue('MARTIN');
+  await nameToggle.uncheck();
+  await page.getByText('M', { exact: true }).click();
+  await page.getByRole('button', { name: 'Ajouter au panier' }).click();
+  await page.getByRole('link', { name: 'Voir le panier' }).click();
+  await expect(page.getByText('Taille M · 12', { exact: true })).toBeVisible();
+});
+
 test.describe('galerie tactile', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 

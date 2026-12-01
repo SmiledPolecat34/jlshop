@@ -27,8 +27,24 @@ import {
   type SupplierInput,
 } from './services';
 
+type FlockDraft = {
+  withName: boolean;
+  withNumber: boolean;
+  nameText: string;
+  numberText: string;
+};
+
+export const emptyFlockDraft: FlockDraft = {
+  withName: false,
+  withNumber: false,
+  nameText: '',
+  numberText: '',
+};
+
 type State = {
   cart: CartLine[];
+  flockDrafts: Partial<Record<string, FlockDraft>>;
+  saveFlockDraft: (id: string, patch: Partial<FlockDraft>) => void;
   favorites: string[];
   orders: Order[];
   recent: string[];
@@ -64,6 +80,14 @@ export const useShop = create<State>()(
   persist(
     (set, get) => ({
       cart: [],
+      flockDrafts: {},
+      saveFlockDraft: (id, patch) =>
+        set(({ flockDrafts }) => ({
+          flockDrafts: {
+            ...flockDrafts,
+            [id]: { ...(flockDrafts[id] ?? emptyFlockDraft), ...patch },
+          },
+        })),
       favorites: [],
       orders: demoOrders,
       recent: [],
