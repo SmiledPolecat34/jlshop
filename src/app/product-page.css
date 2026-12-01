@@ -94,7 +94,7 @@
   height: 40px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 4px 14px #10162b24;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 14%, transparent);
   opacity: 0;
   transform: translateY(-50%) scale(0.9);
   transition:
@@ -186,7 +186,7 @@
   padding: 16px 22px;
   border-radius: 24px;
   background: #fff;
-  box-shadow: 0 2px 8px #10162b0d;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .product-page .product-description .product-price-panel .price {
@@ -215,7 +215,7 @@
 .product-page .price-saving {
   padding: 7px 16px;
   border-radius: 12px;
-  background: #0a0f1a;
+  background: var(--ink);
   color: #fff;
   font-family: var(--display);
   font-size: 1.5rem;
@@ -223,7 +223,7 @@
   font-weight: 800;
   line-height: 1;
   transform: rotate(-2deg);
-  box-shadow: 0 6px 14px #0a0f1a40;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 .product-page .product-assurance {
@@ -267,7 +267,7 @@
 }
 
 .step-num i {
-  color: #3d7fad;
+  color: var(--accent);
   font-style: normal;
 }
 
@@ -345,7 +345,7 @@
 .product-page .product-options .sizes label:hover span {
   border-color: var(--ink);
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px #10162b1a;
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .product-page .product-options .sizes input:checked + span {
@@ -661,7 +661,7 @@
 
 .product-accordions details[open] .acc-toggle,
 .product-accordions summary:hover .acc-toggle {
-  background: #3d7fad;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -750,7 +750,7 @@
 }
 
 .flock-mark circle {
-  fill: #3d7fad;
+  fill: var(--accent);
 }
 
 .flock-mark text {
@@ -789,7 +789,7 @@
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  background: #3d7fad;
+  background: var(--accent);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 800;
@@ -801,7 +801,7 @@
 
 .flock-list em {
   margin-left: auto;
-  color: #2f6890;
+  color: var(--accent-deep);
   font-size: 0.8125rem;
   font-style: normal;
   font-weight: 800;
@@ -810,7 +810,7 @@
 .flock-tip {
   padding: 12px 14px;
   border-radius: 14px;
-  background: #eef4f9;
+  background: var(--accent-soft);
   color: #3b4453;
   font-size: 0.8125rem;
 }
@@ -825,7 +825,7 @@
 }
 
 .acc-num {
-  color: #2f6890;
+  color: var(--accent-deep);
   font-size: 0.75rem;
   font-style: normal;
 }
@@ -875,7 +875,7 @@
 
 .dialog-kicker {
   margin: 0 0 4px;
-  color: #2f6890;
+  color: var(--accent-deep);
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -1032,7 +1032,7 @@
   height: 34px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px #0a0f1a1f;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent);
   transition: transform 0.15s ease;
 }
 
@@ -1073,7 +1073,7 @@
   border: 1px solid #cfd5e0;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 6px #0a0f1a29;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
   appearance: none;
 }
 
@@ -1083,11 +1083,11 @@
   border: 1px solid #cfd5e0;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 6px #0a0f1a29;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .measure-row input[type='range']:focus-visible {
-  outline: 2px solid #3d7fad;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1110,8 +1110,8 @@
 }
 
 .advisor-result.ready {
-  border-color: #3d7fad;
-  background: #eef4f9;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .advisor-badge {
@@ -1186,6 +1186,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   paint-order: stroke;
-  stroke: #0a0f1a1f;
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
   stroke-width: 1px;
 }

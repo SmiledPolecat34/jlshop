@@ -41,7 +41,7 @@
   left: 50%;
 }
 .hero-pick:hover {
-  background: rgb(61 127 173 / 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hero-pick:focus-visible {
   outline: 3px solid var(--accent, #3d7fad);

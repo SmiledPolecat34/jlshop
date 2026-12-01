@@ -1,9 +1,9 @@
 /* ------------------------------------------------------------------
-   Couleur des survols : le bleu du thème (#3D7FAD) très éclairci remplace
+   Couleur des survols : le bleu du thème (var(--accent)) très éclairci remplace
    les gris. Ce fichier est chargé en dernier pour s'appliquer partout.
 ------------------------------------------------------------------- */
 :root {
-  --hover: #dbe8f1;
+  --hover: color-mix(in srgb, var(--accent) 19%, white);
 }
 
 .shop-header .shop-nav > a:hover,

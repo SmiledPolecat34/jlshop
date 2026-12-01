@@ -85,7 +85,7 @@
   border: 1px solid var(--line);
   border-radius: 28px;
   background: #fff;
-  box-shadow: 0 14px 40px #0a0f1a14;
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 8%, transparent);
   text-align: center;
 }
 
@@ -317,8 +317,8 @@
   color: var(--ink);
   font-weight: 700;
   box-shadow:
-    0 1px 2px #0a0f1a14,
-    0 6px 16px #0a0f1a0f;
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 6px 16px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .account-nav button {
@@ -476,7 +476,7 @@
   padding: 4px 12px;
   border-radius: 99px;
   background: #e8f0f6;
-  color: #2f6890;
+  color: var(--accent-deep);
   font-size: 0.75rem;
   font-weight: 800;
 }

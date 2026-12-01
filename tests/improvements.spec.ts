@@ -9,7 +9,7 @@ test('les dispositions et presets personnalisés sont prévisualisés puis conse
   const presets = page.locator('.cms-presets');
   await presets.getByLabel('Disposition de départ').selectOption('collections');
   await presets.getByRole('button', { name: 'Appliquer la disposition' }).click();
-  await expect(page.locator('.config-section').nth(1).getByLabel('Collections')).toBeChecked();
+  await expect(page.locator('.config-section').nth(1).getByRole('checkbox', { name: 'Collections', exact: true })).toBeChecked();
   await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
   await page.getByLabel('Nom de la boutique').fill('Boutique été');
   await presets.getByLabel('Nom du preset').fill('Campagne été');
@@ -19,7 +19,7 @@ test('les dispositions et presets personnalisés sont prévisualisés puis conse
   await presets.getByRole('button', { name: 'Appliquer le preset' }).click();
   await expect(page.getByLabel('Nom de la boutique')).toHaveValue('Boutique été');
   await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
-  await expect(page.locator('.config-section').nth(1).getByLabel('Collections')).toBeChecked();
+  await expect(page.locator('.config-section').nth(1).getByRole('checkbox', { name: 'Collections', exact: true })).toBeChecked();
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await page.reload();
   await expect(page.getByLabel('Nom de la boutique')).toHaveValue('Boutique été');

@@ -37,13 +37,53 @@ import { carriers } from '@/commerce/shipping';
 import { buildMegaMenu, buildSubNav, megaKind } from '@/commerce/subnav';
 import { CartOverlay, SearchOverlay } from './overlays';
 
-/** Sur ordinateur, le survol ouvre le menu : un clic ne doit pas le refermer. */
-function keepOpenOnClick(event: MouseEvent<HTMLElement>) {
+const DESKTOP_HOVER = '(min-width: 1051px) and (hover: hover)';
+const MENU_SELECTOR = '.mega-item, .header-popover';
+
+function unpinMenus(root: ParentNode, except?: Element | null) {
+  root.querySelectorAll<HTMLElement>('[data-pinned]').forEach((menu) => {
+    if (menu === except) return;
+    delete menu.dataset.pinned;
+    if (menu instanceof HTMLDetailsElement) menu.open = false;
+  });
+}
+
+/**
+ * Sur ordinateur, le survol ouvre le menu ; un clic l'épingle (il reste ouvert
+ * même quand la souris quitte la zone) et un second clic le referme tout de
+ * suite. Le clavier (Entrée) garde son comportement normal.
+ */
+function togglePinnedMenu(event: MouseEvent<HTMLElement>) {
   if (
-    event.detail > 0 &&
-    window.matchMedia('(min-width: 1051px) and (hover: hover)').matches
+    event.detail === 0 ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    !window.matchMedia(DESKTOP_HOVER).matches
   )
-    event.preventDefault();
+    return;
+  const menu = event.currentTarget.closest<HTMLElement>(MENU_SELECTOR);
+  if (!menu) return;
+  event.preventDefault();
+  if (menu.dataset.pinned) {
+    delete menu.dataset.pinned;
+    // Masque le panneau jusqu'à ce que la souris quitte le bouton.
+    menu.dataset.dismissed = '1';
+    if (menu instanceof HTMLDetailsElement) menu.open = false;
+    if (menu.contains(document.activeElement))
+      (document.activeElement as HTMLElement).blur();
+    return;
+  }
+  unpinMenus(menu.ownerDocument, menu);
+  delete menu.dataset.dismissed;
+  menu.dataset.pinned = '1';
+  if (menu instanceof HTMLDetailsElement) menu.open = true;
+}
+
+function leaveMenu(menu: HTMLElement) {
+  delete menu.dataset.dismissed;
 }
 
 function hoverHeaderMenu(
@@ -52,13 +92,19 @@ function hoverHeaderMenu(
 ) {
   if (
     event.pointerType !== 'mouse' ||
-    !window.matchMedia('(min-width: 1051px) and (hover: hover)').matches
+    !window.matchMedia(DESKTOP_HOVER).matches
   )
     return;
   const menu = event.currentTarget;
-  menu.open = open;
+  if (open) {
+    if (!menu.dataset.dismissed) menu.open = true;
+    return;
+  }
+  leaveMenu(menu);
+  if (menu.dataset.pinned) return;
+  menu.open = false;
   // Après un clic, le focus resterait dans le menu et le garderait ouvert.
-  if (!open && menu.contains(document.activeElement))
+  if (menu.contains(document.activeElement))
     (document.activeElement as HTMLElement).blur();
 }
 
@@ -261,6 +307,31 @@ export function Header({
   const [menu, setMenu] = useState(false);
   const [cart, setCart] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
+  // Menus épinglés par un clic : on les ferme en cliquant ailleurs, avec
+  // Échap, ou en choisissant un lien du menu.
+  useEffect(() => {
+    const doc = previewWindow?.document ?? document;
+    const down = (event: Event) => {
+      const target = event.target as Element | null;
+      unpinMenus(doc, target?.closest('[data-pinned]'));
+    };
+    const click = (event: Event) => {
+      const link = (event.target as Element | null)?.closest('a');
+      if (link?.closest('[data-pinned]') && !link.matches('.mega-item > a'))
+        unpinMenus(doc);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') unpinMenus(doc);
+    };
+    doc.addEventListener('pointerdown', down);
+    doc.addEventListener('click', click);
+    doc.addEventListener('keydown', key);
+    return () => {
+      doc.removeEventListener('pointerdown', down);
+      doc.removeEventListener('click', click);
+      doc.removeEventListener('keydown', key);
+    };
+  }, [previewWindow]);
   const menuButton = useRef<HTMLButtonElement>(null);
   const query = useSearchParams();
   const faqAvailable = config.sections.some(
@@ -365,7 +436,10 @@ export function Header({
                     ? 'page'
                     : undefined
                 }
-                onClick={() => setMenu(false)}
+                onClick={(event) => {
+                  setMenu(false);
+                  togglePinnedMenu(event);
+                }}
               >
                 {item.label}
               </Link>
@@ -378,7 +452,10 @@ export function Header({
               <div
                 className="mega-item"
                 key={item.href}
-                onPointerLeave={() => setMegaGroup(0)}
+                onPointerLeave={(event) => {
+                  setMegaGroup(0);
+                  leaveMenu(event.currentTarget);
+                }}
               >
                 {link}
                 <div className="mega-panel">
@@ -436,7 +513,7 @@ export function Header({
             onPointerEnter={(event) => hoverHeaderMenu(event, true)}
             onPointerLeave={(event) => hoverHeaderMenu(event, false)}
           >
-            <summary onClick={keepOpenOnClick}>Aide</summary>
+            <summary onClick={togglePinnedMenu}>Aide</summary>
             <div>
               <Link
                 href="/suivi"
@@ -494,7 +571,7 @@ export function Header({
               onPointerEnter={(event) => hoverHeaderMenu(event, true)}
               onPointerLeave={(event) => hoverHeaderMenu(event, false)}
             >
-              <summary onClick={keepOpenOnClick}>Offres</summary>
+              <summary onClick={togglePinnedMenu}>Offres</summary>
               <div>
                 <p>
                   <Truck size={16} /> {config.promotion}

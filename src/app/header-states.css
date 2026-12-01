@@ -19,7 +19,7 @@
     height: 54px;
     margin-bottom: 16px; /* même hauteur totale : le contenu ne saute pas */
     padding: 0 8px 0 20px;
-    box-shadow: 0 10px 28px #0a0f1a33;
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 20%, transparent);
   }
 
   .shop-header.is-scrolled .brand-mark {
@@ -84,7 +84,7 @@
   padding: 0 4px;
   border: 2px solid #fff;
   border-radius: 99px;
-  background: #3d7fad;
+  background: var(--accent);
   color: #fff;
   font-size: 0.625rem;
   font-weight: 800;
@@ -104,12 +104,12 @@
   gap: 12px;
   padding: 11px 18px;
   border-radius: 99px;
-  background: #0a0f1a;
+  background: var(--ink);
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 14px 34px #0a0f1a52;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--ink) 32%, transparent);
   animation: fav-toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .fav-toast a:hover {
-  color: #3d7fad;
+  color: var(--accent);
 }
 
 @media (max-width: 480px) {

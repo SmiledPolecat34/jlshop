@@ -216,7 +216,7 @@
 }
 
 .active-filters button {
-  border: 1px solid #3d7fad;
+  border: 1px solid var(--accent);
   border-radius: 99px;
   background: #e8f0f6;
   color: var(--ink);

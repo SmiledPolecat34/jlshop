@@ -33,7 +33,7 @@
 }
 
 .shop-header .shop-nav .mega-item > a[aria-current='page'] {
-  background: #0a0f1a12;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .shop-header .mega-panel {
@@ -46,18 +46,20 @@
   }
 
   .shop-header .mega-item:hover > a,
+  .shop-header .mega-item[data-pinned] > a,
   .shop-header .mega-item:has(:focus-visible) > a {
-    background: #0a0f1a;
+    background: var(--ink);
     color: #fff;
   }
 
   .shop-header:has(.mega-item:hover)::after,
+  .shop-header:has(.mega-item[data-pinned])::after,
   .shop-header:has(.mega-item:has(:focus-visible))::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: #0a0f1a57;
+    background: color-mix(in srgb, var(--ink) 34%, transparent);
     pointer-events: none;
     animation: mega-fade 0.22s ease both;
   }
@@ -71,10 +73,10 @@
     display: flex;
     max-height: calc(100vh - 150px);
     padding: 10px;
-    border: 1px solid #0a0f1a0f;
+    border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
     border-radius: 30px;
     background: #fff;
-    box-shadow: 0 30px 70px #0a0f1a3d;
+    box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 24%, transparent);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -91,6 +93,7 @@
   }
 
   .shop-header .mega-item:hover .mega-panel,
+  .shop-header .mega-item[data-pinned] .mega-panel,
   .shop-header .mega-item:has(:focus-visible) .mega-panel {
     opacity: 1;
     visibility: visible;
@@ -98,6 +101,30 @@
     transition:
       opacity 0.16s ease,
       visibility 0s;
+  }
+
+  /* Un menu épinglé cède la place à celui que l'on survole. */
+  .shop-header:has(.mega-item:hover) .mega-item[data-pinned]:not(:hover) .mega-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .shop-header:has(.mega-item:hover)
+    .mega-item[data-pinned]:not(:hover)
+    > a {
+    background: transparent;
+    color: inherit;
+  }
+
+  /* Second clic : le menu se ferme tout de suite, même sous la souris. */
+  .shop-header .mega-item[data-dismissed] .mega-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .shop-header .mega-item[data-dismissed] > a {
+    background: transparent;
+    color: inherit;
   }
 
   .shop-header .mega-rail {
@@ -137,11 +164,11 @@
 
   .shop-header .mega-rail a.on {
     background: #fff;
-    color: #0a0f1a;
+    color: var(--ink);
     font-weight: 700;
     box-shadow:
-      0 1px 2px #0a0f1a14,
-      0 6px 16px #0a0f1a0f;
+      0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+      0 6px 16px color-mix(in srgb, var(--ink) 6%, transparent);
   }
 
   .shop-header .mega-rail a.on svg {
@@ -154,7 +181,7 @@
     height: 46px;
     margin-top: auto;
     border-radius: 99px;
-    background: #0a0f1a;
+    background: var(--ink);
     color: #fff;
     font-size: 0.8125rem;
     font-weight: 700;
@@ -210,7 +237,7 @@
   }
 
   .shop-header .mega-head a:hover {
-    color: #0a0f1a;
+    color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -242,7 +269,7 @@
   .shop-header .mega-grid a:hover,
   .shop-header .mega-grid a:focus-visible {
     background: #f3f5f8;
-    color: #0a0f1a;
+    color: var(--ink);
   }
 
   .shop-header .mega-grid strong {

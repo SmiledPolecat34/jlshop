@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function stableAtEdge(page: Page, link: Locator) {
+  await expect(link).toBeVisible();
   const box = await link.boundingBox();
   expect(box).not.toBeNull();
   const { x, y, width, height } = box!;

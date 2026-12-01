@@ -65,7 +65,7 @@ export function playHeroTransition(
   backdrop.className = 'hero-morph-backdrop';
   backdrop.style.backgroundColor =
     getComputedStyle(document.body).backgroundColor;
-  document.body.append(backdrop, clone);
+  (source.closest('.storefront') ?? document.body).append(backdrop, clone);
 
   // Échelle uniforme pour couvrir la fenêtre, centrée sur l'écran.
   const vw = document.documentElement.clientWidth;

@@ -8,6 +8,9 @@
   --muted: #596071;
   --line: #e4e6ec;
   --paper: #f5f6f9;
+  --accent-deep: color-mix(in srgb, var(--accent) 77%, black);
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, white);
+  --accent-line: color-mix(in srgb, var(--accent) 28%, white);
 }
 * {
   box-sizing: border-box;
@@ -1056,7 +1059,7 @@ label {
   border: 1px solid #dfe6ef;
   border-radius: 16px;
   background: #ffffffed;
-  box-shadow: 0 8px 28px #10162b1c;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ink) 11%, transparent);
   backdrop-filter: blur(12px);
 }
 .settings-actions .notice {
@@ -1075,7 +1078,7 @@ label {
   box-shadow: 0 12px 35px #0a162b0a;
 }
 .settings-layout h2 {
-  color: #0a0f1a;
+  color: var(--ink);
   font-size: 1.15rem;
   font-weight: 800;
 }
@@ -1098,7 +1101,7 @@ label {
 .settings-layout select:focus-visible,
 .settings-layout button:focus-visible,
 .settings-layout summary:focus-visible {
-  outline: 2px solid #3d7fad;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -1108,7 +1111,7 @@ label {
   .settings-layout .button.outline:hover,
   .settings-layout .icon:hover,
   .preview-switch button:not([aria-pressed='true']):hover {
-    border-color: #3d7fad;
+    border-color: var(--accent);
     background: #e7f2f9;
     color: #174e74;
     filter: none;
@@ -1171,7 +1174,7 @@ label {
   font-weight: 600;
 }
 .cms-sections .check {
-  color: #10162b;
+  color: var(--ink);
   font-weight: 800;
 }
 .cms-sections details {
@@ -1222,7 +1225,7 @@ label {
   font-weight: 750;
 }
 .preview-switch button[aria-pressed='true'] {
-  background: #0a0f1a;
+  background: var(--ink);
   color: white;
 }
 .preview-orientation {
@@ -1238,7 +1241,7 @@ label {
   font-weight: 700;
 }
 .preview-orientation button[aria-pressed='true'] {
-  border-color: #3d7fad;
+  border-color: var(--accent);
   background: #e7f2f9;
   color: #174e74;
 }
@@ -1252,7 +1255,7 @@ label {
   border: 7px solid #182130;
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 14px 30px #10162b24;
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .preview-device-mobile {
   width: min(100%, 300px);
@@ -1408,7 +1411,7 @@ label {
     right: 0;
     z-index: 3;
     background: white;
-    box-shadow: 0 8px 16px #10162b20;
+    box-shadow: 0 8px 16px color-mix(in srgb, var(--ink) 13%, transparent);
     padding: 12px 16px;
   }
   .shop-nav.open {
@@ -1937,7 +1940,7 @@ label {
     position: absolute;
     inset: 56px 0 auto;
     background: white;
-    box-shadow: 0 8px 16px #10162b20;
+    box-shadow: 0 8px 16px color-mix(in srgb, var(--ink) 13%, transparent);
     padding: 10px 16px;
   }
   .shop-header:has(.promo) .shop-nav {

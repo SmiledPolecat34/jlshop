@@ -17,6 +17,12 @@ export function theme(config: StoreConfig) {
   return {
     '--ink': config.primary,
     '--accent': config.accent,
+    // Dérivés recalculés ici : une variable qui en référence une autre se
+    // résout là où elle est déclarée, pas là où le thème est appliqué.
+    '--accent-deep': `color-mix(in srgb, ${config.accent} 77%, black)`,
+    '--accent-soft': `color-mix(in srgb, ${config.accent} 9%, white)`,
+    '--accent-line': `color-mix(in srgb, ${config.accent} 28%, white)`,
+    '--hover': `color-mix(in srgb, ${config.accent} 19%, white)`,
     '--display': `"${config.typography}", sans-serif`,
     '--radius': `${config.corners}px`,
   } as CSSProperties;

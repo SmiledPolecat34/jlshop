@@ -23,6 +23,7 @@ import {
 import type { Section, StoreConfig } from '@/commerce/config';
 import { ProductImage } from '../shared';
 import { ProductGrid } from './catalog';
+import { ReviewScroller } from './review-scroller';
 
 function Hero({
   section,
@@ -132,6 +133,13 @@ export function Home({
   );
   const selection = (ids: string[]) =>
     ids.flatMap((id) => items.find((item) => item.id === id) ?? []);
+  const averageReview = reviews.length
+    ? reviews.reduce((sum, review) => sum + review[3], 0) / reviews.length
+    : 0;
+  const reviewLabel = averageReview.toLocaleString('fr-FR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const sections: Record<Section['type'], (section: Section) => ReactNode> = {
     hero: (section) =>
       featured && (
@@ -247,20 +255,20 @@ export function Home({
         <section className="home-section">
           <SectionTitle section={section} href={section.href} />
           <div className="review-summary">
-            <strong>4,9</strong>
-            <span className="review-stars" role="img" aria-label="4,9 sur 5">
-              ★★★★★
+            <strong>{reviewLabel}</strong>
+            <span className="review-stars" role="img" aria-label={reviewLabel + ' sur 5'}>
+              {'★'.repeat(Math.round(averageReview))}{'☆'.repeat(5 - Math.round(averageReview))}
             </span>
             <small>{reviews.length} avis fictifs · démonstration</small>
           </div>
-          <div className="review-grid">
-            {reviews.map(([name, copy, tag]) => (
+          <ReviewScroller>
+            {reviews.map(([name, copy, tag, rating]) => (
               <article key={name} className="review-card">
                 <span className="review-quote" aria-hidden="true">
                   “
                 </span>
-                <span className="review-stars" role="img" aria-label="5 étoiles">
-                  ★★★★★
+                <span className="review-stars" role="img" aria-label={rating + ' étoiles'}>
+                  {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
                 </span>
                 <p>{copy}</p>
                 <footer>
@@ -275,7 +283,7 @@ export function Home({
                 </footer>
               </article>
             ))}
-          </div>
+          </ReviewScroller>
         </section>
       ),
     faq: (section) => (
