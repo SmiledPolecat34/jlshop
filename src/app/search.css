@@ -172,7 +172,6 @@
 .shop-dialog.search .search-suggestions a:focus-visible {
   border-color: var(--ink);
   background: #f3f5f8;
-  transform: translateY(-2px);
 }
 
 .chip-avatar {
@@ -211,7 +210,6 @@
 .shop-dialog.search .product-preview:hover,
 .shop-dialog.search .product-preview:focus-visible {
   background: #f6f7fa;
-  transform: translateX(3px);
 }
 
 .shop-dialog.search .preview-image {

@@ -50,6 +50,9 @@ export const emptyFlockDraft: FlockDraft = {
 
 type State = {
   cart: CartLine[];
+  presets: Array<{ id: string; name: string; config: StoreConfig }>;
+  savePreset: (name: string, config: StoreConfig) => void;
+  removePreset: (id: string) => void;
   flockDrafts: Partial<Record<string, FlockDraft>>;
   saveFlockDraft: (id: string, patch: Partial<FlockDraft>) => void;
   favorites: string[];
@@ -87,6 +90,17 @@ export const useShop = create<State>()(
   persist(
     (set, get) => ({
       cart: [],
+      presets: [],
+      savePreset: (name, config) =>
+        set(({ presets }) => ({
+          presets: [...presets, {
+            id: crypto.randomUUID(),
+            name: name.trim(),
+            config: configuration.validate(config),
+          }],
+        })),
+      removePreset: (id) =>
+        set(({ presets }) => ({ presets: presets.filter((preset) => preset.id !== id) })),
       flockDrafts: {},
       saveFlockDraft: (id, patch) =>
         set(({ flockDrafts }) => ({

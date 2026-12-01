@@ -243,16 +243,18 @@ export function Catalog({
       });
     });
   }
+  const title =
+    (nations ? 'Maillots des nations' : '') ||
+    filters.collection ||
+    filters.league ||
+    filters.category ||
+    (filters.tri === 'nouveau' ? 'Nouveautés' : 'Tous les maillots');
   return (
     <div className="wrap inner-page catalog-page">
-      <Crumb>Catalogue</Crumb>
-      <h1>
-        {(nations ? 'Maillots des nations' : '') ||
-          filters.collection ||
-          filters.league ||
-          filters.category ||
-          (filters.tri === 'nouveau' ? 'Nouveautés' : 'Tous les maillots')}
-      </h1>
+      <Crumb trail={title === 'Tous les maillots' ? [] : [['Catalogue', '/catalogue']]}>
+        {title === 'Tous les maillots' ? 'Catalogue' : title}
+      </Crumb>
+      <h1>{title}</h1>
       {nations && (
         <CountryPicker
           items={items.filter((item) => item.league === 'Sélections')}

@@ -573,18 +573,11 @@ svg {
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
 }
-.review-grid article,
 .panel {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-}
-.review-grid span {
-  color: #766000;
-}
-.review-grid small {
-  color: var(--muted);
 }
 .faq {
   max-width: 830px;

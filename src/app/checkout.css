@@ -99,7 +99,6 @@
 
 .delivery-option:hover {
   border-color: var(--ink);
-  transform: translateY(-1px);
 }
 
 .delivery-option.on {

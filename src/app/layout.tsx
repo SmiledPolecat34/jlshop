@@ -21,6 +21,7 @@ import './underline.css';
 import './hover-theme.css';
 import './checkout.css';
 import './hero-transition.css';
+import './reviews.css';
 
 export const metadata: Metadata = {
   title: defaultConfig.name + ' — Maillots de football',

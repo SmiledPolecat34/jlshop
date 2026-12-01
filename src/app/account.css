@@ -504,7 +504,6 @@
 
 .account-shortcuts a:hover {
   background: #eceff4;
-  transform: translateY(-3px);
 }
 
 .account-shortcuts svg {

@@ -419,7 +419,6 @@
 .drawer-add:hover {
   background: var(--ink);
   color: #fff;
-  transform: scale(1.08);
 }
 
 .drawer-best-name {

@@ -43,23 +43,35 @@
 
 .shop-header .league-nav .league-item > a {
   position: relative;
-  transform-origin: center;
+  isolation: isolate;
   transition:
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    padding-inline 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    margin-inline 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 0.18s ease,
     color 0.18s ease,
     border-color 0.18s ease,
     box-shadow 0.22s ease;
 }
 
+.shop-header .league-nav .league-item > a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.shop-header .league-item:hover > a::before,
+.shop-header .league-item:has(:focus-visible) > a::before {
+  opacity: 1;
+  transform: scale(1.06, 1.08);
+}
+
 .shop-header .league-nav .league-item > a:hover,
 .shop-header .league-nav .league-item > a:focus-visible {
   z-index: 1;
-  transform: scale(1.08);
-  padding-inline: 17px;
-  margin-inline: -6px;
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
@@ -71,10 +83,6 @@
   outline-offset: 3px;
 }
 
-.shop-header .league-nav .league-item > a:active {
-  transform: scale(1.03);
-}
-
 .shop-header .league-nav .league-item > a[aria-current='page'] {
   background: var(--ink);
   color: #fff;
@@ -83,6 +91,10 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-header .league-nav .league-item > a {
     transition: none;
+  }
+  .shop-header .league-nav .league-item > a::before {
+    transition: none;
+    transform: none;
   }
 
   .shop-header .league-nav .league-item > a:hover,
@@ -1270,9 +1282,6 @@
 .shop-header .league-item:hover > a,
 .shop-header .league-item:has(:focus-visible) > a {
   z-index: 1;
-  transform: scale(1.08);
-  padding-inline: 17px;
-  margin-inline: -6px;
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
@@ -1305,10 +1314,9 @@
     box-shadow: 0 30px 70px #0a0f1a3d;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    pointer-events: none;
     transition:
       opacity 0.16s ease,
-      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       visibility 0.22s;
   }
 
@@ -1323,10 +1331,9 @@
   .shop-header .league-item:has(:focus-visible) .league-panel {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    pointer-events: auto;
     transition:
       opacity 0.16s ease,
-      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       visibility 0s;
   }
 
@@ -1400,7 +1407,6 @@
   .shop-header .league-nav .league-panel li a:focus-visible {
     background: #f3f5f8;
     color: #0a0f1a;
-    transform: translateX(3px);
   }
 
   .shop-header .league-panel li strong {

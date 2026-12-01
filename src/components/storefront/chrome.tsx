@@ -861,12 +861,32 @@ export function Footer({ config }: { config: StoreConfig }) {
   );
 }
 
-export function Crumb({ children }: { children: ReactNode }) {
+/**
+ * Fil d'Ariane : Accueil › parents › page courante. « trail » liste les
+ * parents cliquables ; « children » est la page courante (ou une suite de liens).
+ */
+export function Crumb({
+  children,
+  trail = [],
+}: {
+  children: ReactNode;
+  trail?: [label: string, href: string][];
+}) {
   return (
-    <div className="crumb">
+    <nav className="crumb" aria-label="Fil d’Ariane">
       <Link href="/">Accueil</Link>
-      <ChevronRight size={14} />
-      {children}
-    </div>
+      {trail.map(([label, href]) => (
+        <span className="crumb-step" key={href}>
+          <ChevronRight size={14} aria-hidden="true" />
+          <Link href={href}>{label}</Link>
+        </span>
+      ))}
+      <ChevronRight size={14} aria-hidden="true" />
+      {typeof children === 'string' ? (
+        <span aria-current="page">{children}</span>
+      ) : (
+        children
+      )}
+    </nav>
   );
 }

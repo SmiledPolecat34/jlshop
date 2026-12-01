@@ -77,10 +77,9 @@
     box-shadow: 0 30px 70px #0a0f1a3d;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    pointer-events: none;
     transition:
       opacity 0.16s ease,
-      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       visibility 0.22s;
   }
 
@@ -95,10 +94,9 @@
   .shop-header .mega-item:has(:focus-visible) .mega-panel {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    pointer-events: auto;
     transition:
       opacity 0.16s ease,
-      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
       visibility 0s;
   }
 
@@ -245,7 +243,6 @@
   .shop-header .mega-grid a:focus-visible {
     background: #f3f5f8;
     color: #0a0f1a;
-    transform: translateX(3px);
   }
 
   .shop-header .mega-grid strong {

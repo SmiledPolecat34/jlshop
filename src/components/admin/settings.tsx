@@ -47,14 +47,50 @@ const sectionLabels: Record<StoreConfig['sections'][number]['type'], string> = {
   faq: 'Questions fréquentes',
 };
 
+const layouts: Array<{
+  id: string;
+  label: string;
+  primary: string;
+  accent: string;
+  order: StoreConfig['sections'][number]['type'][];
+}> = [
+  {
+    id: 'classique',
+    label: 'Classique JLSHOP',
+    primary: '#0a0f1a',
+    accent: '#3d7fad',
+    order: ['hero', 'bestsellers', 'collections', 'new', 'benefits', 'reviews', 'faq'],
+  },
+  {
+    id: 'collections',
+    label: 'Collections en avant',
+    primary: '#101a32',
+    accent: '#2775a8',
+    order: ['hero', 'collections', 'new', 'bestsellers', 'benefits', 'reviews', 'faq'],
+  },
+  {
+    id: 'nouveautes',
+    label: 'Nouveautés en avant',
+    primary: '#151515',
+    accent: '#a43e3e',
+    order: ['hero', 'new', 'bestsellers', 'collections', 'reviews', 'benefits', 'faq'],
+  },
+];
+
 export function SettingsPage({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.saveConfig);
   const overrides = useShop((state) => state.overrides);
+  const presets = useShop((state) => state.presets);
+  const savePreset = useShop((state) => state.savePreset);
+  const removePreset = useShop((state) => state.removePreset);
   const [edits, setEdits] = useState<Partial<StoreConfig>>({});
   const [message, setMessage] = useState('');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
   const [editingCollection, setEditingCollection] = useState('');
+  const [layout, setLayout] = useState(layouts[0].id);
+  const [presetName, setPresetName] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
@@ -86,6 +122,65 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       </Heading>
       <div className="settings-layout">
         <form className="stack" onSubmit={saveSettings}>
+          <article className="panel stack cms-presets">
+            <h2>Dispositions et presets</h2>
+            <p className="muted">Choisis une base pour l’ordre des sections et les couleurs, ou retrouve tes réglages sauvegardés.</p>
+            <label>
+              Disposition de départ
+              <select value={layout} onChange={(event) => setLayout(event.target.value)}>
+                {layouts.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="button outline" onClick={() => {
+              const chosen = layouts.find((entry) => entry.id === layout)!;
+              const sections = [...draft.sections].sort((a, b) =>
+                chosen.order.indexOf(a.type) - chosen.order.indexOf(b.type),
+              ).map((section, position) => ({ ...section, position }));
+              setEdits({ ...draft, primary: chosen.primary, accent: chosen.accent, sections });
+              setMessage('Disposition appliquée à l’aperçu. Enregistre pour publier dans la maquette.');
+            }}>Appliquer la disposition</button>
+            <label>
+              Nom du preset
+              <input value={presetName} maxLength={60} placeholder="Ex. Collection été" onChange={(event) => setPresetName(event.target.value)} />
+            </label>
+            <button type="button" className="button outline" onClick={() => {
+              if (!presetName.trim()) {
+                setMessage('Saisis un nom pour le preset.');
+                return;
+              }
+              try {
+                savePreset(presetName, draft);
+                setPresetName('');
+                setMessage('Preset enregistré sur cet appareil.');
+              } catch {
+                setMessage('Vérifie les champs de la configuration avant d’enregistrer le preset.');
+              }
+            }}>Enregistrer ce preset</button>
+            {presets.length > 0 && (
+              <>
+                <label>
+                  Preset enregistré
+                  <select value={selectedPreset} onChange={(event) => setSelectedPreset(event.target.value)}>
+                    <option value="">Choisir un preset</option>
+                    {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
+                  </select>
+                </label>
+                <div className="admin-actions">
+                  <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
+                    const preset = presets.find((entry) => entry.id === selectedPreset);
+                    if (!preset) return;
+                    setEdits(structuredClone(preset.config));
+                    setMessage('Preset appliqué à l’aperçu. Enregistre pour publier dans la maquette.');
+                  }}>Appliquer le preset</button>
+                  <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
+                    removePreset(selectedPreset);
+                    setSelectedPreset('');
+                    setMessage('Preset supprimé.');
+                  }}>Supprimer le preset</button>
+                </div>
+              </>
+            )}
+          </article>
           <article className="panel stack cms-identity">
             <h2>Identité visuelle</h2>
             <label>

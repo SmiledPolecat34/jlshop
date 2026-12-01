@@ -2,6 +2,32 @@ import { expect, test } from '@playwright/test';
 import { defaultConfig } from '../src/commerce/config';
 import { demoOrders, euros, products } from '../src/commerce/data';
 
+test('les dispositions et presets personnalisés sont prévisualisés puis conservés', async ({
+  page,
+}) => {
+  await page.goto('/admin/settings/storefront');
+  const presets = page.locator('.cms-presets');
+  await presets.getByLabel('Disposition de départ').selectOption('collections');
+  await presets.getByRole('button', { name: 'Appliquer la disposition' }).click();
+  await expect(page.locator('.config-section').nth(1).getByLabel('Collections')).toBeChecked();
+  await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
+  await page.getByLabel('Nom de la boutique').fill('Boutique été');
+  await presets.getByLabel('Nom du preset').fill('Campagne été');
+  await presets.getByRole('button', { name: 'Enregistrer ce preset' }).click();
+  await page.reload();
+  await presets.getByLabel('Preset enregistré').selectOption({ label: 'Campagne été' });
+  await presets.getByRole('button', { name: 'Appliquer le preset' }).click();
+  await expect(page.getByLabel('Nom de la boutique')).toHaveValue('Boutique été');
+  await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
+  await expect(page.locator('.config-section').nth(1).getByLabel('Collections')).toBeChecked();
+  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
+  await page.reload();
+  await expect(page.getByLabel('Nom de la boutique')).toHaveValue('Boutique été');
+  await presets.getByLabel('Preset enregistré').selectOption({ label: 'Campagne été' });
+  await presets.getByRole('button', { name: 'Supprimer le preset' }).click();
+  await expect(presets.getByLabel('Preset enregistré')).toHaveCount(0);
+});
+
 test('le CMS affiche les modifications dans les aperçus ordinateur et mobile', async ({
   page,
 }) => {

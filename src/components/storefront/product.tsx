@@ -246,7 +246,7 @@ export function ProductPage({
   }
   return (
     <div className="wrap inner-page product-page">
-      <Crumb>
+      <Crumb trail={[['Catalogue', '/catalogue']]}>
         <Link href={'/catalogue?collection=' + encodeURIComponent(product.collection)}>
           {product.collection}
         </Link>

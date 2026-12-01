@@ -81,7 +81,9 @@ export function Basket({
   }
   return (
     <div className="wrap inner-page">
-      <Crumb>{checkout ? 'Commande' : 'Panier'}</Crumb>
+      <Crumb trail={checkout ? [['Panier', '/panier']] : []}>
+        {checkout ? 'Commande' : 'Panier'}
+      </Crumb>
       <h1>{checkout ? 'Commande de démonstration' : 'Ton panier'}</h1>
       {!lines.length ? (
         <div className="empty">

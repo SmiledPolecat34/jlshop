@@ -207,7 +207,6 @@
 .facet-options.chips button:focus-visible {
   border-color: var(--ink);
   background: #fff;
-  transform: translateY(-2px);
 }
 
 .facet-options.chips button[aria-pressed='true'] {

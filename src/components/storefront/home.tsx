@@ -246,12 +246,33 @@ export function Home({
       config.features.reviews && (
         <section className="home-section">
           <SectionTitle section={section} href={section.href} />
+          <div className="review-summary">
+            <strong>4,9</strong>
+            <span className="review-stars" role="img" aria-label="4,9 sur 5">
+              ★★★★★
+            </span>
+            <small>{reviews.length} avis fictifs · démonstration</small>
+          </div>
           <div className="review-grid">
-            {reviews.map(([name, copy]) => (
-              <article key={name}>
-                <span aria-label="5 étoiles">★★★★★</span>
+            {reviews.map(([name, copy, tag]) => (
+              <article key={name} className="review-card">
+                <span className="review-quote" aria-hidden="true">
+                  “
+                </span>
+                <span className="review-stars" role="img" aria-label="5 étoiles">
+                  ★★★★★
+                </span>
                 <p>{copy}</p>
-                <small>{name} · Avis fictif</small>
+                <footer>
+                  <span className="review-avatar" aria-hidden="true">
+                    {name.slice(0, 1)}
+                  </span>
+                  <span>
+                    <strong>{name}</strong>
+                    <small>{tag}</small>
+                  </span>
+                  <em>Avis fictif</em>
+                </footer>
               </article>
             ))}
           </div>

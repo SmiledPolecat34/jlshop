@@ -185,7 +185,10 @@ export const faqs = [
 ];
 
 export const reviews = [
-  ['Camille', 'Le guide m’a aidé à choisir ma taille.'],
-  ['Alex', 'Le flocage rend très bien sur le maillot.'],
-  ['Lou', 'J’ai trouvé facilement le modèle que je cherchais.'],
+  ['Camille', 'Le guide m’a aidé à choisir ma taille, le maillot tombe parfaitement.', 'Taille M · PSG Domicile'],
+  ['Alex', 'Le flocage rend très bien sur le maillot, l’aperçu en direct ne ment pas.', 'Flocage nom + numéro'],
+  ['Lou', 'J’ai trouvé facilement le modèle que je cherchais, la recherche est rapide.', 'Maillot Retro'],
+  ['Maxime', 'Choix de livraison clair, je savais exactement ce que je payais.', 'Livraison relais'],
+  ['Inès', 'Le site est agréable sur mobile, tout se fait en quelques clics.', 'Commande mobile'],
+  ['Hugo', 'Beaucoup de clubs et de sélections, on trouve vraiment son bonheur.', 'Maillot Nation'],
 ];
