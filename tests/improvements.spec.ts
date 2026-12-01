@@ -286,7 +286,7 @@ test('le catalogue complet utilise des photos locales chargées', async ({
   ).toBe(true);
 });
 
-test('la collection Nations filtre les pays et affiche leurs photos locales', async ({
+test('la collection Nations affiche des drapeaux ronds et filtre les produits', async ({
   page,
 }) => {
   await page.goto('/catalogue?collection=Nations');
@@ -297,6 +297,13 @@ test('la collection Nations filtre les pays et affiche leurs photos locales', as
   await expect(page.locator('.result-count')).toHaveText(
     nations.length + ' article(s)',
   );
+  const countries = page.getByRole('region', { name: 'Explorer par pays' });
+  const franceFlag = countries
+    .getByRole('button', { name: /^France/ })
+    .locator('.country-flag');
+  await expect(franceFlag).toHaveAttribute('src', '/images/flags/fr.svg');
+  await expect(franceFlag).toHaveCSS('border-radius', '50%');
+  await expect.poll(() => franceFlag.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Amériques' }).click();
   await expect(
     page.locator('.country-teams').getByRole('button', { name: /^France/ }),
@@ -305,6 +312,9 @@ test('la collection Nations filtre les pays et affiche leurs photos locales', as
     .locator('.country-teams')
     .getByRole('button', { name: /^Brésil/ })
     .click();
+  await expect(
+    countries.getByRole('button', { name: /^Brésil/ }).locator('.country-flag'),
+  ).toHaveAttribute('src', '/images/flags/br.svg');
   await expect(page.locator('.result-count')).toHaveText(
     nations.filter((item) => item.team === 'Brésil').length + ' article(s)',
   );

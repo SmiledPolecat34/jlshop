@@ -42,6 +42,8 @@ La maquette charge localement les 394 fiches publiques du catalogue JLSHOP et le
 
 Pour actualiser les données de démonstration depuis les pages publiques autorisées, lancer `node scripts/import-wix-catalog.mjs`, puis vérifier `src/commerce/wix-catalog.json` et les galeries avant livraison. L’import ne contacte Wix qu’à l’exécution du script.
 
+Les drapeaux d’« Explorer par pays » sont fournis par [flag-icons](https://github.com/lipis/flag-icons) et servis localement depuis `public/images/flags` avec leur licence MIT.
+
 - `src/app` contient les routes Next.js App Router, la métadonnée robots et les styles de la boutique.
 - `src/components/storefront/` regroupe navigation, accueil, catalogue, fiches, panier et suivi. `src/components/admin/` contient les écrans de gestion spécialisés. Les points d’entrée de l’interface restent `storefront.tsx` et `admin.tsx`.
 - `src/commerce/data.ts` contient les types, données fictives et calculs de prix.

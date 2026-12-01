@@ -1,10 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import type { Product } from '@/commerce/data';
-import { ProductImage } from '../shared';
-
-import { nationRegions as regions } from '@/commerce/store-content';
+import { nationFlags, nationRegions as regions } from '@/commerce/store-content';
 
 export function CountryPicker({
   items,
@@ -16,9 +15,12 @@ export function CountryPicker({
   onSelect: (team: string) => void;
 }) {
   const [region, setRegion] = useState<keyof typeof regions | ''>('');
-  const teams = [...new Set(items.map((item) => item.team))].filter(
-    (team) => !region || regions[region].includes(team),
-  );
+  const counts = new Map<string, number>();
+  for (const { team } of items) {
+    if (nationFlags.has(team) && (!region || regions[region].includes(team))) {
+      counts.set(team, (counts.get(team) ?? 0) + 1);
+    }
+  }
 
   return (
     <section className="country-picker" aria-labelledby="country-title">
@@ -41,25 +43,27 @@ export function CountryPicker({
         ))}
       </div>
       <div className="country-teams">
-        {teams.map((team) => {
-          const kits = items.filter((item) => item.team === team);
-          return (
-            <button
-              key={team}
-              type="button"
-              aria-pressed={selected === team}
-              onClick={() => onSelect(selected === team ? '' : team)}
-            >
-              <span className="country-kit" aria-hidden="true">
-                <ProductImage product={kits[0]} />
-              </span>
-              <strong>{team}</strong>
-              <small>
-                {kits.length} {kits.length === 1 ? 'article' : 'articles'}
-              </small>
-            </button>
-          );
-        })}
+        {[...counts].map(([team, count]) => (
+          <button
+            key={team}
+            type="button"
+            aria-pressed={selected === team}
+            onClick={() => onSelect(selected === team ? '' : team)}
+          >
+            <Image
+              className="country-flag"
+              src={`/images/flags/${nationFlags.get(team)}.svg`}
+              alt=""
+              width={52}
+              height={52}
+              unoptimized
+            />
+            <strong>{team}</strong>
+            <small>
+              {count} {count === 1 ? 'article' : 'articles'}
+            </small>
+          </button>
+        ))}
       </div>
     </section>
   );

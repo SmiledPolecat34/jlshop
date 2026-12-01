@@ -57,6 +57,7 @@ const aliases: Record<string, string[]> = {
   'États-Unis': ['usa'],
   'Pays-Bas': ['hollande'],
   'Corée du Sud': ['coree'],
+  'Cap-Vert': ['cap vert'],
 };
 
 const categoriesToLeagues = [
@@ -119,10 +120,14 @@ function classify(row: WixProduct, previous?: Product) {
     /\b(training|entrainement|avant match)\b/.test(name) ||
     categories.includes('ensemble-training');
   const retro = /\bretro\b/.test(name) || categories.includes('maillots-retro');
+  const previousTeam =
+    previous && !['Autres clubs', 'Autres sélections'].includes(previous.team)
+      ? previous
+      : undefined;
   const league =
-    collector || national
+    collector || national || known?.league === 'Sélections'
       ? 'Sélections'
-      : (previous?.league ??
+      : (previousTeam?.league ??
         known?.league ??
         categoriesToLeagues.find(([fragment]) =>
           categories.includes(fragment),
@@ -131,7 +136,7 @@ function classify(row: WixProduct, previous?: Product) {
   return {
     team: collector
       ? 'Haïti'
-      : (previous?.team ??
+      : (previousTeam?.team ??
         known?.team ??
         (league === 'Sélections' ? 'Autres sélections' : 'Autres clubs')),
     league,

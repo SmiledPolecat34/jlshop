@@ -17,6 +17,9 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
     .getByRole('link', { name: 'Maillot PSG Domicile 2 étoiles', exact: true })
     .last()
     .click();
+  await expect(
+    page.getByRole('heading', { name: 'Maillot PSG Domicile 2 étoiles' }),
+  ).toBeVisible();
   await page.getByText('M', { exact: true }).click();
   await page.getByLabel('Ajouter un nom').check();
   await page.getByLabel('Ajouter un numéro').check();

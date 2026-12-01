@@ -199,12 +199,20 @@ const baseProducts: Product[] = [
 ];
 
 export const products: Product[] = [
-  ...baseProducts.map((product) => ({
-    ...product,
-    ...existingWixProducts.get(product.id),
-    name: product.name,
-    ...(product.badge ? { badge: product.badge } : {}),
-  })),
+  ...baseProducts.map((product) => {
+    const source = existingWixProducts.get(product.id);
+    if (!source) return product;
+
+    return {
+      ...product,
+      sourceUrl: source.sourceUrl,
+      image: source.image ?? product.image,
+      gallery: source.gallery?.length ? source.gallery : product.gallery,
+      price: source.price,
+      previousPrice: source.previousPrice,
+      sizes: source.sizes.includes('Taille unique') ? product.sizes : source.sizes,
+    };
+  }),
   ...importedWixProducts,
 ];
 
