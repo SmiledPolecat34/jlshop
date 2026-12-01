@@ -18,6 +18,7 @@ import './mobile-menu.css';
 import './search.css';
 import './cursors.css';
 import './underline.css';
+import './hover-theme.css';
 
 export const metadata: Metadata = {
   title: defaultConfig.name + ' — Maillots de football',

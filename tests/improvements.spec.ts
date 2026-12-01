@@ -111,7 +111,7 @@ test('bibliothèque multiclub, comparaison au clavier et provenance sur la fiche
   await page.goto('/admin/catalog-assistant');
   await page.getByLabel('Club ou sélection').selectOption('Bayern Munich');
   await page.getByRole('button', { name: 'Simuler la recherche' }).click();
-  await expect(page.getByText('2 photo(s)')).toBeVisible();
+  await expect(page.getByText('3 photo(s)')).toBeVisible();
   await page.getByRole('checkbox', { name: /Bayern.*planche JLSHOP/ }).check();
   await page.getByRole('button', { name: 'Uniformiser les visuels' }).click();
   await expect(page.getByText('Après · 800 × 800 · WebP')).toBeVisible();
@@ -287,7 +287,7 @@ test('la collection Nations filtre les pays et affiche leurs visuels découpés'
   await expect(page.getByText('2 article(s)')).toBeVisible();
   await expect(page.locator('.product-card img').first()).toHaveAttribute(
     'src',
-    '/images/collection-fournie/brazil-domicile.webp',
+    '/images/jlshop/brazil-domicile.webp',
   );
   await page.locator('.country-teams').getByRole('button', { name: /^Brésil/ }).click();
   await expect(page.getByText('7 article(s)')).toBeVisible();

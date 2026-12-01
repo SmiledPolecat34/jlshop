@@ -86,7 +86,51 @@ const suppliedSheet = sheetProducts.flatMap((id): CatalogPhoto[] => {
   ];
 });
 
+const wixPages: Record<string, string> = {
+  'psg-domicile': 'product-page/maillot-psg-domicile-26-27-jl-shop-jl-shop',
+  'psg-jordan': 'product-page/maillot-psg-edition-night-25-26-jl-shop-jl-shop',
+  'france-domicile':
+    'product-page/maillot-equipe-de-france-domicile-2026-jl-shop-jl-shop',
+  'brazil-domicile':
+    'product-page/maillot-bresil-domicile-2026-jl-shop-jl-shop',
+  'argentine-domicile':
+    'product-page/maillot-argentine-domicile-2026-jl-shop-jl-shop',
+  'bresil-retro': 'product-page/maillot-retro-bresil-domicile-1998-jl-shop',
+  'portugal-enfant':
+    'product-page/kit-enfant-portugal-domicile-2026-jl-shop-jl-shop',
+  'france-entrainement': 'product-page/maillot-training-france-bleu-jl-shop',
+  'manchester-retro':
+    'product-page/maillot-retro-manchester-united-domicile-1992-94-jl-shop',
+  'bayern-domicile': 'product-page/maillot-bayern-munich-domicile-24-25-jl-shop',
+};
+
+/** Photos de la boutique JLSHOP, reprises pour la maquette avec l'accord du propriétaire. */
+const jlshopSite = Object.entries(wixPages).flatMap(
+  ([id, page]): CatalogPhoto[] => {
+    const product = products.find((item) => item.id === id);
+    if (!product) return [];
+    const image = '/images/jlshop/' + id + '.webp';
+    return [
+      {
+        id: 'jlshop-' + id,
+        title: product.name + ' · photo JLSHOP',
+        image,
+        original: image,
+        credit:
+          'Photo de la boutique JLSHOP, reprise avec l’accord du propriétaire pour la maquette',
+        license: '',
+        licenseUrl: '',
+        sourceUrl: 'https://jlsh00p.wixsite.com/jlshop/' + page,
+        productId: id,
+        team: product.team,
+        illustrative: false,
+      },
+    ];
+  },
+);
+
 export const catalogPhotos: CatalogPhoto[] = [
+  ...jlshopSite,
   ...userPhotos,
   ...suppliedSheet,
   ...(catalogCredits as CatalogCredit[]).map((photo) => {

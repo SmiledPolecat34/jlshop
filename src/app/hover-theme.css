@@ -1,0 +1,66 @@
+/* ------------------------------------------------------------------
+   Couleur des survols : le bleu du thème (#3D7FAD) très éclairci remplace
+   les gris. Ce fichier est chargé en dernier pour s'appliquer partout.
+------------------------------------------------------------------- */
+:root {
+  --hover: #dbe8f1;
+}
+
+.shop-header .shop-nav > a:hover,
+.shop-header .shop-nav > a:focus-visible,
+.shop-header .shop-nav > a[aria-current='page'],
+.shop-header .shop-nav .mega-item > a[aria-current='page'],
+.shop-header .header-popover:not([open]) > summary:hover,
+.shop-header .header-popover:not([open]) > summary:focus-visible,
+.shop-header .header-actions .icon:not(.bag-icon):hover,
+.header-popover a:hover,
+.shop-header .header-popover a:hover,
+.shop-header .header-popover a:focus-visible,
+.shop-header .mega-grid a:hover,
+.shop-header .mega-grid a:focus-visible,
+.shop-header .league-nav .league-panel li a:hover,
+.shop-header .league-nav .league-panel li a:focus-visible,
+.shop-header .mega-rail a:hover:not(.on),
+.shop-dialog.search .product-preview:hover,
+.shop-dialog.search .product-preview:focus-visible,
+.shop-dialog.search .search-suggestions a:hover,
+.shop-dialog.search .search-suggestions a:focus-visible,
+.facet-options button:hover:not(:disabled),
+.facet-options button:focus-visible,
+.catalog-options button:hover,
+.catalog-options button:focus-visible,
+.account-nav a:hover,
+.account-nav button:hover,
+.account-shortcuts a:hover,
+.auth-links a:hover,
+.auth-providers button:hover,
+.guide-toggle:hover,
+.example-link:hover,
+.flock-toggle:hover,
+.size-table tbody tr:hover,
+.storefront .footer-grid .footer-social a:hover {
+  background-color: var(--hover);
+}
+
+/* Les liens à remplissage progressif et les pastilles suivent le même bleu. */
+.storefront .footer-grid > div:not(.footer-brand) > a,
+.crumb a,
+.shop-header .mega-head a,
+.shop-header .league-nav .league-panel-head a,
+.drawer-heading-row a,
+.account-back,
+.account-who button,
+.order-card > a,
+.info-page section p a,
+.product-accordions details p.acc-tagline a,
+.legal-list a {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.text-link {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.flock-toggle.on {
+  background-color: var(--hover);
+}
