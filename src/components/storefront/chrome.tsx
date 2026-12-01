@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
@@ -36,6 +37,15 @@ import { carriers } from '@/commerce/shipping';
 import { buildMegaMenu, buildSubNav, megaKind } from '@/commerce/subnav';
 import { CartOverlay, SearchOverlay } from './overlays';
 
+/** Sur ordinateur, le survol ouvre le menu : un clic ne doit pas le refermer. */
+function keepOpenOnClick(event: MouseEvent<HTMLElement>) {
+  if (
+    event.detail > 0 &&
+    window.matchMedia('(min-width: 1051px) and (hover: hover)').matches
+  )
+    event.preventDefault();
+}
+
 function hoverHeaderMenu(
   event: PointerEvent<HTMLDetailsElement>,
   open: boolean,
@@ -46,7 +56,10 @@ function hoverHeaderMenu(
   )
     return;
   const menu = event.currentTarget;
-  if (open || !menu.contains(document.activeElement)) menu.open = open;
+  menu.open = open;
+  // Après un clic, le focus resterait dans le menu et le garderait ouvert.
+  if (!open && menu.contains(document.activeElement))
+    (document.activeElement as HTMLElement).blur();
 }
 
 function MegaAvatar({ product }: { product: Product }) {
@@ -220,6 +233,14 @@ function useBump(value: number) {
   return bump;
 }
 
+/** Seuils différents à la descente et à la remontée : la barre ne clignote pas près du seuil. */
+let compactHeader = false;
+function readCompact() {
+  const y = window.scrollY;
+  if (compactHeader ? y < 40 : y > 110) compactHeader = !compactHeader;
+  return compactHeader;
+}
+
 function subscribeScroll(onChange: () => void) {
   window.addEventListener('scroll', onChange, { passive: true });
   return () => window.removeEventListener('scroll', onChange);
@@ -248,7 +269,7 @@ export function Header({
   );
   const scrolled = useSyncExternalStore(
     subscribeScroll,
-    () => window.scrollY > 90,
+    readCompact,
     () => false,
   );
   const subNav = buildSubNav(items, config.quickNavigation, {
@@ -408,7 +429,7 @@ export function Header({
             onPointerEnter={(event) => hoverHeaderMenu(event, true)}
             onPointerLeave={(event) => hoverHeaderMenu(event, false)}
           >
-            <summary>Aide</summary>
+            <summary onClick={keepOpenOnClick}>Aide</summary>
             <div>
               <Link
                 href="/suivi"
@@ -466,7 +487,7 @@ export function Header({
               onPointerEnter={(event) => hoverHeaderMenu(event, true)}
               onPointerLeave={(event) => hoverHeaderMenu(event, false)}
             >
-              <summary>Offres</summary>
+              <summary onClick={keepOpenOnClick}>Offres</summary>
               <div>
                 <p>
                   <Truck size={16} /> {config.promotion}

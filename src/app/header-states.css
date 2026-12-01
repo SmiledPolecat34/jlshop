@@ -17,6 +17,7 @@
   .shop-header.is-scrolled .header-inner {
     width: min(1120px, calc(100% - 112px));
     height: 54px;
+    margin-bottom: 16px; /* même hauteur totale : le contenu ne saute pas */
     padding: 0 8px 0 20px;
     box-shadow: 0 10px 28px #0a0f1a33;
   }

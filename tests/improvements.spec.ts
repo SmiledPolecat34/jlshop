@@ -43,7 +43,9 @@ test('répertoire fournisseur, WhatsApp fictif et association des nouvelles comm
   await page
     .getByLabel('Adresse e-mail', { exact: true })
     .fill('client@example.test');
-  await page.getByLabel('Code postal (facultatif)').fill('59000');
+  await page.getByLabel('Adresse', { exact: true }).fill('3 place Rihour');
+  await page.getByLabel('Code postal', { exact: true }).fill('59000');
+  await page.getByLabel('Ville', { exact: true }).fill('Lille');
   await page
     .getByRole('button', { name: 'Confirmer la commande fictive' })
     .click();
@@ -148,6 +150,10 @@ test('navigation et filtres sur mobile', async ({ page }) => {
     page.getByRole('heading', { name: 'Clubs', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: /Filtres/ }).click();
+  await page
+    .getByRole('group', { name: 'Équipe' })
+    .getByText('Clubs · Ligue 1', { exact: true })
+    .click();
   await page
     .getByRole('group', { name: 'Équipe' })
     .getByRole('button', { name: 'Paris Saint-Germain' })

@@ -35,6 +35,9 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
   await page
     .getByLabel('Adresse e-mail', { exact: true })
     .fill('test@example.test');
+  await page.getByLabel('Adresse', { exact: true }).fill('12 rue du Stade');
+  await page.getByLabel('Code postal', { exact: true }).fill('75011');
+  await page.getByLabel('Ville', { exact: true }).fill('Paris');
   await page
     .getByRole('button', { name: 'Confirmer la commande fictive' })
     .click();

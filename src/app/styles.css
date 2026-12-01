@@ -1039,6 +1039,90 @@ label {
   overflow: hidden;
   padding: 0;
 }
+
+/* Configuration de la boutique */
+.settings-layout {
+  gap: 24px;
+}
+.settings-layout > form {
+  gap: 20px;
+}
+.settings-layout > form > .panel,
+.settings-layout > aside {
+  padding: clamp(20px, 2.5vw, 32px);
+  border: 1px solid #e1e6ed;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 35px #0a162b0a;
+}
+.settings-layout h2 {
+  color: #0a0f1a;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.settings-layout label:not(.check) {
+  color: #34445c;
+  font-size: .79rem;
+  font-weight: 700;
+}
+.settings-layout input:not([type='checkbox']):not([type='color']),
+.settings-layout textarea,
+.settings-layout select {
+  min-height: 46px;
+  border: 1px solid #dce3ec;
+  border-radius: 12px;
+  background: #f7f9fc;
+  padding: 10px 13px;
+}
+.settings-layout input:focus-visible,
+.settings-layout textarea:focus-visible,
+.settings-layout select:focus-visible,
+.settings-layout button:focus-visible,
+.settings-layout summary:focus-visible {
+  outline: 2px solid #3d7fad;
+  outline-offset: 2px;
+}
+.cms-sections .config-section {
+  gap: 14px;
+  padding: 20px;
+  border-color: #e0e6ef;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+.cms-sections .config-section .spread {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cms-sections .config-section .spread > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cms-sections .check {
+  color: #10162b;
+  font-weight: 800;
+}
+.cms-sections details {
+  overflow: hidden;
+  border: 1px solid #e0e6ef;
+  border-radius: 12px;
+  background: white;
+}
+.cms-sections summary {
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 750;
+}
+.settings-layout > aside {
+  position: sticky;
+  top: 20px;
+}
+@media (max-width: 900px) {
+  .settings-layout > aside {
+    position: static;
+  }
+}
 .mini-preview .home {
   width: auto;
   margin: 0;

@@ -18,6 +18,7 @@ export type FlockPreview = {
   below: string;
   namePlaceholder: boolean;
   numberPlaceholder: boolean;
+  belowPlaceholder: boolean;
 };
 
 const center = { x: 50, y: 50 };
@@ -158,6 +159,7 @@ export function ProductGallery({
                 below={flock.below}
                 namePlaceholder={flock.namePlaceholder}
                 numberPlaceholder={flock.numberPlaceholder}
+                belowPlaceholder={flock.belowPlaceholder}
               />
             )}
           </div>

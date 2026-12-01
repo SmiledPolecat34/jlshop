@@ -271,8 +271,9 @@ export function ProductPage({
                   numberPlaceholder: !numberText.trim(),
                   size: flockSize,
                   below: includesUnderNumber
-                    ? underNumberText.trim().toUpperCase()
+                    ? underNumberText.trim().toUpperCase() || 'ALLEZ LES BLEUS'
                     : '',
+                  belowPlaceholder: !underNumberText.trim(),
                 }
               : null
           }

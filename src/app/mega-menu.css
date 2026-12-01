@@ -46,13 +46,13 @@
   }
 
   .shop-header .mega-item:hover > a,
-  .shop-header .mega-item:focus-within > a {
+  .shop-header .mega-item:has(:focus-visible) > a {
     background: #0a0f1a;
     color: #fff;
   }
 
   .shop-header:has(.mega-item:hover)::after,
-  .shop-header:has(.mega-item:focus-within)::after {
+  .shop-header:has(.mega-item:has(:focus-visible))::after {
     content: '';
     position: fixed;
     inset: 0;
@@ -92,7 +92,7 @@
   }
 
   .shop-header .mega-item:hover .mega-panel,
-  .shop-header .mega-item:focus-within .mega-panel {
+  .shop-header .mega-item:has(:focus-visible) .mega-panel {
     opacity: 1;
     visibility: visible;
     transform: none;

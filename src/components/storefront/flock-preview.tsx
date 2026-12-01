@@ -173,6 +173,7 @@ export function FlockOverlay({
   below,
   namePlaceholder = false,
   numberPlaceholder = false,
+  belowPlaceholder = false,
 }: {
   src: string;
   name: string;
@@ -181,14 +182,14 @@ export function FlockOverlay({
   below: string;
   namePlaceholder?: boolean;
   numberPlaceholder?: boolean;
+  belowPlaceholder?: boolean;
 }) {
   const shirt = useShirt(src);
-  if (!shirt || (!name && !number)) return null;
+  if (!shirt || (!name && !number && !below)) return null;
   const width = shirt.x1 - shirt.x0;
   const height = shirt.y1 - shirt.y0;
   const cx = (shirt.x0 + shirt.x1) / 2;
   const nameY = shirt.y0 + height * 0.21;
-  const numberY = nameY + height * 0.2;
   const scale = flockSizes[size].scale;
   const longestText = Math.max(4, name.length, below.length);
   const textSize =
@@ -197,6 +198,13 @@ export function FlockOverlay({
       (width * 0.6) / (longestText * 0.62 * flockSizes.large.scale),
     ) * scale;
   const numberSize = Math.min(height * 0.25, width * 0.44) * scale;
+  // Même écart entre le bas du nom et le haut du numéro, puis entre le bas du
+  // numéro et le haut du texte (hauteur des majuscules ≈ 0,7 × la taille).
+  const capText = textSize * 0.7;
+  const capNumber = numberSize * 0.7;
+  const gap = height * 0.045;
+  const numberY = nameY + capText / 2 + gap + capNumber / 2;
+  const belowY = numberY + capNumber / 2 + gap + capText / 2;
   const color = shirt.dark ? '#ffffff' : '#10162b';
   return (
     <svg
@@ -237,9 +245,10 @@ export function FlockOverlay({
         <text
           className="flock-text"
           x={cx}
-          y={numberY + numberSize * 0.54 + height * 0.045}
+          y={belowY}
           fontSize={textSize}
           fill={color}
+          opacity={belowPlaceholder ? 0.45 : 1}
           textAnchor="middle"
           dominantBaseline="central"
         >

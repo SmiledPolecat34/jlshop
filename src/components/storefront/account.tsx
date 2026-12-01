@@ -264,6 +264,20 @@ function OrderCard({ order }: { order: Order }) {
         {dateFormat.format(new Date(order.date))} · {quantity}{' '}
         {quantity > 1 ? 'maillots' : 'maillot'} · {euros(total(order.lines))}
       </p>
+      {order.shipping && (
+        <p>
+          Livraison {order.shipping.carrier} · {order.shipping.label} (
+          {order.shipping.days}) ·{' '}
+          {order.shipping.cost ? euros(order.shipping.cost) : 'offerte'}
+          {order.address &&
+            ' — ' +
+              order.address.line1 +
+              ', ' +
+              order.address.postalCode +
+              ' ' +
+              order.address.city}
+        </p>
+      )}
       <ul>
         {order.lines.map((line) => (
           <li key={line.key}>

@@ -6,6 +6,12 @@ import { useRouter } from 'next/navigation';
 import { BadgeCheck, ShoppingBag } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { delivery, euros, total, type Product } from '@/commerce/data';
+import type { Address } from '@/commerce/account';
+import {
+  defaultDeliveryOption,
+  deliveryCost,
+  deliveryOptions,
+} from '@/commerce/delivery-options';
 import type { StoreConfig } from '@/commerce/config';
 import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
@@ -24,17 +30,53 @@ export function Basket({
   const lines = useShop((state) => state.cart);
   const quantity = useShop((state) => state.quantity);
   const order = useShop((state) => state.checkout);
+  const account = useShop((state) =>
+    state.accounts.find((item) => item.id === state.session),
+  );
+  const saveAccount = useShop((state) => state.saveAccount);
   const router = useRouter();
+  const [choice, setChoice] = useState(defaultDeliveryOption);
+  const [editing, setEditing] = useState(false);
   const subtotal = total(lines);
-  const fees = delivery(subtotal, config.features.promotions);
+  const promotions = config.features.promotions;
+  const selected =
+    deliveryOptions.find((option) => option.id === choice) ??
+    deliveryOptions[1];
+  const fees = checkout
+    ? deliveryCost(selected, subtotal, promotions)
+    : delivery(subtotal, promotions);
+  const savedAddress = account?.shipping;
+  const askAddress = !savedAddress || editing;
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const read = (key: string) => String(data.get(key) ?? '').trim();
+    const customer = read('customer');
+    const address: Address =
+      askAddress || !savedAddress
+        ? {
+            name: customer,
+            line1: read('line1'),
+            postalCode: read('postal'),
+            city: read('city'),
+            phone: read('phone'),
+          }
+        : savedAddress;
     const id = order({
-      customer: String(data.get('customer')).trim(),
-      email: String(data.get('email')).trim(),
-      postalCode: String(data.get('postal') ?? '').trim() || undefined,
+      customer,
+      email: read('email'),
+      postalCode: address.postalCode || undefined,
+      address,
+      shipping: {
+        carrier: selected.carrier,
+        label: selected.label,
+        days: selected.days,
+        cost: fees,
+      },
     });
+    if (id && account && askAddress && data.get('save'))
+      saveAccount(account.id, { shipping: address });
     if (id) router.push('/suivi?id=' + id + '&confirmation=1');
   }
   return (
@@ -85,14 +127,16 @@ export function Basket({
               );
             })}
           </div>
-          <aside className="panel stack">
+          <aside className="panel stack checkout-panel">
             <h2>Récapitulatif</h2>
             <div className="spread">
               <span>Sous-total</span>
               <span>{euros(subtotal)}</span>
             </div>
             <div className="spread">
-              <span>Livraison</span>
+              <span>
+                Livraison{checkout ? ' · ' + selected.carrier : ''}
+              </span>
               <span>{fees ? euros(fees) : 'Offerte'}</span>
             </div>
             <div className="spread">
@@ -100,30 +144,157 @@ export function Basket({
               <strong>{euros(subtotal + fees)}</strong>
             </div>
             {checkout ? (
-              <form className="stack" onSubmit={submit}>
-                <label>
-                  Nom complet
-                  <input name="customer" required autoComplete="name" />
-                </label>
-                <label>
-                  Code postal (facultatif)
-                  <input
-                    name="postal"
-                    autoComplete="postal-code"
-                    inputMode="numeric"
-                    pattern="[0-9]{5}"
-                    maxLength={5}
-                  />
-                </label>
-                <label>
-                  Adresse e-mail
-                  <input
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                  />
-                </label>
+              <form
+                className="stack checkout-form"
+                onSubmit={submit}
+                key={account?.id ?? 'invite'}
+              >
+                <fieldset>
+                  <legend>Coordonnées</legend>
+                  <label>
+                    Nom complet
+                    <input
+                      name="customer"
+                      required
+                      autoComplete="name"
+                      defaultValue={account?.displayName}
+                    />
+                  </label>
+                  <label>
+                    Adresse e-mail
+                    <input
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      defaultValue={account?.email}
+                      readOnly={!!account}
+                    />
+                  </label>
+                  {!account && (
+                    <p className="checkout-hint">
+                      Tu as un compte ?{' '}
+                      <Link href="/compte">Connecte-toi</Link> pour retrouver
+                      ton adresse et suivre ta commande.
+                    </p>
+                  )}
+                </fieldset>
+                <fieldset>
+                  <legend>Adresse de livraison</legend>
+                  {!askAddress && savedAddress ? (
+                    <div className="checkout-address">
+                      <address>
+                        {savedAddress.name}
+                        <br />
+                        {savedAddress.line1}
+                        <br />
+                        {savedAddress.postalCode} {savedAddress.city}
+                        {savedAddress.phone && (
+                          <>
+                            <br />
+                            {savedAddress.phone}
+                          </>
+                        )}
+                      </address>
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => setEditing(true)}
+                      >
+                        Modifier
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {account && !savedAddress && (
+                        <p className="checkout-hint">
+                          Aucune adresse enregistrée : renseigne-la ici.
+                        </p>
+                      )}
+                      <label>
+                        Adresse
+                        <input
+                          name="line1"
+                          required
+                          autoComplete="address-line1"
+                          defaultValue={savedAddress?.line1}
+                        />
+                      </label>
+                      <div className="two-fields">
+                        <label>
+                          Code postal
+                          <input
+                            name="postal"
+                            required
+                            autoComplete="postal-code"
+                            inputMode="numeric"
+                            pattern="[0-9]{5}"
+                            maxLength={5}
+                            defaultValue={savedAddress?.postalCode}
+                          />
+                        </label>
+                        <label>
+                          Ville
+                          <input
+                            name="city"
+                            required
+                            autoComplete="address-level2"
+                            defaultValue={savedAddress?.city}
+                          />
+                        </label>
+                      </div>
+                      <label>
+                        Téléphone (facultatif)
+                        <input
+                          name="phone"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          defaultValue={savedAddress?.phone}
+                        />
+                      </label>
+                      {account && (
+                        <label className="check">
+                          <input name="save" type="checkbox" defaultChecked />{' '}
+                          Enregistrer cette adresse sur mon compte
+                        </label>
+                      )}
+                    </>
+                  )}
+                </fieldset>
+                <fieldset>
+                  <legend>Mode de livraison</legend>
+                  <div className="delivery-options">
+                    {deliveryOptions.map((option) => {
+                      const cost = deliveryCost(option, subtotal, promotions);
+                      return (
+                        <label
+                          key={option.id}
+                          className={
+                            'delivery-option' +
+                            (choice === option.id ? ' on' : '')
+                          }
+                        >
+                          <input
+                            type="radio"
+                            name="delivery"
+                            value={option.id}
+                            checked={choice === option.id}
+                            onChange={() => setChoice(option.id)}
+                          />
+                          <span className="delivery-radio" aria-hidden="true" />
+                          <span className="delivery-text">
+                            <strong>{option.carrier}</strong>
+                            <small>
+                              {option.label} · {option.days}
+                            </small>
+                          </span>
+                          <b>{cost ? euros(cost) : 'Offerte'}</b>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="checkout-hint">Tarifs de démonstration.</p>
+                </fieldset>
                 <p>Commande fictive, sans paiement.</p>
                 <button className="button dark">
                   Confirmer la commande fictive
@@ -144,6 +315,9 @@ export function Basket({
 export function Tracking({ config }: { config: StoreConfig }) {
   const orders = useShop((state) => state.orders);
   const recent = useShop((state) => state.recent);
+  const account = useShop((state) =>
+    state.accounts.find((item) => item.id === state.session),
+  );
   const [id, setId] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [confirmed, setConfirmed] = useState(false);
@@ -169,7 +343,10 @@ export function Tracking({ config }: { config: StoreConfig }) {
         {confirmed && order && (
           <p className="notice" role="status">
             <BadgeCheck size={18} /> Commande fictive confirmée. Référence{' '}
-            {order.id}.
+            {order.id}.{' '}
+            {account && (
+              <Link href="/compte/commandes">Voir mes commandes</Link>
+            )}
           </p>
         )}
         <form
@@ -212,6 +389,19 @@ export function Tracking({ config }: { config: StoreConfig }) {
             <article className="panel stack">
               <h2>{order.id}</h2>
               <p>{order.status}</p>
+              {order.shipping && (
+                <p>
+                  Livraison {order.shipping.carrier} · {order.shipping.label} (
+                  {order.shipping.days}) ·{' '}
+                  {order.shipping.cost ? euros(order.shipping.cost) : 'offerte'}
+                </p>
+              )}
+              {order.address && (
+                <p>
+                  Adresse : {order.address.line1}, {order.address.postalCode}{' '}
+                  {order.address.city}
+                </p>
+              )}
               {config.features.tracking && (
                 <ShipmentTracking key={order.id} order={order} />
               )}

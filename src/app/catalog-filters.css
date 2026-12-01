@@ -106,6 +106,34 @@
     transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.facet-group > button {
+  width: 100%;
+}
+
+.facet-group-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px;
+  color: #64748b;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.facet-group-title::-webkit-details-marker {
+  display: none;
+}
+
+.facet-group:not([open]) .facet-group-title svg {
+  transform: rotate(-90deg);
+}
+
 .facet-options button:hover:not(:disabled),
 .facet-options button:focus-visible {
   background: #f3f5f8;

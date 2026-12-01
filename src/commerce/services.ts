@@ -3,9 +3,11 @@ import {
   products,
   type CartLine,
   type Order,
+  type OrderShipping,
   type Product,
   type Supplier,
 } from './data';
+import type { Address } from './account';
 import { catalogPhotos } from './photos';
 
 export type ProductOverrides = Record<
@@ -18,6 +20,8 @@ export type CheckoutDetails = {
   customer: string;
   email: string;
   postalCode?: string;
+  address?: Address;
+  shipping?: OrderShipping;
 };
 export type SupplierInput = Pick<Supplier, 'name' | 'scope' | 'whatsapp'>;
 

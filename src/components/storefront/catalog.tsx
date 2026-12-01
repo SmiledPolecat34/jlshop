@@ -14,6 +14,7 @@ import { Crumb } from './chrome';
 import { CountryPicker } from './countries';
 import { CatalogChoice } from './catalog-choice';
 import { CatalogFacet } from './catalog-facet';
+import { nationRegions } from '@/commerce/store-content';
 
 const pageSize = 24;
 
@@ -163,6 +164,21 @@ export function Catalog({
   const filters = Object.fromEntries(search);
   function filter(key: string, value: string) {
     const query = new URLSearchParams(location.search);
+    if (key === 'collection') {
+      query.delete('league');
+      query.delete('team');
+      query.delete('region');
+    }
+    if (key === 'league') {
+      query.delete('team');
+      query.delete('region');
+    }
+    if (key === 'team' && value) {
+      const selectedLeague = query.get('league');
+      if (selectedLeague && !items.some((item) => item.team === value && item.league === selectedLeague))
+        query.delete('league');
+      query.delete('region');
+    }
     if (value) query.set(key, value);
     else query.delete(key);
     window.history.replaceState(
@@ -171,15 +187,27 @@ export function Catalog({
       '/catalogue' + (query.size ? '?' + query.toString() : ''),
     );
   }
-  const dimensions = catalogDimensions(items);
   const nations =
     filters.collection === 'Nations' || filters.league === 'Sélections';
   const effective =
     filters.collection === 'Nations'
-      ? { ...filters, collection: '', league: filters.league || 'Sélections' }
+      ? { ...filters, collection: '', league: 'Sélections' }
       : filters;
+  const collectionItems = filters.collection === 'Nations'
+    ? items.filter((item) => item.league === 'Sélections')
+    : filters.collection
+      ? items.filter((item) => item.collection === filters.collection)
+      : items;
+  const dimensions = catalogDimensions(items).map((dimension) =>
+    dimension.key === 'collection'
+      ? dimension
+      : catalogDimensions(collectionItems).find((entry) => entry.key === dimension.key)!,
+  );
   const shown = queryCatalog(items, effective, config.features.search);
-  const activeFilters = dimensions.filter(({ key }) => filters[key]).length;
+  const activeDimensions = dimensions.filter(
+    ({ key }) => filters[key] && !(key === 'league' && filters.collection === 'Nations'),
+  );
+  const activeFilters = activeDimensions.length;
   const filterKey = search.toString();
   const pageCount = pages.key === filterKey ? pages.count : 1;
   const visible = shown.slice(0, pageCount * pageSize);
@@ -289,6 +317,7 @@ export function Catalog({
             )}
           </div>
           {facetOrder.map((key) => {
+            if (key === 'league' && nations) return null;
             const dimension = dimensions.find((entry) => entry.key === key);
             if (!dimension) return null;
             const chips = key === 'sizes' || key === 'price';
@@ -314,7 +343,16 @@ export function Catalog({
                     value,
                     label: value + (key === 'price' ? ' €' : ''),
                     count: count(value),
-                  })),
+                    ...(key === 'team' ? {
+                      group: (() => {
+                        const region = Object.entries(nationRegions).find(([, teams]) => teams.includes(value))?.[0];
+                        if (region) return 'Sélections · ' + region;
+                        return 'Clubs · ' + (items.find((item) => item.team === value)?.league ?? 'Autres');
+                      })(),
+                    } : {}),
+                  })).sort((a, b) => key === 'team'
+                    ? (a.group ?? '').localeCompare(b.group ?? '', 'fr') || a.label.localeCompare(b.label, 'fr')
+                    : 0),
                 ]}
               />
             );
@@ -326,8 +364,7 @@ export function Catalog({
           </p>
           {activeFilters > 0 && (
             <div className="active-filters" aria-label="Filtres actifs">
-              {dimensions
-                .filter(({ key }) => filters[key])
+              {activeDimensions
                 .map(({ key, label }) => (
                   <button
                     key={key}

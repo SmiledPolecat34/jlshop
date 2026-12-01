@@ -1,3 +1,4 @@
+import type { Address } from './account';
 import { existingWixProducts, importedWixProducts } from './wix-products';
 
 export type Product = {
@@ -262,11 +263,19 @@ export type CartLine = {
   unitPrice: number;
   printing: string;
 };
+export type OrderShipping = {
+  carrier: string;
+  label: string;
+  days: string;
+  cost: number;
+};
 export type Order = {
   id: string;
   customer: string;
   email: string;
   postalCode?: string;
+  address?: Address;
+  shipping?: OrderShipping;
   lines: CartLine[];
   date: string;
   status: OrderStatus;

@@ -12,11 +12,22 @@ import { Logo, theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
 
+const sectionLabels: Record<StoreConfig['sections'][number]['type'], string> = {
+  hero: 'Bannière principale',
+  collections: 'Collections',
+  bestsellers: 'Meilleures ventes',
+  new: 'Nouveautés',
+  reviews: 'Avis clients',
+  benefits: 'Avantages de la boutique',
+  faq: 'Questions fréquentes',
+};
+
 export function SettingsPage({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.saveConfig);
   const overrides = useShop((state) => state.overrides);
   const [edits, setEdits] = useState<Partial<StoreConfig>>({});
   const [message, setMessage] = useState('');
+  const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
@@ -48,7 +59,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       </Heading>
       <div className="settings-layout">
         <form className="stack" onSubmit={saveSettings}>
-          <article className="panel stack">
+          <article className="panel stack cms-identity">
             <h2>Identité visuelle</h2>
             <label>
               Nom de la boutique
@@ -217,8 +228,21 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               ))}
             </div>
           </article>
-          <article className="panel stack">
+          <article className="panel stack cms-sections">
             <h2>Sections d’accueil</h2>
+            <label>
+              Ajouter une section
+              <select value={sectionType} onChange={(event) => setSectionType(event.target.value as typeof sectionType)}>
+                {defaultConfig.sections.map((section) => (
+                  <option key={section.type} value={section.type}>{sectionLabels[section.type]}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="button outline" onClick={() => {
+              const template = defaultConfig.sections.find((section) => section.type === sectionType);
+              if (!template) return;
+              change('sections', [...draft.sections, { ...template, id: crypto.randomUUID(), position: draft.sections.length }]);
+            }}>Ajouter la section</button>
             {draft.sections.map((section, index) => (
               <div key={section.id} className="config-section stack">
                 <div className="spread">
@@ -237,14 +261,17 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                         )
                       }
                     />
-                    {section.id}
+                    {sectionLabels[section.type]}
                   </label>
                   <div>
+                    <button type="button" className="button outline" onClick={() => change('sections', draft.sections.filter((_, i) => i !== index).map((item, position) => ({ ...item, position })))}>
+                      Supprimer
+                    </button>
                     <button
                       type="button"
                       className="icon"
                       disabled={index === 0}
-                      aria-label={'Monter ' + section.id}
+                      aria-label={'Monter ' + sectionLabels[section.type]}
                       onClick={() => move(index, -1)}
                     >
                       <ChevronUp />
@@ -253,7 +280,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                       type="button"
                       className="icon"
                       disabled={index === draft.sections.length - 1}
-                      aria-label={'Descendre ' + section.id}
+                      aria-label={'Descendre ' + sectionLabels[section.type]}
                       onClick={() => move(index, 1)}
                     >
                       <ChevronDown />
@@ -316,6 +343,12 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                     <option value="compact">Compacte</option>
                   </select>
                 </label>
+                <details>
+                  <summary>Aperçu de cette section</summary>
+                  <div style={theme(draft)} className="mini-preview">
+                    <Home config={{ ...draft, sections: [{ ...section, enabled: true }] }} items={items} />
+                  </div>
+                </details>
               </div>
             ))}
           </article>
