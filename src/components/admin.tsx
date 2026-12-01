@@ -49,7 +49,10 @@ export function Admin({ path }: { path: string }) {
   return (
     <div className="admin">
       <aside className="admin-sidebar">
-        <Logo config={defaultConfig} />
+        <div className="admin-brand">
+          <Logo config={defaultConfig} />
+          <span className="admin-badge">Admin</span>
+        </div>
         <nav aria-label="Administration">
           {links
             .filter(
@@ -71,7 +74,7 @@ export function Admin({ path }: { path: string }) {
             ))}
         </nav>
       </aside>
-      <main className="admin-main">{pages[path]}</main>
+      <main className="admin-main" data-admin-page={path}>{pages[path]}</main>
     </div>
   );
 }

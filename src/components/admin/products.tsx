@@ -7,6 +7,7 @@ import { euros, products } from '@/commerce/data';
 import { ProductImage } from '../shared';
 import { Heading } from './heading';
 import type { StoreConfig } from '@/commerce/config';
+import { normalizeSearch } from '@/commerce/catalog-query';
 
 export function Products({ config }: { config: StoreConfig }) {
   const overrides = useShop((state) => state.overrides);
@@ -14,7 +15,13 @@ export function Products({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.updateProducts);
   const [selected, setSelected] = useState(products[0].id);
   const [message, setMessage] = useState('');
-  const product = catalog(overrides).find((item) => item.id === selected)!;
+  const [query, setQuery] = useState('');
+  const items = catalog(overrides);
+  const product = items.find((item) => item.id === selected)!;
+  const search = normalizeSearch(query.trim());
+  const filtered = items.filter((item) =>
+    normalizeSearch(item.name + ' ' + item.team).includes(search),
+  );
   return (
     <>
       <Heading title="Produits">
@@ -22,7 +29,18 @@ export function Products({ config }: { config: StoreConfig }) {
       </Heading>
       <div className="order-layout">
         <div className="panel order-list">
-          {catalog(overrides).map((item) => (
+          <label>
+            Rechercher un produit
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Nom, club ou pays"
+            />
+          </label>
+          <p className="muted">{filtered.length} produit(s)</p>
+          {!filtered.length && <p>Aucun produit trouvé.</p>}
+          {filtered.map((item) => (
             <button
               key={item.id}
               className={'order-row ' + (item.id === selected ? 'active' : '')}

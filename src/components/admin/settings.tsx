@@ -11,6 +11,7 @@ import {
 import { theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
+import { ProductPicker } from './product-picker';
 import { StorePreview } from './store-preview';
 import { SectionProducts } from './section-products';
 import { productSelections } from '@/commerce/store-content';
@@ -115,6 +116,33 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       setMessage('Vérifie le nom, les chemins d’images et les couleurs.');
     }
   }
+  const featuredPickers = (
+    <>
+      <ProductPicker
+        label="Maillot de gauche (principal)"
+        value={draft.editorial.mainProduct}
+        items={items}
+        exclude={draft.editorial.secondProduct}
+        onChange={(id) =>
+          change('editorial', { ...draft.editorial, mainProduct: id })
+        }
+      />
+      <ProductPicker
+        label="Maillot de droite (secondaire)"
+        value={draft.editorial.secondProduct}
+        items={items}
+        exclude={draft.editorial.mainProduct}
+        emptyLabel="Aucun"
+        onChange={(id) =>
+          change('editorial', { ...draft.editorial, secondProduct: id })
+        }
+      />
+      <p className="picker-hint">
+        Le lien vers la fiche produit est ajouté automatiquement et l’aperçu se
+        met à jour tout de suite.
+      </p>
+    </>
+  );
   return (
     <>
       <Heading title="Configuration boutique">
@@ -241,7 +269,10 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               </select>
             </label>
             <label>
-              Arrondi des blocs
+              <span className="range-label">
+                Arrondi des blocs
+                <output className="range-value">{draft.corners} px</output>
+              </span>
               <input
                 type="range"
                 min="0"
@@ -288,45 +319,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 }
               />
             </label>
-            <label>
-              Produit principal
-              <select
-                value={draft.editorial.mainProduct}
-                onChange={(event) =>
-                  change('editorial', {
-                    ...draft.editorial,
-                    mainProduct: event.target.value,
-                  })
-                }
-              >
-                {items.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Produit secondaire
-              <select
-                value={draft.editorial.secondProduct}
-                onChange={(event) =>
-                  change('editorial', {
-                    ...draft.editorial,
-                    secondProduct: event.target.value,
-                  })
-                }
-              >
-                <option value="">Aucun</option>
-                {items
-                  .filter((item) => item.id !== draft.editorial.mainProduct)
-                  .map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            {featuredPickers}
           </article>
           <article className="panel stack">
             <h2>Fonctionnalités</h2>
@@ -546,6 +539,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                     }
                   />
                 </label>
+                {section.type === 'hero' && featuredPickers}
                 {(section.type === 'bestsellers' || section.type === 'new') && (
                   <SectionProducts
                     products={items}

@@ -190,3 +190,38 @@
     overscroll-behavior: contain;
   }
 }
+
+/* Administration : pastille « Admin » et valeur des curseurs. */
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 17px;
+}
+.admin-sidebar > .admin-brand > .brand {
+  margin: 0;
+}
+.admin-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e7ebfa;
+  color: #283e91;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.range-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.range-value {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e7ebfa;
+  color: #283e91;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
