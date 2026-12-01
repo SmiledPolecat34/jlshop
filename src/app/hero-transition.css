@@ -92,3 +92,14 @@
     transition: none;
   }
 }
+
+.hero-morph-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+  pointer-events: none;
+  will-change: opacity;
+}
+.hero-morph .hero-pick {
+  pointer-events: none;
+}
