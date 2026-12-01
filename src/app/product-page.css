@@ -415,6 +415,51 @@
   text-transform: uppercase;
 }
 
+.flock-size {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.flock-size legend {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 0.81rem;
+  font-weight: 800;
+}
+
+.flock-size-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flock-size-options label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.81rem;
+  font-weight: 700;
+}
+
+.flock-size-options label:has(input:checked) {
+  border-color: var(--ink);
+  background: #e8f1f7;
+}
+
+.flock-size-options input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--ink);
+}
+
 .product-page .buy-row {
   gap: 8px;
   padding: 6px;

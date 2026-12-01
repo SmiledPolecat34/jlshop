@@ -20,6 +20,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
 import type { StoreConfig } from '@/commerce/config';
+import { flockSizes, underNumberFee, type FlockSize } from '@/commerce/flocking';
 import { Crumb } from './chrome';
 import { ProductGrid } from './catalog';
 import { ProductGallery } from './product-gallery';
@@ -166,9 +167,15 @@ export function ProductPage({
   items: Product[];
 }) {
   const add = useShop((state) => state.add);
-  const { withName, withNumber, nameText, numberText } = useShop(
-    (state) => state.flockDrafts[product.id] ?? emptyFlockDraft,
-  );
+  const {
+    withName,
+    withNumber,
+    nameText,
+    numberText,
+    flockSize = 'standard',
+    withUnderNumber = false,
+    underNumberText = '',
+  } = useShop((state) => state.flockDrafts[product.id] ?? emptyFlockDraft);
   const saveFlockDraft = useShop((state) => state.saveFlockDraft);
   const reduceMotion = useReducedMotion();
   const [size, setSize] = useState('');
@@ -180,9 +187,12 @@ export function ProductPage({
   const [example, setExample] = useState(false);
   const [flockToken, setFlockToken] = useState(0);
   const personalization = config.features.personalization;
+  const hasFlocking = personalization && (withName || withNumber);
+  const includesUnderNumber = personalization && withNumber && withUnderNumber;
   const extras =
     (personalization && withName ? nameFee : 0) +
-    (personalization && withNumber ? numberFee : 0);
+    (personalization && withNumber ? numberFee : 0) +
+    (includesUnderNumber ? underNumberFee : 0);
   const [whole, cents] = product.price.toFixed(2).split('.');
   const saving =
     config.features.promotions && product.previousPrice
@@ -203,13 +213,25 @@ export function ProductPage({
       return;
     }
     const data = new FormData(event.currentTarget);
-    const custom = [
+    const mainPrinting = [
       personalization && withName ? data.get('name') : '',
       personalization && withNumber ? data.get('number') : '',
     ]
       .join(' ')
       .trim()
       .toUpperCase();
+    const below = includesUnderNumber ? underNumberText.trim().toUpperCase() : '';
+    const sizeLabel =
+      hasFlocking && flockSize !== 'standard'
+        ? 'taille de flocage ' + flockSizes[flockSize].label.toLowerCase()
+        : '';
+    const custom = [
+      mainPrinting,
+      below ? 'sous le numéro : ' + below : '',
+      sizeLabel,
+    ]
+      .filter(Boolean)
+      .join(' · ');
     add({
       key: JSON.stringify([product.id, size, custom]),
       product: product.id,
@@ -240,13 +262,17 @@ export function ProductPage({
           product={product}
           favorites={config.features.favorites}
           flock={
-            config.features.personalization && (withName || withNumber)
+            hasFlocking
               ? {
                   token: flockToken,
                   name: withName ? nameText.trim().toUpperCase() || 'VOTRE NOM' : '',
                   number: withNumber ? numberText.trim() || '10' : '',
                   namePlaceholder: !nameText.trim(),
                   numberPlaceholder: !numberText.trim(),
+                  size: flockSize,
+                  below: includesUnderNumber
+                    ? underNumberText.trim().toUpperCase()
+                    : '',
                 }
               : null
           }
@@ -433,6 +459,69 @@ export function ProductPage({
                       />
                     </label>
                   </div>
+                )}
+                {withNumber && (
+                  <>
+                    <label
+                      className={'check flock-toggle' + (withUnderNumber ? ' on' : '')}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={withUnderNumber}
+                        onChange={(event) => {
+                          saveFlockDraft(product.id, {
+                            withUnderNumber: event.target.checked,
+                          });
+                          if (event.target.checked)
+                            setFlockToken((token) => token + 1);
+                          setAdded(false);
+                        }}
+                      />
+                      <span>Ajouter un texte sous le numéro</span>
+                      <b>+{euros(underNumberFee)}</b>
+                    </label>
+                    {withUnderNumber && (
+                      <div className="flock-card">
+                        <label>
+                          Texte sous le numéro
+                          <input
+                            maxLength={20}
+                            pattern={'.*\\S.*'}
+                            placeholder="Ex. ALLEZ LES BLEUS"
+                            value={underNumberText}
+                            required
+                            onChange={(event) => {
+                              saveFlockDraft(product.id, {
+                                underNumberText: event.target.value,
+                              });
+                              setAdded(false);
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
+                  </>
+                )}
+                {(withName || withNumber) && (
+                  <fieldset className="flock-size">
+                    <legend>Taille du flocage</legend>
+                    <div className="flock-size-options">
+                      {(Object.keys(flockSizes) as FlockSize[]).map((option) => (
+                        <label key={option}>
+                          <input
+                            type="radio"
+                            name="flock-size"
+                            checked={flockSize === option}
+                            onChange={() => {
+                              saveFlockDraft(product.id, { flockSize: option });
+                              setAdded(false);
+                            }}
+                          />
+                          <span>{flockSizes[option].label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                 )}
                 <button
                   type="button"

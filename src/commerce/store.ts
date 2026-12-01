@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { FlockSize } from './flocking';
 import {
   defaultConfig,
   MockConfigurationProvider,
@@ -32,6 +33,9 @@ type FlockDraft = {
   withNumber: boolean;
   nameText: string;
   numberText: string;
+  flockSize: FlockSize;
+  withUnderNumber: boolean;
+  underNumberText: string;
 };
 
 export const emptyFlockDraft: FlockDraft = {
@@ -39,6 +43,9 @@ export const emptyFlockDraft: FlockDraft = {
   withNumber: false,
   nameText: '',
   numberText: '',
+  flockSize: 'standard',
+  withUnderNumber: false,
+  underNumberText: '',
 };
 
 type State = {
@@ -85,7 +92,7 @@ export const useShop = create<State>()(
         set(({ flockDrafts }) => ({
           flockDrafts: {
             ...flockDrafts,
-            [id]: { ...(flockDrafts[id] ?? emptyFlockDraft), ...patch },
+            [id]: { ...emptyFlockDraft, ...flockDrafts[id], ...patch },
           },
         })),
       favorites: [],

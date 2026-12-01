@@ -194,15 +194,16 @@
 }
 
 .footer-pay {
-  background: #e8f0f6;
-  padding-block: 16px;
+  background: #e7f3fa;
+  border-top: 1px solid #d5e8f3;
+  padding-block: 18px;
 }
 
 .footer-pay .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 32px;
+  gap: 16px 24px;
 }
 
 .pay-group {
@@ -210,6 +211,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.pay-group + .pay-group {
+  border-inline-start: 1px solid #bdd8e9;
+  padding-inline-start: 24px;
 }
 
 .pay-group b {
@@ -246,17 +252,17 @@
   transform: translateY(-2px);
 }
 
-.footer-pay p {
-  margin: 0 0 0 auto;
+.footer-credits {
+  display: grid;
+  gap: 3px;
+  margin-inline-start: auto;
   color: #2f6890;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-.footer-pay p span {
-  margin-inline-start: 8px;
-  color: #6b7487;
-  font-weight: 500;
+.footer-author {
+  color: var(--ink);
 }
 
 @media (max-width: 1050px) {
@@ -283,8 +289,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .footer-pay p {
-    margin-left: 0;
+  .footer-pay .wrap {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pay-group + .pay-group {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .footer-credits {
+    margin-inline-start: 0;
   }
 }
 
@@ -305,21 +321,33 @@
 
 .pay-group li.logo-chip {
   justify-content: center;
-  min-width: 72px;
-  height: 40px;
-  padding: 0 12px;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 8px;
 }
 
 .brand-logo {
-  width: 48px;
-  height: 28px;
+  width: 31px;
+  height: 20px;
   object-fit: contain;
 }
 
-.pay-group li.name-chip {
-  height: 40px;
-  padding: 0 14px;
-  letter-spacing: 0.02em;
+.pay-group .carrier-chip {
+  color: #0077ab;
+}
+
+.pay-group .carrier-chip[data-carrier='Colissimo'],
+.pay-group .carrier-chip[data-carrier='GOFO'] {
+  color: #aa4a08;
+}
+
+.pay-group .carrier-chip[data-carrier='Mondial Relay'] {
+  color: #8c2855;
+}
+
+.carrier-chip strong {
+  font-size: 0.64rem;
 }
 
 .social-logo {
@@ -328,9 +356,9 @@
 }
 
 .footer-extra {
-  display: inline-flex;
-  gap: 14px;
-  margin-inline-start: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
 }
 
 .footer-extra a {

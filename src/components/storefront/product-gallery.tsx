@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Product } from '@/commerce/data';
+import type { FlockSize } from '@/commerce/flocking';
 import { ProductImage } from '../shared';
 import { FavoriteButton } from './catalog';
 import { FlockOverlay } from './flock-preview';
@@ -13,6 +14,8 @@ export type FlockPreview = {
   token: number;
   name: string;
   number: string;
+  size: FlockSize;
+  below: string;
   namePlaceholder: boolean;
   numberPlaceholder: boolean;
 };
@@ -151,6 +154,8 @@ export function ProductGallery({
                 src={photos[1]}
                 name={flock.name}
                 number={flock.number}
+                size={flock.size}
+                below={flock.below}
                 namePlaceholder={flock.namePlaceholder}
                 numberPlaceholder={flock.numberPlaceholder}
               />

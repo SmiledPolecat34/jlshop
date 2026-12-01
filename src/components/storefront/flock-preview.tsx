@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { flockSizes, type FlockSize } from '@/commerce/flocking';
 
 type Shirt = {
   w: number;
@@ -168,12 +169,16 @@ export function FlockOverlay({
   src,
   name,
   number,
+  size,
+  below,
   namePlaceholder = false,
   numberPlaceholder = false,
 }: {
   src: string;
   name: string;
   number: string;
+  size: FlockSize;
+  below: string;
   namePlaceholder?: boolean;
   numberPlaceholder?: boolean;
 }) {
@@ -184,11 +189,14 @@ export function FlockOverlay({
   const cx = (shirt.x0 + shirt.x1) / 2;
   const nameY = shirt.y0 + height * 0.21;
   const numberY = nameY + height * 0.2;
-  const nameSize = Math.min(
-    height * 0.066,
-    (width * 0.6) / (Math.max(4, name.length) * 0.62),
-  );
-  const numberSize = Math.min(height * 0.25, width * 0.44);
+  const scale = flockSizes[size].scale;
+  const longestText = Math.max(4, name.length, below.length);
+  const textSize =
+    Math.min(
+      height * 0.066,
+      (width * 0.6) / (longestText * 0.62 * flockSizes.large.scale),
+    ) * scale;
+  const numberSize = Math.min(height * 0.25, width * 0.44) * scale;
   const color = shirt.dark ? '#ffffff' : '#10162b';
   return (
     <svg
@@ -202,7 +210,7 @@ export function FlockOverlay({
           className="flock-text"
           x={cx}
           y={nameY}
-          fontSize={nameSize}
+          fontSize={textSize}
           fill={color}
           opacity={namePlaceholder ? 0.45 : 1}
           textAnchor="middle"
@@ -223,6 +231,19 @@ export function FlockOverlay({
           dominantBaseline="central"
         >
           {number}
+        </text>
+      )}
+      {below && (
+        <text
+          className="flock-text"
+          x={cx}
+          y={numberY + numberSize * 0.54 + height * 0.045}
+          fontSize={textSize}
+          fill={color}
+          textAnchor="middle"
+          dominantBaseline="central"
+        >
+          {below}
         </text>
       )}
     </svg>

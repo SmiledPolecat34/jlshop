@@ -20,6 +20,7 @@ import {
   Lock,
   Menu,
   MessageCircle,
+  Package,
   RotateCcw,
   Search,
   ShoppingBag,
@@ -709,7 +710,6 @@ export function Footer({ config }: { config: StoreConfig }) {
             <Logo config={config} />
           </Link>
           <p>Maillots et tenues de football.</p>
-          <small>Maquette e-commerce</small>
           <div className="footer-social">
             {socialLinks.map(([name, logo, href]) => (
               <a
@@ -782,7 +782,7 @@ export function Footer({ config }: { config: StoreConfig }) {
       <div className="footer-pay">
         <div className="wrap">
           <div className="pay-group">
-            <b>Moyens de paiement (simulés)</b>
+            <b>Moyens de paiement</b>
             <ul aria-label="Moyens de paiement simulés">
               {paymentMethods.map(([name, logo]) => (
                 <li key={name} className="logo-chip" title={name}>
@@ -793,27 +793,40 @@ export function Footer({ config }: { config: StoreConfig }) {
           </div>
           <div className="pay-group">
             <b>Modes de livraison</b>
-            <ul aria-label="Transporteurs pris en charge">
+            <ul aria-label="Transporteurs de démonstration">
               {carriers.map((name) =>
                 carrierLogos[name] ? (
                   <li key={name} className="logo-chip" title={name}>
                     <BrandLogo name={name} src={carrierLogos[name]} />
                   </li>
                 ) : (
-                  <li key={name} className="name-chip">
-                    {name}
+                  <li
+                    key={name}
+                    className="logo-chip carrier-chip"
+                    title={name}
+                    data-carrier={name}
+                  >
+                    {name === 'GOFO' ? (
+                      <strong>{name}</strong>
+                    ) : (
+                      <>
+                        <Package size={17} aria-hidden="true" />
+                        <span className="sr-only">{name}</span>
+                      </>
+                    )}
                   </li>
                 ),
               )}
             </ul>
           </div>
-          <p>
-            © {config.name}. <span>Maquette de la boutique</span>
-            <span className="footer-extra">
+          <div className="footer-credits">
+            <p>© 2026 {config.name}. Tous droits réservés.</p>
+            <p className="footer-author">Maquette vitrine réalisée par Franklin V.</p>
+            <div className="footer-extra">
               <Link href="/credits-photos">Crédits photos</Link>
               <Link href="/demo">Accès démonstration</Link>
-            </span>
-          </p>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

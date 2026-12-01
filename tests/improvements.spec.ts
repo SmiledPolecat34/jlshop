@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { defaultConfig } from '../src/commerce/config';
-import { demoOrders, products } from '../src/commerce/data';
+import { demoOrders, euros, products } from '../src/commerce/data';
 
 test('répertoire fournisseur, WhatsApp fictif et association des nouvelles commandes', async ({
   page,
@@ -474,6 +474,57 @@ test('le flocage mémorise les saisies par produit, même quand une option est d
   await page.getByRole('button', { name: 'Ajouter au panier' }).click();
   await page.getByRole('link', { name: 'Voir le panier' }).click();
   await expect(page.getByText('Taille M · 12', { exact: true })).toBeVisible();
+});
+
+test('la taille et le texte sous le numéro persistent et le supplément arrive au panier', async ({
+  page,
+}) => {
+  const product = products.find(({ id }) => id === 'colombie-domicile-26')!;
+  await page.goto('/produit/' + product.id);
+  const overlay = page.locator('.flock-overlay');
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Nom', { exact: true }).fill('MARTIN');
+  const printedName = overlay.getByText('MARTIN', { exact: true });
+  const getFontSize = async () => Number(await printedName.getAttribute('font-size'));
+  const standardSize = await getFontSize();
+  await page.getByRole('radio', { name: 'Petit', exact: true }).check();
+  expect(await getFontSize()).toBeLessThan(standardSize);
+  const large = page.getByRole('radio', { name: 'Grand', exact: true });
+  await large.check();
+  expect(await getFontSize()).toBeGreaterThan(standardSize);
+
+  const numberToggle = page.getByLabel('Ajouter un numéro');
+  await numberToggle.check();
+  await page.getByLabel('Numéro', { exact: true }).fill('12');
+  const textToggle = page.getByLabel('Ajouter un texte sous le numéro');
+  await textToggle.check();
+  const textInput = page.getByLabel('Texte sous le numéro', { exact: true });
+  await textInput.fill('ALLEZ LES BLEUS');
+  const bottomText = overlay.getByText('ALLEZ LES BLEUS', { exact: true });
+  await expect(bottomText).toHaveAttribute('font-size', String(await getFontSize()));
+  expect(Number(await bottomText.getAttribute('y'))).toBeGreaterThan(
+    Number(await overlay.getByText('12', { exact: true }).getAttribute('y')),
+  );
+  await numberToggle.uncheck();
+  await expect(bottomText).toHaveCount(0);
+  await expect(textToggle).toHaveCount(0);
+  await numberToggle.check();
+
+  await page.reload();
+  await expect(large).toBeChecked();
+  await expect(textInput).toHaveValue('ALLEZ LES BLEUS');
+  await expect(bottomText).toBeVisible();
+  await page.getByText('M', { exact: true }).click();
+  const add = page.getByRole('button', { name: 'Ajouter au panier' });
+  await expect(add).toContainText(euros(product.price + 7.5));
+  await textToggle.uncheck();
+  await expect(add).toContainText(euros(product.price + 5));
+  await textToggle.check();
+  await add.click();
+  await page.getByRole('link', { name: 'Voir le panier' }).click();
+  await expect(
+    page.getByText('Taille M · MARTIN 12 · sous le numéro : ALLEZ LES BLEUS · taille de flocage grand'),
+  ).toBeVisible();
 });
 
 test.describe('galerie tactile', () => {
