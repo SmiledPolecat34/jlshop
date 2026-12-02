@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { isValidElement, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { StoreConfig } from '@/commerce/config';
 import { delivery, euros } from '@/commerce/data';
 import { Crumb } from './chrome';
+import { ConsentPreferences } from './cookie-consent';
 
 const todo = (what: string) => (
   <>
@@ -151,19 +152,21 @@ const docs: Record<string, Doc> = {
     title: 'Cookies et stockage local',
     eyebrow: 'Cookies',
     lead: () =>
-      'Cette maquette n’utilise ni cookie publicitaire ni outil de mesure d’audience.',
+      'Seuls les cookies nécessaires sont actifs par défaut. La mesure d’audience et les données marketing ne démarrent qu’avec ton accord, que tu peux retirer à tout moment.',
     sections: [
       {
         heading: 'Ce qui est enregistré',
         body: () => [
           'Le navigateur conserve localement : le panier, les favoris, le compte et les commandes de démonstration, ainsi que les réglages de la boutique. Ces données restent sur cet appareil.',
+          'Ton choix est mémorisé dans le cookie « jl_consent » pendant 6 mois. Avec ton accord, les pages vues et les produits consultés sont gardés localement sur cet appareil : dans cette maquette, rien n’est envoyé à un service externe.',
         ],
       },
       {
         id: 'gerer',
         heading: 'Gérer mes cookies',
         body: () => [
-          'Il n’y a aucun consentement à gérer pour des traceurs, car aucun n’est utilisé. Tu peux en revanche effacer toutes les données locales de la boutique.',
+          <ConsentPreferences key="consent" />,
+          'Tu peux aussi effacer toutes les données locales de la boutique.',
           <ClearLocalData key="clear" />,
         ],
       },
@@ -268,9 +271,16 @@ export function DocPage({
           aria-labelledby={'doc-' + number}
         >
           <h2 id={'doc-' + number}>{section.heading}</h2>
-          {section.body(config).map((node, index) => (
-            <p key={index}>{node}</p>
-          ))}
+          {section.body(config).map((node, index) =>
+            // Les blocs (réglages, boutons) ne peuvent pas être dans un paragraphe.
+            isValidElement(node) && node.type === ConsentPreferences ? (
+              <div key={index} className="doc-block">
+                {node}
+              </div>
+            ) : (
+              <p key={index}>{node}</p>
+            ),
+          )}
         </section>
       ))}
     </div>

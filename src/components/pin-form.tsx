@@ -41,6 +41,7 @@ export function PinForm({
   const [wait, setWait] = useState(0);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const timers = useRef<number[]>([]);
+  const hideTimers = useRef<number[]>([]);
   const busy = useRef(false);
 
   const disabled = status === 'checking' || status === 'ok' || wait > 0 || status === 'config';
@@ -76,12 +77,16 @@ export function PinForm({
 
   /** Affiche le chiffre `index` après `delay`, puis le transforme en point. */
   function reveal(index: number, delay = 0) {
-    later(() => {
-      setShown((previous) => previous.map((value, i) => (i === index ? true : value)));
-    }, delay);
-    later(() => {
-      setShown((previous) => previous.map((value, i) => (i === index ? false : value)));
-    }, delay + REVEAL_MS);
+    const set = (value: boolean) =>
+      setShown((previous) => previous.map((item, i) => (i === index ? value : item)));
+    // Un nouveau chiffre dans la même case annule le masquage précédent.
+    window.clearTimeout(hideTimers.current[index]);
+    // Sans délai, le chiffre apparaît dans le même rendu que la case remplie :
+    // sinon le point s'afficherait une fraction de seconde par-dessus le chiffre.
+    if (delay === 0) set(true);
+    else later(() => set(true), delay);
+    hideTimers.current[index] = window.setTimeout(() => set(false), delay + REVEAL_MS);
+    timers.current.push(hideTimers.current[index]);
   }
 
   async function submit(code: string) {

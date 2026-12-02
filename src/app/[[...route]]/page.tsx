@@ -36,6 +36,7 @@ const adminPages = [
   'admin/messages',
   'admin/stats',
   'admin/settings/storefront',
+  'admin/acces-cms',
 ];
 
 export default async function Page({

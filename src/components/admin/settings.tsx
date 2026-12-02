@@ -124,7 +124,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      save(draft);
+      // L'accès CMS est géré à part : un brouillon ou un preset ne doit pas l'écraser.
+      save({ ...draft, cms: useShop.getState().config.cms });
       setEdits({});
       setMessage('Configuration enregistrée.');
     } catch {
@@ -774,7 +775,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               type="button"
               className="button outline"
               onClick={() => {
-                save(defaultConfig);
+                save({ ...defaultConfig, cms: config.cms });
                 setEdits({});
                 setMessage('Configuration réinitialisée.');
               }}

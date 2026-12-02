@@ -16,6 +16,7 @@ export const featureLabels = {
   tracking: 'Suivi des expéditions',
   assistant: 'Assistant catalogue',
   batch: 'Traitement des images par lots',
+  cookies: 'Bandeau cookies et consentement',
 };
 
 const sectionType = z.enum([
@@ -33,7 +34,28 @@ const flags = z
       Object.keys(featureLabels).map((key) => [key, z.boolean()]),
     ) as Record<keyof typeof featureLabels, z.ZodBoolean>,
   )
-  .extend({ leagueNav: z.boolean().default(true) });
+  .extend({
+    leagueNav: z.boolean().default(true),
+    cookies: z.boolean().default(true),
+  });
+
+/** Accès au CMS du client et informations de mise en ligne (espace agence). */
+export const cmsSchema = z.object({
+  /** Coupé par l'agence : les écrans de gestion du client sont alors verrouillés. */
+  clientAccess: z.boolean().default(true),
+  /** Adresse publique du site en ligne ; l'administration est à `/admin`. */
+  siteUrl: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
+  /** Dépôt GitHub du site, au format https://github.com/propriétaire/dépôt. */
+  repoUrl: z
+    .union([
+      z.literal(''),
+      z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i),
+    ])
+    .default(''),
+  /** Comptes GitHub autorisés à modifier le site. */
+  collaborators: z.array(z.string().regex(/^[a-z\d](?:[a-z\d-]{0,38})$/i)).default([]),
+});
+export const defaultCms = cmsSchema.parse({});
 /** Polices proposées dans l'administration (toutes chargées localement). */
 export const typographies = [
   'Barlow Condensed',
@@ -102,6 +124,7 @@ export const configSchema = z.object({
     })
     .default(defaultEditorial),
   features: flags,
+  cms: cmsSchema.default(defaultCms),
   sections: z
     .array(
       z.object({

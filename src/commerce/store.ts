@@ -56,7 +56,13 @@ export const emptyFlockDraft: FlockDraft = {
   underNumberText: '',
 };
 
+export type CmsLogKind = 'enabled' | 'disabled' | 'request' | 'manifest' | 'settings';
+export type CmsLogEntry = { id: string; at: string; kind: CmsLogKind; note: string };
+
 type State = {
+  /** Retours de l'espace agence : activations, demandes du client, exports. */
+  cmsLog: CmsLogEntry[];
+  logCms: (kind: CmsLogKind, note: string) => void;
   chats: ChatThread[];
   /** Conversation du visiteur courant (côté boutique). */
   chatThread: string | null;
@@ -220,6 +226,19 @@ export const useShop = create<State>()(
       overrides: {},
       suppliers,
       config: defaultConfig,
+      cmsLog: [],
+      logCms: (kind, note) =>
+        set((state) => ({
+          cmsLog: [
+            {
+              id: 'cms-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              at: new Date().toISOString(),
+              kind,
+              note,
+            },
+            ...state.cmsLog,
+          ].slice(0, 50),
+        })),
       accounts: [],
       session: null,
       register: (account) => {

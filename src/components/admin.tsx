@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Home as HomeIcon,
   Images,
+  KeyRound,
   LayoutDashboard,
   Menu,
   MessageSquare,
@@ -29,6 +30,7 @@ import { CatalogAssistant } from './admin/catalog-assistant';
 import { SettingsPage } from './admin/settings';
 import { Messages } from './admin/messages';
 import { Stats } from './admin/stats';
+import { CmsAccess, CmsLocked } from './admin/cms-access';
 import { LockButton } from '../components/lock-button';
 
 const links = [
@@ -41,6 +43,7 @@ const links = [
   ['/admin/messages', 'Messages', MessageSquare, 'adminMessages'],
   ['/admin/catalog-assistant', 'Assistant catalogue', Images, 'adminAssistant'],
   ['/admin/settings/storefront', 'Configuration boutique', Settings, 'adminSettings'],
+  ['/admin/acces-cms', 'Accès CMS', KeyRound, 'adminCms'],
   ['/', 'Voir la boutique', HomeIcon, 'adminStore'],
 ] as const;
 
@@ -61,7 +64,10 @@ export function Admin({ path }: { path: string }) {
     'admin/messages': <Messages config={config} />,
     'admin/catalog-assistant': <CatalogAssistant config={config} />,
     'admin/settings/storefront': <SettingsPage config={config} />,
+    'admin/acces-cms': <CmsAccess config={config} />,
   };
+  // L'agence peut couper le CMS : seule la page d'accès reste ouverte.
+  const locked = !config.cms.clientAccess && path !== 'admin/acces-cms';
   return (
     <div className="admin">
       <aside className="admin-sidebar" onKeyDown={(event) => {
@@ -115,7 +121,7 @@ export function Admin({ path }: { path: string }) {
         </nav>
       </aside>
       <main className="admin-main" data-admin-page={path}>
-        <div className="admin-page">{pages[path]}</div>
+        <div className="admin-page">{locked ? <CmsLocked /> : pages[path]}</div>
         <footer className="admin-footer">
           <span className="admin-credit">
             <i aria-hidden="true" />

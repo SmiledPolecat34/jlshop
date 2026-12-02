@@ -69,6 +69,12 @@ Pour une intégration Shopify, implémenter `StorefrontCatalogGateway` côté se
 
 L’administration de démonstration est accessible à tout utilisateur du navigateur. Les données persistées peuvent être modifiées localement. Un environnement commercial devra authentifier les accès, valider les écritures côté serveur et utiliser un stockage partagé.
 
+## Accès CMS, mise en ligne et cookies
+
+La page `/admin/acces-cms` (espace agence) active ou coupe le CMS du client : coupé, toutes les autres pages de gestion affichent un écran verrouillé où le client peut demander la réactivation. Les demandes et les changements apparaissent dans « Retours ». La page enregistre aussi l’adresse du site en ligne, le dépôt GitHub et les comptes autorisés, affiche le lien d’accès `/admin` et exporte `cms-manifest.json`, qui liste les pages d’administration à générer selon les fonctionnalités cochées. Tout reste simulé : aucun dépôt, droit GitHub ou déploiement n’est créé. Le verrou est local et n’authentifie personne : en production, il faut une vraie authentification (GitHub OAuth ou équivalent) et un stockage côté serveur.
+
+Le bandeau de cookies (fonctionnalité « Bandeau cookies et consentement ») propose Tout refuser, Tout accepter ou Personnaliser. Sans choix, seuls les traceurs nécessaires sont actifs. Le choix est gardé 6 mois dans le stockage local et le cookie `jl_consent`, modifiable depuis `/cookies#gerer`. Les données marketing (`trackMarketing` dans `src/commerce/consent.ts`) restent locales et ne sont enregistrées qu’avec consentement.
+
 ## Vérification
 
 ```bash

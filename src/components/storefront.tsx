@@ -16,6 +16,8 @@ import { AccountPage } from './storefront/account';
 import { DocPage, docSlugs } from './storefront/doc-pages';
 import { ChatPage } from './storefront/chat';
 import { Assistant } from './storefront/assistant';
+import { CookieBanner } from './storefront/cookie-consent';
+import { trackMarketing } from '@/commerce/consent';
 
 export function Storefront({ path }: { path: string }) {
   useLocalShop();
@@ -29,6 +31,10 @@ export function Storefront({ path }: { path: string }) {
       .querySelector<HTMLLinkElement>('link[rel="icon"]')
       ?.setAttribute('href', config.favicon);
   }, [config.favicon]);
+  useEffect(() => {
+    // Sans consentement enregistré, cet appel ne fait rien.
+    trackMarketing(product ? 'product' : 'page', product ? product.name : '/' + path);
+  }, [path, product]);
   let page: ReactNode = <Home config={config} items={items} />;
   if (product)
     page = (
@@ -123,6 +129,7 @@ export function Storefront({ path }: { path: string }) {
         )}
       </main>
       <Footer config={config} />
+      {config.features.cookies && <CookieBanner />}
       {path !== 'chat' && config.assistantEnabled && (
         <Assistant config={config} items={items} />
       )}

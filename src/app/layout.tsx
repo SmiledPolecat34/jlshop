@@ -46,6 +46,7 @@ import './chat.css';
 import './admin-extra.css';
 import './spacing.css';
 import './pin.css';
+import './consent.css';
 import './admin.css';
 
 export const metadata: Metadata = {

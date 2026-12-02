@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { flockSizes, type FlockSize } from '@/commerce/flocking';
+import { backPrintingByPhoto } from '@/commerce/back-printing';
 
 type Shirt = {
   w: number;
@@ -185,27 +186,31 @@ export function FlockOverlay({
   belowPlaceholder?: boolean;
 }) {
   const shirt = useShirt(src);
+  const placement = backPrintingByPhoto[src];
+  if (placement?.printedName) name = '';
+  if (placement?.printedNumber) number = '';
   if (!shirt || (!name && !number && !below)) return null;
   const width = shirt.x1 - shirt.x0;
   const height = shirt.y1 - shirt.y0;
-  const cx = (shirt.x0 + shirt.x1) / 2;
-  const nameY = shirt.y0 + height * 0.21;
+  const cx = placement ? placement.x * shirt.w : (shirt.x0 + shirt.x1) / 2;
+  const nameY = placement ? placement.nameY * shirt.h : shirt.y0 + height * 0.21;
   const scale = flockSizes[size].scale;
   const longestText = Math.max(4, name.length, below.length);
   const textSize =
     Math.min(
-      height * 0.066,
-      (width * 0.6) / (longestText * 0.62 * flockSizes.large.scale),
+      placement ? placement.textSize * shirt.h : height * 0.066,
+      (placement ? placement.textWidth * shirt.w : width * 0.6) /
+        (longestText * 0.62 * flockSizes.large.scale),
     ) * scale;
-  const numberSize = Math.min(height * 0.25, width * 0.44) * scale;
+  const numberSize = (placement ? placement.numberSize * shirt.h : Math.min(height * 0.25, width * 0.44)) * scale;
   // Même écart entre le bas du nom et le haut du numéro, puis entre le bas du
   // numéro et le haut du texte (hauteur des majuscules ≈ 0,7 × la taille).
   const capText = textSize * 0.7;
   const capNumber = numberSize * 0.7;
   const gap = height * 0.045;
-  const numberY = nameY + capText / 2 + gap + capNumber / 2;
-  const belowY = numberY + capNumber / 2 + gap + capText / 2;
-  const color = shirt.dark ? '#ffffff' : '#10162b';
+  const numberY = placement ? placement.numberY * shirt.h : nameY + capText / 2 + gap + capNumber / 2;
+  const belowY = placement ? placement.belowY * shirt.h : numberY + capNumber / 2 + gap + capText / 2;
+  const color = placement || shirt.dark ? '#ffffff' : '#10162b';
   return (
     <svg
       className="flock-overlay"
