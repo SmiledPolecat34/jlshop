@@ -104,7 +104,7 @@ export function Messages({ config }: { config: StoreConfig }) {
                       </strong>
                       <small>
                         {thread.messages.some((item) => item.fromAssistant) && (
-                          <span className="messages-tag">Assistant · </span>
+                          <span className="messages-tag">{config.assistantName} · </span>
                         )}
                         {last.author === 'shop' ? 'Vous : ' : ''}
                         {last.text}
@@ -157,13 +157,13 @@ export function Messages({ config }: { config: StoreConfig }) {
                   >
                     {message.fromAssistant && (
                       <span className="chat-escalated">
-                        Réponse de l’assistant jugée insuffisante
+                        Réponse de {config.assistantName} jugée insuffisante
                       </span>
                     )}
                     <p>{message.text}</p>
                     {message.context && (
                       <blockquote className="chat-context">
-                        Réponse de l’assistant : {message.context}
+                        Réponse de {config.assistantName} : {message.context}
                       </blockquote>
                     )}
                     <small>

@@ -316,6 +316,16 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 onChange={(event) => change('promotion', event.target.value)}
               />
             </label>
+            <label>
+              Nom de l’assistant (chat flottant)
+              <input
+                value={draft.assistantName}
+                maxLength={24}
+                onChange={(event) =>
+                  change('assistantName', event.target.value)
+                }
+              />
+            </label>
           </article>
           <article className="panel stack">
             <h2>Mise en avant d’accueil</h2>

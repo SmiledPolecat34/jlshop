@@ -215,13 +215,13 @@ export function ChatPage({ config }: { config: StoreConfig }) {
             >
               {message.fromAssistant && (
                 <span className="chat-escalated">
-                  <Bot size={12} aria-hidden="true" /> Transmis depuis l’assistant
+                  <Bot size={12} aria-hidden="true" /> Transmis depuis {config.assistantName}
                 </span>
               )}
               <p>{message.text}</p>
               {message.context && (
                 <blockquote className="chat-context">
-                  Réponse de l’assistant : {message.context}
+                  Réponse de {config.assistantName} : {message.context}
                 </blockquote>
               )}
               <small>
@@ -246,7 +246,7 @@ export function ChatPage({ config }: { config: StoreConfig }) {
           {escalating && (
             <p className="chat-handoff" role="status">
               <Bot size={15} aria-hidden="true" />
-              Votre question vient de l’assistant. Vérifiez-la, complétez-la si
+              Votre question vient de {config.assistantName}. Vérifiez-la, complétez-la si
               besoin, puis envoyez-la à la boutique.
             </p>
           )}

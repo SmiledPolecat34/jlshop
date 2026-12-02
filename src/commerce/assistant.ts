@@ -231,8 +231,8 @@ function matchProducts(question: string, items: Product[]) {
     .filter(({ hits }, _, all) => hits === all[0].hits);
 }
 
-export const assistantGreeting =
-  'Bonjour ! Je réponds aux questions sur la boutique : livraison, flocage, tailles, commande, catalogue… Pose ta question ou choisis une suggestion.';
+export const assistantGreeting = (name: string) =>
+  `Salut, moi c’est ${name} ! Je réponds aux questions sur la boutique : livraison, flocage, tailles, commande, catalogue… Pose ta question ou choisis une suggestion.`;
 
 export const assistantSuggestions = [
   'Quels sont les délais de livraison ?',

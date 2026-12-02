@@ -742,6 +742,9 @@ const paymentMethods = [
   ['Mastercard', '/images/brands/mastercard.svg'],
   ['Apple Pay', '/images/brands/applepay.svg'],
   ['Google Pay', '/images/brands/googlepay.svg'],
+  ['Klarna', '/images/brands/klarna.svg'],
+  ['Oney', '/images/brands/oney.svg'],
+  ['PayPal', '/images/brands/paypal.svg'],
 ] as const;
 
 const carrierLogos: Record<string, string> = {

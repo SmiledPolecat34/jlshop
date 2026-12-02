@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import type { StoreConfig } from '@/commerce/config';
 import type { Product } from '@/commerce/data';
-import { accessibleLabel } from '@/commerce/accessibility';
 import {
   answerQuestion,
   assistantGreeting,
@@ -59,6 +58,10 @@ export function Assistant({
   const input = useRef<HTMLInputElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const counter = useRef(0);
+  const name = config.assistantName;
+  // Libellés personnalisés dans le CMS, sinon ils suivent le nom de l'assistant.
+  const label = (key: string, fallback: string) =>
+    config.accessibility?.[key]?.trim() || fallback;
 
   useEffect(() => {
     if (open) input.current?.focus({ preventScroll: true });
@@ -118,7 +121,7 @@ export function Assistant({
         <section
           className="assistant-panel"
           role="dialog"
-          aria-label={accessibleLabel(config, 'assistantPanel')}
+          aria-label={label('assistantPanel', name + ', l’assistant de la boutique')}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.stopPropagation();
@@ -131,13 +134,13 @@ export function Assistant({
               <Bot size={18} />
             </span>
             <div>
-              <strong>Assistant {config.name}</strong>
-              <small>Répond à partir du contenu du site</small>
+              <strong>{name}</strong>
+              <small>Assistant {config.name} · répond depuis le site</small>
             </div>
             <button
               type="button"
               className="assistant-close"
-              aria-label={accessibleLabel(config, 'assistantClose')}
+              aria-label={label('assistantClose', 'Fermer ' + name)}
               onClick={close}
             >
               <X size={18} aria-hidden="true" />
@@ -148,10 +151,10 @@ export function Assistant({
             ref={log}
             role="log"
             aria-live="polite"
-            aria-label={accessibleLabel(config, 'assistantLog')}
+            aria-label={label('assistantLog', 'Conversation avec ' + name)}
           >
             <div className="assistant-msg bot">
-              <p>{assistantGreeting}</p>
+              <p>{assistantGreeting(name)}</p>
             </div>
             {!turns.length && (
               <div className="chat-chips assistant-suggestions">
@@ -232,7 +235,7 @@ export function Assistant({
             {thinking && (
               <div
                 className="assistant-msg bot typing"
-                aria-label="L’assistant réfléchit"
+                aria-label={name + ' réfléchit'}
               >
                 <span aria-hidden="true" />
                 <span aria-hidden="true" />
@@ -242,7 +245,7 @@ export function Assistant({
           </div>
           <form onSubmit={submit} className="assistant-form">
             <label className="visually-hidden" htmlFor="assistant-question">
-              {accessibleLabel(config, 'assistantInput')}
+              {label('assistantInput', 'Votre question pour ' + name)}
             </label>
             <input
               id="assistant-question"
@@ -274,7 +277,7 @@ export function Assistant({
         ref={launcher}
         className="assistant-launcher"
         aria-expanded={open}
-        aria-label={accessibleLabel(config, 'assistantOpen')}
+        aria-label={label('assistantOpen', 'Ouvrir ' + name + ', l’assistant de la boutique')}
         onClick={() => (open ? close() : setOpen(true))}
       >
         {open ? (
@@ -282,7 +285,7 @@ export function Assistant({
         ) : (
           <Bot size={22} aria-hidden="true" />
         )}
-        <span>{open ? 'Fermer' : 'Assistant'}</span>
+        <span>{open ? 'Fermer' : name}</span>
       </button>
     </div>
   );

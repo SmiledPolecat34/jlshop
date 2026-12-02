@@ -70,6 +70,8 @@ export const configSchema = z.object({
   typography: z.enum(typographies),
   corners: z.number().min(0).max(24),
   promotion: z.string(),
+  /** Prénom de l'assistant de la boutique, affiché dans le chat flottant. */
+  assistantName: z.string().trim().min(1).max(24).default('Dribble'),
   accessibility: z.record(z.string(), z.string().trim().min(1)).default({}),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
   catalogSelections: z.record(z.string(), z.object({
@@ -131,6 +133,7 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   typography: 'Barlow Condensed',
   corners: 10,
   promotion: 'Livraison offerte dès 60 €',
+  assistantName: 'Dribble',
   navigation: [
     { label: 'Nouveautés', href: '/catalogue?tri=nouveau' },
     { label: 'Clubs', href: '/catalogue?collection=Clubs' },
