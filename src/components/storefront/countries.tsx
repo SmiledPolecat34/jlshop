@@ -3,16 +3,20 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import type { Product } from '@/commerce/data';
+import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { nationFlags, nationRegions as regions } from '@/commerce/store-content';
 
 export function CountryPicker({
   items,
   selected,
   onSelect,
+  config,
 }: {
   items: Product[];
   selected: string;
   onSelect: (team: string) => void;
+  config: StoreConfig;
 }) {
   const [region, setRegion] = useState<keyof typeof regions | ''>('');
   const counts = new Map<string, number>();
@@ -28,7 +32,7 @@ export function CountryPicker({
         <h2 id="country-title">Explorer par pays</h2>
         <p>Maillots domicile, rétro, entraînement et kits enfant.</p>
       </div>
-      <div className="country-regions" role="group" aria-label="Régions">
+      <div className="country-regions" role="group" aria-label={accessibleLabel(config, 'regions')}>
         {(
           ['', ...Object.keys(regions)] as Array<keyof typeof regions | ''>
         ).map((entry) => (

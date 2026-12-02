@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { catalog, useShop } from '@/commerce/store';
 import type { StoreConfig } from '@/commerce/config';
 import { catalogPhotos, searchPhotos } from '@/commerce/photos';
@@ -32,30 +33,49 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [message, setMessage] = useState('');
+  const [imported, setImported] = useState<Array<{ id: string; name: string }>>(
+    [],
+  );
   const results = searchPhotos(searched.query, searched.team);
   const finished = catalogPhotos.filter((source) => processed[source.id]);
   const items = catalog(overrides);
+  const resultIds = results.map((source) => source.id);
+  const selectedHere = resultIds.filter((id) => selected.includes(id)).length;
+  const allSelected = !!resultIds.length && selectedHere === resultIds.length;
 
   function resetComparison() {
     setProcessed({});
     setTargets({});
     setRights(false);
     setMessage('');
+    setImported([]);
   }
 
   async function process() {
     setBusy(true);
     setMessage('');
+    setImported([]);
     try {
-      const entries = await Promise.all(
-        catalogPhotos
-          .filter((source) => selected.includes(source.id))
-          .map(
-            async (source) =>
-              [source.id, await normalizeCatalogImage(source.image)] as const,
-          ),
+      const queue = catalogPhotos.filter((source) =>
+        selected.includes(source.id),
       );
+      const entries: Array<readonly [string, NormalizedImage]> = [];
+      setProgress({ done: 0, total: queue.length });
+      // Par lots : l'interface reste réactive même avec toute la bibliothèque.
+      for (let start = 0; start < queue.length; start += 6) {
+        const batch = await Promise.all(
+          queue
+            .slice(start, start + 6)
+            .map(
+              async (source) =>
+                [source.id, await normalizeCatalogImage(source.image)] as const,
+            ),
+        );
+        entries.push(...batch);
+        setProgress({ done: entries.length, total: queue.length });
+      }
       setProcessed(Object.fromEntries(entries));
     } catch {
       setMessage('Le traitement a échoué. Réessaie avec un visuel.');
@@ -66,6 +86,7 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
 
   function importImages() {
     if (!rights) return;
+    setImported([]);
     const destinations = finished.map(
       (source) => targets[source.id] ?? source.productId,
     );
@@ -85,6 +106,12 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
             { image: processed[source.id].image, imageSourceId: source.id },
           ]),
         ),
+      );
+      setImported(
+        destinations.map((id) => ({
+          id,
+          name: items.find((item) => item.id === id)?.name ?? id,
+        })),
       );
       setMessage('Import Shopify simulé. Le catalogue local a été mis à jour.');
     } catch {
@@ -148,6 +175,39 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
                 {results.length} photo(s)
               </p>
             </div>
+            {config.features.batch && !!results.length && (
+              <div className="assistant-bulk" role="group" aria-label="Sélection des photos">
+                <button
+                  type="button"
+                  className="button outline"
+                  disabled={busy || allSelected}
+                  onClick={() => {
+                    setSelected((previous) => [
+                      ...new Set([...previous, ...resultIds]),
+                    ]);
+                    resetComparison();
+                  }}
+                >
+                  Tout sélectionner ({results.length})
+                </button>
+                <button
+                  type="button"
+                  className="button outline"
+                  disabled={busy || !selectedHere}
+                  onClick={() => {
+                    setSelected((previous) =>
+                      previous.filter((id) => !resultIds.includes(id)),
+                    );
+                    resetComparison();
+                  }}
+                >
+                  Tout désélectionner
+                </button>
+                <span className="muted" role="status">
+                  {selectedHere} / {results.length} sélectionnée(s)
+                </span>
+              </div>
+            )}
             {!results.length && (
               <p>Essaie le nom d’un club ou d’une sélection disponible.</p>
             )}
@@ -205,72 +265,120 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
                 disabled={busy || !selected.length}
                 onClick={() => void process()}
               >
-                {busy ? 'Traitement…' : 'Uniformiser les visuels'}
+                {busy
+                  ? 'Traitement… ' + progress.done + '/' + progress.total
+                  : 'Uniformiser les visuels'}
                 {selected.length > 0 && ' (' + selected.length + ')'}
               </button>
+            )}
+            {!finished.length && message && (
+              <p className="notice" role="status">
+                {message}
+              </p>
             )}
           </section>
 
           {!!finished.length && (
             <section className="panel stack">
-              <h2>Avant / après</h2>
-              {finished.map((source) => (
-                <article className="stack assistant-result" key={source.id}>
-                  <h3>{source.title}</h3>
-                  <ImageComparison
-                    original={source.original}
-                    processed={processed[source.id]}
-                  />
-                  <label>
-                    Fiche produit
-                    <select
-                      value={targets[source.id] ?? source.productId}
-                      onChange={(event) => {
-                        setTargets({
-                          ...targets,
-                          [source.id]: event.target.value,
-                        });
-                        setMessage('');
-                      }}
-                    >
-                      <option value="">Choisir un produit</option>
-                      {items.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {((targets[source.id] ?? source.productId) !==
-                    source.productId ||
-                    source.illustrative) && (
-                    <p className="muted">
-                      Cette photo sera signalée comme illustration sur la fiche.
-                    </p>
-                  )}
-                </article>
-              ))}
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={rights}
-                  onChange={(event) => setRights(event.target.checked)}
-                />{' '}
-                Je confirme les droits d’utilisation des visuels sélectionnés.
-              </label>
-              <button
-                className="button dark"
-                disabled={!rights}
-                onClick={importImages}
-              >
-                Simuler l’import Shopify
-              </button>
+              <div className="spread">
+                <h2>Avant / après</h2>
+                <p className="muted" role="status">
+                  {finished.length} visuel(s) uniformisé(s)
+                </p>
+              </div>
+              {finished.map((source) => {
+                const targetId = targets[source.id] ?? source.productId;
+                const isIllustrative =
+                  targetId !== source.productId || source.illustrative;
+                return (
+                  <article className="stack assistant-result" key={source.id}>
+                    <div className="spread">
+                      <h3>{source.title}</h3>
+                      <span className="status-tag">Fond blanc · WebP</span>
+                    </div>
+                    <div className="assistant-result-body">
+                      <ImageComparison
+                        original={source.original}
+                        processed={processed[source.id]}
+                      />
+                      <div className="stack assistant-result-meta">
+                        <label>
+                          Fiche produit
+                          <select
+                            value={targetId}
+                            onChange={(event) => {
+                              setTargets({
+                                ...targets,
+                                [source.id]: event.target.value,
+                              });
+                              setImported([]);
+                              setMessage('');
+                            }}
+                          >
+                            <option value="">Choisir un produit</option>
+                            {items.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {isIllustrative && (
+                          <p className="assistant-note">
+                            Cette photo sera signalée comme illustration sur la
+                            fiche.
+                          </p>
+                        )}
+                        <p className="muted">
+                          {source.team} · {source.license || source.credit}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+              <div className="stack assistant-import">
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={rights}
+                    onChange={(event) => {
+                      setRights(event.target.checked);
+                      setImported([]);
+                    }}
+                  />{' '}
+                  Je confirme les droits d’utilisation des visuels sélectionnés.
+                </label>
+                <button
+                  className="button dark"
+                  disabled={!rights}
+                  onClick={importImages}
+                >
+                  Simuler l’import Shopify
+                </button>
+                {!!imported.length && (
+                  <div className="admin-actions">
+                    {imported.map((item) => (
+                      <Link
+                        key={item.id}
+                        className="text-link"
+                        href={'/produit/' + item.id}
+                      >
+                        Voir la fiche · {item.name}
+                      </Link>
+                    ))}
+                    <Link className="text-link" href="/admin/produits">
+                      Gérer les produits
+                    </Link>
+                  </div>
+                )}
+                {message && (
+                  <p className="notice" role="status">
+                    {message}
+                  </p>
+                )}
+              </div>
             </section>
-          )}
-          {message && (
-            <p className="notice" role="status">
-              {message}
-            </p>
           )}
         </div>
       ) : (

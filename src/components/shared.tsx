@@ -6,6 +6,7 @@ import { ImageOff } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
+import { accentOnDark } from '@/commerce/contrast';
 
 export function useLocalShop() {
   useEffect(() => {
@@ -17,8 +18,13 @@ export function theme(config: StoreConfig) {
   return {
     '--ink': config.primary,
     '--accent': config.accent,
+    '--text': config.text,
+    '--muted': config.muted,
+    '--on-ink': config.onPrimary,
+    '--on-accent': config.onAccent,
     // Dérivés recalculés ici : une variable qui en référence une autre se
     // résout là où elle est déclarée, pas là où le thème est appliqué.
+    '--accent-on-dark': accentOnDark(config.accent, config.primary),
     '--accent-deep': `color-mix(in srgb, ${config.accent} 77%, black)`,
     '--accent-soft': `color-mix(in srgb, ${config.accent} 9%, white)`,
     '--accent-line': `color-mix(in srgb, ${config.accent} 28%, white)`,

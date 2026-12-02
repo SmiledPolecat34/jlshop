@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useShop } from '@/commerce/store';
 import { type StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import {
   carriers,
   demoShipment,
@@ -232,7 +233,7 @@ export function Shipping({ config }: { config: StoreConfig }) {
             {hasClues && (
               <section
                 className="match-results stack"
-                aria-label="Rapprochement"
+                aria-label={accessibleLabel(config, 'shipmentMatching')}
               >
                 {suggested ? (
                   <p className="muted">

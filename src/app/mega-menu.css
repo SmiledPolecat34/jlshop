@@ -49,7 +49,7 @@
   .shop-header .mega-item[data-pinned] > a,
   .shop-header .mega-item:has(:focus-visible) > a {
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink, #fff);
   }
 
   .shop-header:has(.mega-item:hover)::after,
@@ -182,7 +182,7 @@
     margin-top: auto;
     border-radius: 99px;
     background: var(--ink);
-    color: #fff;
+    color: var(--on-ink, #fff);
     font-size: 0.8125rem;
     font-weight: 700;
   }

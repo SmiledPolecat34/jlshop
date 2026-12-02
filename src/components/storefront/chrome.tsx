@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { Logo } from '../shared';
 import type { Product } from '@/commerce/data';
 import { carriers } from '@/commerce/shipping';
@@ -173,13 +174,13 @@ function MobileMenu({
       <nav
         className="mobile-panel"
         id="mobile-menu"
-        aria-label="Navigation principale"
+        aria-label={accessibleLabel(config, 'mainNavigation')}
       >
         <div className="mobile-panel-top">
           <button
             type="button"
             className="mobile-panel-close"
-            aria-label="Fermer le menu"
+            aria-label={accessibleLabel(config, 'menuClose')}
             autoFocus
             onClick={close}
           >
@@ -196,7 +197,7 @@ function MobileMenu({
                 name="q"
                 type="search"
                 placeholder="Rechercher un club…"
-                aria-label="Rechercher un maillot"
+                aria-label={accessibleLabel(config, 'mobileSearch')}
               />
             </form>
           )}
@@ -207,6 +208,7 @@ function MobileMenu({
               key={item.href}
               className="mobile-feature"
               href={item.href}
+              aria-label={item.ariaLabel}
               onClick={close}
             >
               <b>{item.label}</b>
@@ -225,6 +227,7 @@ function MobileMenu({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.ariaLabel}
                 onClick={close}
               >
                 <b>{item.label}</b>
@@ -395,7 +398,7 @@ export function Header({
           className="icon mobile-menu"
           ref={menuButton}
           type="button"
-          aria-label="Menu"
+          aria-label={accessibleLabel(config, 'menuOpen')}
           aria-expanded={menu}
           aria-controls="mobile-menu"
           onClick={() => {
@@ -408,7 +411,7 @@ export function Header({
         <Link
           className="header-brand"
           href="/"
-          aria-label={config.name + ' — Accueil'}
+          aria-label={config.name + ' — ' + accessibleLabel(config, 'home')}
           onClick={() => {
             setMenu(false);
             setSearch(false);
@@ -419,13 +422,14 @@ export function Header({
         <nav
           className="shop-nav"
           id="primary-navigation"
-          aria-label="Navigation principale"
+          aria-label={accessibleLabel(config, 'mainNavigation')}
         >
           {config.navigation.map((item) => {
             const link = (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.ariaLabel}
                 aria-current={
                   path === 'catalogue' &&
                   query.size === 1 &&
@@ -515,6 +519,15 @@ export function Header({
           >
             <summary onClick={togglePinnedMenu}>Aide</summary>
             <div>
+              <Link
+                href="/chat"
+                onClick={(event) => {
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  setMenu(false);
+                }}
+              >
+                Chat avec la boutique
+              </Link>
               <Link
                 href="/suivi"
                 onClick={(event) =>
@@ -607,7 +620,7 @@ export function Header({
             <button
               className="icon"
               ref={searchButton}
-              aria-label="Rechercher"
+              aria-label={accessibleLabel(config, 'search')}
               aria-haspopup="dialog"
               aria-expanded={search}
               aria-controls="header-search"
@@ -622,7 +635,7 @@ export function Header({
           {config.features.favorites && (
             <Link
               className="icon secondary-icon"
-              aria-label="Favoris"
+              aria-label={accessibleLabel(config, 'favorites')}
               href="/favoris"
             >
               <Heart />
@@ -641,7 +654,7 @@ export function Header({
           )}
           <Link
             className="icon account-icon"
-            aria-label="Mon compte"
+            aria-label={accessibleLabel(config, 'account')}
             href="/compte"
           >
             <UserRound />
@@ -649,7 +662,7 @@ export function Header({
           <button
             className="icon bag-icon"
             type="button"
-            aria-label={'Panier, ' + count + ' article(s)'}
+            aria-label={accessibleLabel(config, 'cart') + ', ' + count + ' article(s)'}
             aria-haspopup="dialog"
             aria-expanded={cart}
             onClick={() => {
@@ -822,7 +835,7 @@ export function Footer({ config }: { config: StoreConfig }) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={name + ' (nouvel onglet)'}
+                aria-label={name + ' (' + accessibleLabel(config, 'newWindow') + ')'}
                 title={name}
               >
                 <Image
@@ -840,7 +853,7 @@ export function Footer({ config }: { config: StoreConfig }) {
         <div>
           <h2>Boutique</h2>
           {config.navigation.map((item) => (
-            <Link key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href} aria-label={item.ariaLabel}>
               {item.label}
             </Link>
           ))}
@@ -875,7 +888,7 @@ export function Footer({ config }: { config: StoreConfig }) {
               <input
                 type="email"
                 placeholder="Ton adresse e-mail"
-                aria-label="Adresse e-mail newsletter"
+                aria-label={accessibleLabel(config, 'newsletter')}
                 required
               />
               <button className="button accent">OK</button>
@@ -888,7 +901,7 @@ export function Footer({ config }: { config: StoreConfig }) {
         <div className="wrap">
           <div className="pay-group">
             <b>Moyens de paiement</b>
-            <ul aria-label="Moyens de paiement simulés">
+            <ul aria-label={accessibleLabel(config, 'paymentMethods')}>
               {paymentMethods.map(([name, logo]) => (
                 <li key={name} className="logo-chip" title={name}>
                   <BrandLogo name={name} src={logo} />
@@ -898,7 +911,7 @@ export function Footer({ config }: { config: StoreConfig }) {
           </div>
           <div className="pay-group">
             <b>Modes de livraison</b>
-            <ul aria-label="Transporteurs de démonstration">
+            <ul aria-label={accessibleLabel(config, 'deliveryMethods')}>
               {carriers.map((name) =>
                 carrierLogos[name] ? (
                   <li key={name} className="logo-chip" title={name}>
@@ -949,8 +962,9 @@ export function Crumb({
   children: ReactNode;
   trail?: [label: string, href: string][];
 }) {
+  const config = useShop((state) => state.config);
   return (
-    <nav className="crumb" aria-label="Fil d’Ariane">
+    <nav className="crumb" aria-label={accessibleLabel(config, 'breadcrumb')}>
       <Link href="/">Accueil</Link>
       {trail.map(([label, href]) => (
         <span className="crumb-step" key={href}>

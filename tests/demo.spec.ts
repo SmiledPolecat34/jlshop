@@ -106,7 +106,7 @@ test('catalogue assisté par lots et configuration persistante', async ({
   );
   await page.goto('/admin/settings/storefront');
   await page.getByLabel('Nom de la boutique').fill('JL FOOT');
-  await page.getByLabel('Couleur d’accent').fill('#f5da48');
+  await page.getByLabel('Couleur d’accent', { exact: true }).fill('#f5da48');
   await page.getByRole('checkbox', { name: 'Favoris', exact: true }).uncheck();
   await page
     .getByRole('button', { name: 'Enregistrer la configuration' })

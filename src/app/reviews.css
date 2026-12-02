@@ -225,3 +225,7 @@
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
+
+.storefront {
+  color: var(--text, #10162b);
+}

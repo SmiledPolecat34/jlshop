@@ -118,7 +118,7 @@
 
 .gallery-arrow:hover {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .product-page .gallery-controls {
@@ -216,7 +216,7 @@
   padding: 7px 16px;
   border-radius: 12px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   font-family: var(--display);
   font-size: 1.5rem;
   font-style: italic;
@@ -351,7 +351,7 @@
 .product-page .product-options .sizes input:checked + span {
   border-color: var(--ink);
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .flock-toggle {
@@ -662,7 +662,7 @@
 .product-accordions details[open] .acc-toggle,
 .product-accordions summary:hover .acc-toggle {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 
 .product-accordions details p {
@@ -790,7 +790,7 @@
   height: 22px;
   border-radius: 7px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
   font-size: 0.6875rem;
   font-weight: 800;
 }
@@ -928,7 +928,7 @@
   min-height: 48px;
   border-radius: 99px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -973,7 +973,7 @@
 
 .seg button[aria-pressed='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .seg.small button {
@@ -1038,7 +1038,7 @@
 
 .measure-row button:hover {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .measure-row button:active {
@@ -1131,7 +1131,7 @@
 
 .advisor-result.ready .advisor-badge {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .advisor-result strong,

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { kidsSizeChart, sizeChart } from '@/commerce/store-content';
 import { ShopDialog } from './overlays';
+import { useShop } from '@/commerce/store';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 /**
  * Estimation indicative : on retient la plus grande des deux tailles
@@ -37,6 +39,7 @@ function Measure({
   max: number;
   onChange: (value: number) => void;
 }) {
+  const config = useShop((state) => state.config);
   return (
     <div className="measure">
       <div className="measure-head">
@@ -49,7 +52,7 @@ function Measure({
       <div className="measure-row">
         <button
           type="button"
-          aria-label={'Diminuer : ' + label.toLowerCase()}
+          aria-label={accessibleLabel(config, 'sizeDecrease') + ' : ' + label.toLowerCase()}
           onClick={() => onChange(Math.max(min, value - 1))}
         >
           <Minus size={16} aria-hidden="true" />
@@ -64,7 +67,7 @@ function Measure({
         />
         <button
           type="button"
-          aria-label={'Augmenter : ' + label.toLowerCase()}
+          aria-label={accessibleLabel(config, 'sizeIncrease') + ' : ' + label.toLowerCase()}
           onClick={() => onChange(Math.min(max, value + 1))}
         >
           <Plus size={16} aria-hidden="true" />
@@ -98,6 +101,7 @@ export function SizeDrawer({
   close: () => void;
   onPick: (size: string) => void;
 }) {
+  const config = useShop((state) => state.config);
   const [tab, setTab] = useState(kids ? 'table' : initialTab);
   const [fit, setFit] = useState<keyof typeof fits>('classic');
   const [height, setHeight] = useState(175);
@@ -115,7 +119,7 @@ export function SizeDrawer({
       close={close}
     >
       {!kids && (
-        <div className="seg" role="group" aria-label="Mode">
+        <div className="seg" role="group" aria-label={accessibleLabel(config, 'sizeMode')}>
           {(
             [
               ['advisor', 'Me conseiller'],
@@ -199,7 +203,7 @@ export function SizeDrawer({
 
       {tab === 'table' && !kids && (
         <>
-          <div className="seg small" role="group" aria-label="Coupe">
+          <div className="seg small" role="group" aria-label={accessibleLabel(config, 'sizeFit')}>
             {(Object.keys(fits) as Array<keyof typeof fits>).map((key) => (
               <button
                 key={key}

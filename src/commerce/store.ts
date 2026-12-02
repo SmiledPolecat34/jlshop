@@ -20,6 +20,14 @@ import {
   type Provider,
 } from './account';
 import {
+  chatId,
+  demoChats,
+  makeMessage,
+  sampleCustomerMessage,
+  type ChatAuthor,
+  type ChatThread,
+} from './chat';
+import {
   mockCatalog,
   mockOrders,
   mockSuppliers,
@@ -49,6 +57,20 @@ export const emptyFlockDraft: FlockDraft = {
 };
 
 type State = {
+  chats: ChatThread[];
+  /** Conversation du visiteur courant (côté boutique). */
+  chatThread: string | null;
+  startChat: (customer: string, email?: string) => string;
+  closeChat: () => void;
+  postChat: (
+    threadId: string,
+    author: ChatAuthor,
+    text: string,
+    auto?: boolean,
+    extra?: { fromAssistant?: boolean; context?: string },
+  ) => void;
+  readChat: (threadId: string, side: 'admin' | 'customer') => void;
+  simulateCustomerMessage: () => string;
   cart: CartLine[];
   presets: Array<{ id: string; name: string; config: StoreConfig }>;
   savePreset: (name: string, config: StoreConfig) => void;
@@ -89,6 +111,89 @@ const legacyPalette = { primary: '#10162b', accent: '#e5fa52' };
 export const useShop = create<State>()(
   persist(
     (set, get) => ({
+      chats: demoChats(),
+      chatThread: null,
+      startChat: (customer, email) => {
+        const id = chatId('chat');
+        set((state) => ({
+          chats: [
+            ...state.chats,
+            {
+              id,
+              customer: customer.trim() || 'Visiteur',
+              email: email?.trim() || undefined,
+              messages: [],
+              unreadAdmin: 0,
+              unreadCustomer: 0,
+            },
+          ],
+          chatThread: id,
+        }));
+        return id;
+      },
+      closeChat: () => set({ chatThread: null }),
+      postChat: (threadId, author, text, auto = false, extra) => {
+        if (!text.trim()) return;
+        set((state) => ({
+          chats: state.chats.map((thread) =>
+            thread.id === threadId
+              ? {
+                  ...thread,
+                  messages: [
+                    ...thread.messages,
+                    makeMessage(
+                      author,
+                      text,
+                      auto,
+                      undefined,
+                      extra,
+                    ),
+                  ],
+                  unreadAdmin:
+                    thread.unreadAdmin + (author === 'customer' ? 1 : 0),
+                  unreadCustomer:
+                    thread.unreadCustomer + (author === 'shop' ? 1 : 0),
+                }
+              : thread,
+          ),
+        }));
+      },
+      readChat: (threadId, side) =>
+        set((state) => {
+          const thread = state.chats.find((item) => item.id === threadId);
+          if (
+            !thread ||
+            (side === 'admin' ? !thread.unreadAdmin : !thread.unreadCustomer)
+          )
+            return state;
+          return {
+            chats: state.chats.map((item) =>
+              item.id === threadId
+                ? side === 'admin'
+                  ? { ...item, unreadAdmin: 0 }
+                  : { ...item, unreadCustomer: 0 }
+                : item,
+            ),
+          };
+        }),
+      simulateCustomerMessage: () => {
+        const sample = sampleCustomerMessage(get().chats.length);
+        const id = chatId('chat');
+        set((state) => ({
+          chats: [
+            ...state.chats,
+            {
+              id,
+              customer: sample.customer,
+              email: sample.email,
+              unreadAdmin: 1,
+              unreadCustomer: 0,
+              messages: [makeMessage('customer', sample.text)],
+            },
+          ],
+        }));
+        return id;
+      },
       cart: [],
       presets: [],
       savePreset: (name, config) =>

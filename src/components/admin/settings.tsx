@@ -1,20 +1,24 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
   defaultConfig,
   featureLabels,
+  typographies,
   type StoreConfig,
 } from '@/commerce/config';
 import { theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
+import { ContrastReport } from './contrast-report';
 import { ProductPicker } from './product-picker';
 import { StorePreview } from './store-preview';
 import { SectionProducts } from './section-products';
 import { productSelections } from '@/commerce/store-content';
+import { sectionAriaLabel } from '@/commerce/section-label';
+import { accessibleLabel, accessibleLabels } from '@/commerce/accessibility';
 
 const editablePages = [
   ['', 'Accueil', '/'],
@@ -127,6 +131,21 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           change('editorial', { ...draft.editorial, mainProduct: id })
         }
       />
+      <button
+        type="button"
+        className="picker-swap"
+        disabled={!draft.editorial.secondProduct}
+        onClick={() =>
+          change('editorial', {
+            ...draft.editorial,
+            mainProduct: draft.editorial.secondProduct,
+            secondProduct: draft.editorial.mainProduct,
+          })
+        }
+      >
+        <ArrowUpDown size={16} aria-hidden="true" />
+        Inverser les deux maillots
+      </button>
       <ProductPicker
         label="Maillot de droite (secondaire)"
         value={draft.editorial.secondProduct}
@@ -253,6 +272,10 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 />
               </label>
             </div>
+            <ContrastReport
+              colors={draft}
+              onChange={(key, hex) => change(key, hex)}
+            />
             <label>
               Typographie
               <select
@@ -264,8 +287,11 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                   )
                 }
               >
-                <option>Barlow Condensed</option>
-                <option>Inter Variable</option>
+                {typographies.map((font) => (
+                  <option key={font} value={font} style={{ fontFamily: `"${font}", sans-serif` }}>
+                    {font.replace(' Variable', '')}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
@@ -455,7 +481,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                       type="button"
                       className="icon"
                       disabled={index === 0}
-                      aria-label={'Monter ' + sectionLabels[section.type]}
+                      aria-label={accessibleLabel(draft, 'sectionMoveUp') + ' ' + sectionLabels[section.type]}
                       onClick={() => move(index, -1)}
                     >
                       <ChevronUp />
@@ -464,7 +490,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                       type="button"
                       className="icon"
                       disabled={index === draft.sections.length - 1}
-                      aria-label={'Descendre ' + sectionLabels[section.type]}
+                      aria-label={accessibleLabel(draft, 'sectionMoveDown') + ' ' + sectionLabels[section.type]}
                       onClick={() => move(index, 1)}
                     >
                       <ChevronDown />
@@ -502,6 +528,16 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                         ),
                       )
                     }
+                  />
+                </label>
+                <label>
+                  Libellé accessible de la section (lecteurs d’écran)
+                  <input
+                    value={section.ariaLabel ?? ''}
+                    placeholder={sectionAriaLabel({ ...section, ariaLabel: undefined })}
+                    onChange={(event) => change('sections', draft.sections.map((item, i) =>
+                      i === index ? { ...item, ariaLabel: event.target.value || undefined } : item,
+                    ))}
                   />
                 </label>
                 <label>
@@ -578,7 +614,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 placeholder="Ex. Découvrir les nouveautés"
                 onChange={(event) => change('pageLinks', {
                   ...draft.pageLinks,
-                  [editingPage]: { label: event.target.value, href: draft.pageLinks[editingPage]?.href ?? '' },
+                  [editingPage]: { ...draft.pageLinks[editingPage], label: event.target.value, href: draft.pageLinks[editingPage]?.href ?? '' },
                 })}
               />
             </label>
@@ -589,10 +625,23 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 placeholder="/catalogue ou https://..."
                 onChange={(event) => change('pageLinks', {
                   ...draft.pageLinks,
-                  [editingPage]: { label: draft.pageLinks[editingPage]?.label ?? '', href: event.target.value },
+                  [editingPage]: { ...draft.pageLinks[editingPage], label: draft.pageLinks[editingPage]?.label ?? '', href: event.target.value },
                 })}
               />
             </label>
+            {draft.pageLinks[editingPage] && (
+              <label>
+                Libellé accessible du bouton
+                <input
+                  value={draft.pageLinks[editingPage].ariaLabel ?? ''}
+                  placeholder={draft.pageLinks[editingPage].label || 'Identique au texte du bouton'}
+                  onChange={(event) => change('pageLinks', {
+                    ...draft.pageLinks,
+                    [editingPage]: { ...draft.pageLinks[editingPage], ariaLabel: event.target.value || undefined },
+                  })}
+                />
+              </label>
+            )}
             {draft.pageLinks[editingPage] && (
               <button type="button" className="button outline" onClick={() => {
                 const next = { ...draft.pageLinks };
@@ -614,8 +663,38 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                   Destination
                   <input value={link.href} onChange={(event) => change('navigation', draft.navigation.map((item, i) => i === index ? { ...item, href: event.target.value } : item))} />
                 </label>
+                <label>
+                  Libellé accessible
+                  <input value={link.ariaLabel ?? ''} placeholder={link.label} onChange={(event) => change('navigation', draft.navigation.map((item, i) => i === index ? { ...item, ariaLabel: event.target.value || undefined } : item))} />
+                </label>
               </div>
             ))}
+          </article>
+          <article className="panel stack">
+            <h2>Libellés d’accessibilité</h2>
+            <p className="muted">Ces descriptions sont lues par les lecteurs d’écran. Laisse un champ vide pour utiliser le libellé proposé.</p>
+            <details className="cms-accessibility">
+              <summary>Modifier les libellés proposés</summary>
+            <div className="two-fields">
+              {Object.entries(accessibleLabels).map(([key, [title, fallback]]) => (
+                <label key={key}>
+                  {title}
+                  <input
+                    value={draft.accessibility[key] ?? fallback}
+                    onChange={(event) => {
+                      change('accessibility', { ...draft.accessibility, [key]: event.target.value });
+                    }}
+                    onBlur={(event) => {
+                      if (event.target.value.trim()) return;
+                      const next = { ...draft.accessibility };
+                      delete next[key];
+                      change('accessibility', next);
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+            </details>
           </article>
           <div className="admin-actions settings-actions">
             <button className="button dark">

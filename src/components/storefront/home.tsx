@@ -21,6 +21,8 @@ import {
   reviews,
 } from '@/commerce/store-content';
 import type { Section, StoreConfig } from '@/commerce/config';
+import { sectionAriaLabel } from '@/commerce/section-label';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { ProductImage } from '../shared';
 import { ProductGrid } from './catalog';
 import { ReviewScroller } from './review-scroller';
@@ -31,12 +33,14 @@ function Hero({
   secondProduct,
   editorial,
   collections,
+  config,
 }: {
   section: Section;
   product: Product;
   secondProduct?: Product;
   editorial: StoreConfig['editorial'];
   collections: boolean;
+  config: StoreConfig;
 }) {
   const router = useRouter();
   const second = secondProduct;
@@ -62,7 +66,7 @@ function Hero({
     <Link
       href={'/produit/' + item.id}
       className={'hero-pick hero-pick-' + side}
-      aria-label={'Découvrir le ' + item.name}
+      aria-label={accessibleLabel(config, 'featuredProduct') + ' ' + item.name}
       onClick={(event) => open(event, side)}
     >
       <span className="hero-caption">
@@ -87,7 +91,7 @@ function Hero({
         </h1>
         <p className="hero-description">{section.subtitle}</p>
         <div className="hero-actions">
-          <Link href="/catalogue" className="button accent">
+          <Link href={section.href || '/catalogue'} className="button accent">
             Découvrir les maillots
           </Link>
           {collections && (
@@ -144,6 +148,7 @@ export function Home({
     hero: (section) =>
       featured && (
         <Hero
+          config={config}
           section={section}
           product={featured}
           secondProduct={secondary}
@@ -216,7 +221,7 @@ export function Home({
       </section>
     ),
     benefits: (section) => (
-      <section className="benefits" aria-label={section.title}>
+      <section className="benefits">
         {[
           [Truck, 'Livraison suivie', 'Suivi disponible après expédition'],
           [Shirt, 'Flocage personnalisé', 'Ajoute ton nom et ton numéro'],
@@ -261,7 +266,7 @@ export function Home({
             </span>
             <small>{reviews.length} avis fictifs · démonstration</small>
           </div>
-          <ReviewScroller>
+          <ReviewScroller config={config}>
             {reviews.map(([name, copy, tag, rating]) => (
               <article key={name} className="review-card">
                 <span className="review-quote" aria-hidden="true">
@@ -307,7 +312,7 @@ export function Home({
         .filter((section) => section.enabled)
         .toSorted((a, b) => a.position - b.position)
         .map((section) => (
-          <div key={section.id} data-variant={section.variant}>
+          <div key={section.id} data-variant={section.variant} role="region" aria-label={sectionAriaLabel(section)}>
             {sections[section.type](section)}
           </div>
         ))}

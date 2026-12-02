@@ -34,12 +34,28 @@ const flags = z
     ) as Record<keyof typeof featureLabels, z.ZodBoolean>,
   )
   .extend({ leagueNav: z.boolean().default(true) });
+/** Polices proposées dans l'administration (toutes chargées localement). */
+export const typographies = [
+  'Barlow Condensed',
+  'Oswald',
+  'Bebas Neue',
+  'Anton',
+  'Montserrat',
+  'Poppins',
+  'Space Grotesk',
+  'Playfair Display',
+  'DM Sans Variable',
+  'Barlow',
+  'Archivo Black',
+  'Inter Variable',
+] as const;
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
 const redirectUrl = z.string().regex(/^(?:\/(?!\/)[^\s]*|#[^\s]+|https?:\/\/[^\s]+)$/i);
 const navItem = z.object({
   label: z.string().min(1),
   href: z.string().startsWith('/'),
+  ariaLabel: z.string().trim().min(1).optional(),
 });
 export const configSchema = z.object({
   name: z.string().trim().min(1),
@@ -47,9 +63,14 @@ export const configSchema = z.object({
   favicon: imageSource,
   primary: color,
   accent: color,
-  typography: z.enum(['Barlow Condensed', 'Inter Variable']),
+  text: color.default('#10162b'),
+  muted: color.default('#596071'),
+  onPrimary: color.default('#ffffff'),
+  onAccent: color.default('#ffffff'),
+  typography: z.enum(typographies),
   corners: z.number().min(0).max(24),
   promotion: z.string(),
+  accessibility: z.record(z.string(), z.string().trim().min(1)).default({}),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
   catalogSelections: z.record(z.string(), z.object({
     productIds: z.array(z.string()).optional(),
@@ -61,6 +82,7 @@ export const configSchema = z.object({
   pageLinks: z.record(z.string(), z.object({
     label: z.string().trim().min(1),
     href: redirectUrl,
+    ariaLabel: z.string().trim().min(1).optional(),
   })).default({}),
   quickNavigation: z.array(navItem).default(defaultLeagues),
   editorial: z
@@ -84,6 +106,7 @@ export const configSchema = z.object({
         variant: z.enum(['standard', 'compact']),
         productIds: z.array(z.string()).optional(),
         href: redirectUrl.optional(),
+        ariaLabel: z.string().trim().min(1).optional(),
       }),
     )
     .refine(
@@ -101,6 +124,10 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   favicon: '/images/logo.jpeg',
   primary: '#0a0f1a',
   accent: '#3d7fad',
+  text: '#10162b',
+  muted: '#596071',
+  onPrimary: '#ffffff',
+  onAccent: '#ffffff',
   typography: 'Barlow Condensed',
   corners: 10,
   promotion: 'Livraison offerte dès 60 €',

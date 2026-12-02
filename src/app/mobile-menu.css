@@ -36,7 +36,7 @@
   height: 48px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -139,7 +139,7 @@
   height: 38px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .mobile-tiles {
@@ -218,7 +218,7 @@
 
 .mobile-panel-bar .dark {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 @media (min-width: 1051px) {
@@ -394,7 +394,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   font-size: 0.6875rem;
   font-weight: 800;
 }
@@ -418,7 +418,7 @@
 
 .drawer-add:hover {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
 }
 
 .drawer-best-name {

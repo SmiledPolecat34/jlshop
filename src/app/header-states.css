@@ -85,7 +85,7 @@
   border: 2px solid #fff;
   border-radius: 99px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
   font-size: 0.625rem;
   font-weight: 800;
   line-height: 1;
@@ -105,7 +105,7 @@
   padding: 11px 18px;
   border-radius: 99px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;

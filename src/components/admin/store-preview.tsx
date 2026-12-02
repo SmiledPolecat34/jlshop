@@ -7,6 +7,7 @@ import type { StoreConfig } from '@/commerce/config';
 import { theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Footer, Header } from '../storefront/chrome';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 export function StorePreview({
   config,
@@ -47,7 +48,8 @@ export function StorePreview({
     if (!element) return;
     const initialize = () => {
       const doc = element.contentDocument;
-      if (!doc?.head.querySelector('meta[name="viewport"]')) return;
+      // Le document de l'iframe peut exister sans <head> tant qu'il charge.
+      if (!doc?.head?.querySelector('meta[name="viewport"]')) return;
       if (!doc.head.querySelector('[data-preview-styles]')) {
         const marker = doc.createElement('meta');
         marker.dataset.previewStyles = 'true';
@@ -78,14 +80,14 @@ export function StorePreview({
           <h2>Aperçu de la boutique</h2>
           <p>Les modifications apparaissent en direct.</p>
         </div>
-        <div className="preview-switch" role="group" aria-label="Appareil de prévisualisation">
+        <div className="preview-switch" role="group" aria-label={accessibleLabel(config, 'previewDevice')}>
           <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>Ordinateur</button>
           <button type="button" aria-pressed={device === 'tablet'} onClick={() => setDevice('tablet')}>Tablette</button>
           <button type="button" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Mobile</button>
         </div>
       </div>
       {device !== 'desktop' && (
-        <div className="preview-orientation" role="group" aria-label="Orientation de l’appareil">
+        <div className="preview-orientation" role="group" aria-label={accessibleLabel(config, 'previewOrientation')}>
           <button type="button" aria-pressed={orientation === 'portrait'} onClick={() => setOrientation('portrait')}>Portrait</button>
           <button type="button" aria-pressed={orientation === 'landscape'} onClick={() => setOrientation('landscape')}>Paysage</button>
         </div>

@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 
-export function ReviewScroller({ children }: { children: ReactNode }) {
+export function ReviewScroller({ children, config }: { children: ReactNode; config: StoreConfig }) {
   const rail = useRef<HTMLDivElement>(null);
   const animation = useRef<number | null>(null);
   const direction = useRef(0);
@@ -77,11 +79,11 @@ export function ReviewScroller({ children }: { children: ReactNode }) {
 
   return (
     <div className="review-scroller">
-      <div className="review-controls" role="group" aria-label="Défilement des avis">
-        <button type="button" aria-label="Avis précédents" onClick={() => move(-1)}>
+      <div className="review-controls" role="group" aria-label={accessibleLabel(config, 'reviewControls')}>
+        <button type="button" aria-label={accessibleLabel(config, 'reviewPrevious')} onClick={() => move(-1)}>
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Avis suivants" onClick={() => move(1)}>
+        <button type="button" aria-label={accessibleLabel(config, 'reviewNext')} onClick={() => move(1)}>
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
@@ -89,7 +91,7 @@ export function ReviewScroller({ children }: { children: ReactNode }) {
         ref={rail}
         className="review-grid"
         role="region"
-        aria-label="Avis des supporters"
+        aria-label={accessibleLabel(config, 'reviewRegion')}
         tabIndex={0}
         onPointerMove={moveAtEdge}
         onPointerLeave={stopImmediately}

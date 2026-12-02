@@ -19,6 +19,7 @@ import { emptyFlockDraft, useShop } from '@/commerce/store';
 import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
+import { accessibleLabel } from '@/commerce/accessibility';
 import type { StoreConfig } from '@/commerce/config';
 import { flockSizes, underNumberFee, type FlockSize } from '@/commerce/flocking';
 import { Crumb } from './chrome';
@@ -57,6 +58,7 @@ function FlockExample({
   number: string;
   close: () => void;
 }) {
+  const config = useShop((state) => state.config);
   const shownName = (name.trim() || 'Votre nom').toUpperCase();
   const shownNumber = number.trim() || '10';
   return (
@@ -65,7 +67,7 @@ function FlockExample({
         <svg
           viewBox="0 0 220 190"
           role="img"
-          aria-label={'Aperçu : ' + shownName + ' ' + shownNumber}
+          aria-label={accessibleLabel(config, 'flockPreview') + ' : ' + shownName + ' ' + shownNumber}
         >
           <path
             d="M72 16 L40 32 L8 68 L34 90 L52 74 L52 172 L168 172 L168 74 L186 90 L212 68 L180 32 L148 16 Q110 40 72 16Z"
@@ -260,6 +262,7 @@ export function ProductPage({
       <div className="product-detail">
         <ProductGallery
           product={product}
+          config={config}
           favorites={config.features.favorites}
           flock={
             hasFlocking
@@ -664,21 +667,22 @@ export function Quantity({
   value: number;
   setValue: (value: number) => void;
 }) {
+  const config = useShop((state) => state.config);
   return (
     <div className="qty">
       <button
         type="button"
         className="icon"
-        aria-label="Diminuer la quantité"
+        aria-label={accessibleLabel(config, 'quantityMinus')}
         onClick={() => setValue(value - 1)}
       >
         <Minus size={16} />
       </button>
-      <output aria-label="Quantité">{value}</output>
+      <output aria-label={accessibleLabel(config, 'quantityValue')}>{value}</output>
       <button
         type="button"
         className="icon"
-        aria-label="Augmenter la quantité"
+        aria-label={accessibleLabel(config, 'quantityPlus')}
         onClick={() => setValue(value + 1)}
       >
         <Plus size={16} />

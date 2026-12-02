@@ -3,6 +3,8 @@
 import { useMemo, useState, type FocusEvent } from 'react';
 import { ChevronsUpDown, Link2, Search } from 'lucide-react';
 import type { Product } from '@/commerce/data';
+import { useShop } from '@/commerce/store';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 function Thumb({ product }: { product?: Product }) {
   return (
@@ -35,6 +37,7 @@ export function ProductPicker({
   /** Si défini, propose une option « aucun produit ». */
   emptyLabel?: string;
 }) {
+  const config = useShop((state) => state.config);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const selected = items.find((item) => item.id === value);
@@ -96,7 +99,7 @@ export function ProductPicker({
               autoFocus
               type="search"
               placeholder="Rechercher un maillot, un club…"
-              aria-label={'Rechercher — ' + label}
+              aria-label={accessibleLabel(config, 'pickerSearch') + ' — ' + label}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

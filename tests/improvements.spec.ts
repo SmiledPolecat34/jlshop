@@ -10,7 +10,7 @@ test('les dispositions et presets personnalisés sont prévisualisés puis conse
   await presets.getByLabel('Disposition de départ').selectOption('collections');
   await presets.getByRole('button', { name: 'Appliquer la disposition' }).click();
   await expect(page.locator('.config-section').nth(1).getByRole('checkbox', { name: 'Collections', exact: true })).toBeChecked();
-  await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
+  await expect(page.getByLabel('Couleur principale', { exact: true })).toHaveValue('#101a32');
   await page.getByLabel('Nom de la boutique').fill('Boutique été');
   await presets.getByLabel('Nom du preset').fill('Campagne été');
   await presets.getByRole('button', { name: 'Enregistrer ce preset' }).click();
@@ -18,7 +18,7 @@ test('les dispositions et presets personnalisés sont prévisualisés puis conse
   await presets.getByLabel('Preset enregistré').selectOption({ label: 'Campagne été' });
   await presets.getByRole('button', { name: 'Appliquer le preset' }).click();
   await expect(page.getByLabel('Nom de la boutique')).toHaveValue('Boutique été');
-  await expect(page.getByLabel('Couleur principale')).toHaveValue('#101a32');
+  await expect(page.getByLabel('Couleur principale', { exact: true })).toHaveValue('#101a32');
   await expect(page.locator('.config-section').nth(1).getByRole('checkbox', { name: 'Collections', exact: true })).toBeChecked();
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await page.reload();
@@ -85,7 +85,7 @@ test('le CMS enregistre les produits et les liens choisis', async ({ page }) => 
   await pageLinks.getByLabel('Texte du bouton').fill('Découvrir le suivi');
   await pageLinks.getByLabel('Destination', { exact: true }).fill('/suivi');
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
-  await expect(page.getByRole('status')).toContainText('Configuration enregistrée');
+  await expect(page.getByRole('status').filter({ hasText: 'Configuration enregistrée' })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Produits par page du catalogue')).toHaveValue('6');
   await page.goto('/catalogue');

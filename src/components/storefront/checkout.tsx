@@ -4,8 +4,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BadgeCheck, ShoppingBag } from 'lucide-react';
-import { useShop } from '@/commerce/store';
-import { delivery, euros, total, type Product } from '@/commerce/data';
+import { catalog, useShop } from '@/commerce/store';
+import {
+  delivery,
+  euros,
+  total,
+  type OrderStatus,
+  type Product,
+} from '@/commerce/data';
 import type { Address } from '@/commerce/account';
 import {
   defaultDeliveryOption,
@@ -13,6 +19,7 @@ import {
   deliveryOptions,
 } from '@/commerce/delivery-options';
 import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
 import { Quantity } from './product';
@@ -314,8 +321,27 @@ export function Basket({
   );
 }
 
+const trackingDate = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const trackingSteps = [
+  'Commande enregistrée',
+  'En cours de préparation',
+  'Colis expédié',
+] as const;
+
+function trackingStepIndex(status: OrderStatus): number {
+  if (status === 'Expédiée') return 2;
+  if (status === 'À transmettre') return 0;
+  return 1;
+}
+
 export function Tracking({ config }: { config: StoreConfig }) {
   const orders = useShop((state) => state.orders);
+  const overrides = useShop((state) => state.overrides);
   const recent = useShop((state) => state.recent);
   const account = useShop((state) =>
     state.accounts.find((item) => item.id === state.session),
@@ -333,47 +359,65 @@ export function Tracking({ config }: { config: StoreConfig }) {
     });
   }, []);
   const order = orders.find((item) => item.id === submitted);
+  const productsById = new Map(
+    catalog(overrides).map((item) => [item.id, item]),
+  );
+  const itemCount =
+    order?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+  const orderSubtotal = order ? total(order.lines) : 0;
+  const orderTotal = orderSubtotal + (order?.shipping?.cost ?? 0);
+  const currentStep = order ? trackingStepIndex(order.status) : 0;
+
   return (
-    <div className="wrap inner-page narrow order-tracking-page">
+    <div className="wrap inner-page info-page order-tracking-page">
       <Crumb>Suivi</Crumb>
-      <div className="order-tracking-card">
-        <p className="eyebrow">Espace commande</p>
-        <h1>Suivi de commande</h1>
-        <p className="muted">
-          Utilise la référence affichée lors de la confirmation.
-        </p>
-        {confirmed && order && (
-          <p className="notice" role="status">
-            <BadgeCheck size={18} /> Commande fictive confirmée. Référence{' '}
-            {order.id}.{' '}
+      <p className="eyebrow">Espace commande</p>
+      <h1>Suivi de commande</h1>
+      <p className="info-lead">
+        Saisis la référence affichée lors de la confirmation (ex. JL-1001) pour
+        consulter l’état de ton colis.
+      </p>
+
+      {confirmed && order && (
+        <p className="tracking-notice" role="status">
+          <BadgeCheck size={18} aria-hidden="true" />
+          <span>
+            Commande fictive confirmée. Référence <strong>{order.id}</strong>.{' '}
             {account && (
               <Link href="/compte/commandes">Voir mes commandes</Link>
             )}
-          </p>
-        )}
-        <form
-          className="search-bar panel"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setConfirmed(false);
-            setSubmitted(id.trim().toUpperCase());
-          }}
-        >
-          <input
-            placeholder="Ex. JL-1001"
-            aria-label="Numéro de commande"
-            value={id}
-            onChange={(event) => setId(event.target.value)}
-            required
-          />
-          <button className="button dark">Suivre</button>
-        </form>
-        {recent.length > 0 && (
-          <p>
-            Dernières commandes sur cet appareil&nbsp;{' '}
+          </span>
+        </p>
+      )}
+
+      <form
+        className="tracking-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setConfirmed(false);
+          setSubmitted(id.trim().toUpperCase());
+        }}
+      >
+        <input
+          placeholder="Ex. JL-1001"
+          aria-label={accessibleLabel(config, 'trackingNumber')}
+          value={id}
+          onChange={(event) => setId(event.target.value)}
+          required
+        />
+        <button className="button dark">Suivre</button>
+      </form>
+
+      {recent.length > 0 && (
+        <div className="tracking-recent">
+          <span>Commandes récentes</span>
+          <div className="tracking-chips">
             {recent.map((value) => (
               <button
-                className="text-link"
+                type="button"
+                className={
+                  'tracking-chip' + (value === submitted ? ' is-active' : '')
+                }
                 key={value}
                 onClick={() => {
                   setId(value);
@@ -384,39 +428,126 @@ export function Tracking({ config }: { config: StoreConfig }) {
                 {value}
               </button>
             ))}
-          </p>
-        )}
-        {submitted &&
-          (order ? (
-            <article className="panel stack">
-              <h2>{order.id}</h2>
-              <p>{order.status}</p>
-              {order.shipping && (
-                <p>
-                  Livraison {order.shipping.carrier} · {order.shipping.label} (
-                  {order.shipping.days}) ·{' '}
-                  {order.shipping.cost ? euros(order.shipping.cost) : 'offerte'}
+          </div>
+        </div>
+      )}
+
+      {submitted &&
+        (order ? (
+          <article className="tracking-result">
+            <header className="tracking-result-head">
+              <div>
+                <h2>{order.id}</h2>
+                <p className="tracking-subtitle">
+                  {trackingDate.format(new Date(order.date))} · {itemCount}{' '}
+                  {itemCount > 1 ? 'articles' : 'article'} ·{' '}
+                  {euros(orderTotal)}
                 </p>
-              )}
-              {order.address && (
-                <p>
-                  Adresse : {order.address.line1}, {order.address.postalCode}{' '}
-                  {order.address.city}
-                </p>
-              )}
-              {config.features.tracking && (
+              </div>
+              <span className="status-pill">{order.status}</span>
+            </header>
+
+            <ol
+              className="tracking-steps"
+              aria-label="Avancement de la commande"
+            >
+              {trackingSteps.map((label, index) => (
+                <li
+                  key={label}
+                  className={
+                    index < currentStep
+                      ? 'is-done'
+                      : index === currentStep
+                        ? 'is-current'
+                        : ''
+                  }
+                >
+                  <span className="tracking-dot" aria-hidden="true" />
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ol>
+
+            {config.features.tracking &&
+              (order.tracking ? (
                 <ShipmentTracking key={order.id} order={order} />
-              )}
-              {order.lines.map((line) => (
-                <p key={line.key}>
-                  {line.quantity} × {line.name} · {line.size}
+              ) : (
+                <p className="tracking-pending">
+                  Le numéro de suivi sera disponible dès l’expédition du colis.
                 </p>
               ))}
-            </article>
-          ) : (
-            <p role="status">Commande introuvable.</p>
-          ))}
-      </div>
+
+            {(order.shipping || order.address) && (
+              <div className="tracking-meta">
+                {order.shipping && (
+                  <div>
+                    <span className="tracking-label">Mode de livraison</span>
+                    <p>
+                      {order.shipping.carrier} · {order.shipping.label} (
+                      {order.shipping.days}) ·{' '}
+                      {order.shipping.cost
+                        ? euros(order.shipping.cost)
+                        : 'offerte'}
+                    </p>
+                  </div>
+                )}
+                {order.address && (
+                  <div>
+                    <span className="tracking-label">Adresse de livraison</span>
+                    <p>
+                      {order.address.line1}, {order.address.postalCode}{' '}
+                      {order.address.city}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <section className="tracking-lines" aria-label="Articles">
+              <span className="tracking-label">
+                {order.lines.length > 1 ? 'Articles' : 'Article'}
+              </span>
+              <ul>
+                {order.lines.map((line) => {
+                  const product = productsById.get(line.product);
+                  return (
+                    <li key={line.key} className="tracking-line">
+                      {product && (
+                        <div className="tracking-thumb">
+                          <ProductImage product={product} />
+                        </div>
+                      )}
+                      <div className="tracking-line-info">
+                        <strong>
+                          {line.quantity} × {line.name}
+                        </strong>
+                        <p>
+                          Taille {line.size}
+                          {line.printing && ' · Flocage ' + line.printing}
+                        </p>
+                      </div>
+                      <span className="tracking-line-price">
+                        {euros(line.quantity * line.unitPrice)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="tracking-total">
+                <span>Total</span>
+                <strong>{euros(orderTotal)}</strong>
+              </div>
+            </section>
+          </article>
+        ) : (
+          <div className="tracking-empty" role="status">
+            <strong>Commande introuvable.</strong>
+            <p>
+              Aucune commande ne correspond à « {submitted} ». Vérifie ta
+              référence ou consulte ton espace compte.
+            </p>
+          </div>
+        ))}
     </div>
   );
 }

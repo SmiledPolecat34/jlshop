@@ -14,6 +14,8 @@ import { PhotoCredits } from './storefront/photo-credits';
 import { LegalNotice, SizeGuide } from './storefront/info-pages';
 import { AccountPage } from './storefront/account';
 import { DocPage, docSlugs } from './storefront/doc-pages';
+import { ChatPage } from './storefront/chat';
+import { Assistant } from './storefront/assistant';
 
 export function Storefront({ path }: { path: string }) {
   useLocalShop();
@@ -47,6 +49,7 @@ export function Storefront({ path }: { path: string }) {
   if (path === 'compte' || path.startsWith('compte/'))
     page = <AccountPage path={path} config={config} />;
   if (docSlugs.includes(path)) page = <DocPage slug={path} config={config} />;
+  if (path === 'chat') page = <ChatPage config={config} />;
   if (path === 'guide-des-tailles') page = <SizeGuide />;
   if (path === 'mentions-legales') page = <LegalNotice config={config} />;
   if (path === 'favoris')
@@ -113,13 +116,14 @@ export function Storefront({ path }: { path: string }) {
         {page}
         {pageLink && (
           <div className="wrap page-custom-link">
-            <Link className="button outline" href={pageLink.href}>
+            <Link className="button outline" href={pageLink.href} aria-label={pageLink.ariaLabel}>
               {pageLink.label} <ChevronRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
       </main>
       <Footer config={config} />
+      {path !== 'chat' && <Assistant config={config} items={items} />}
     </div>
   );
 }

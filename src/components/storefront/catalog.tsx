@@ -9,6 +9,7 @@ import { useShop } from '@/commerce/store';
 import { catalogDimensions, queryCatalog } from '@/commerce/catalog-query';
 import { euros, type Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
 import { CountryPicker } from './countries';
@@ -34,6 +35,7 @@ const sortOptions = [
 ];
 
 export function FavoriteButton({ product }: { product: Product }) {
+  const config = useShop((state) => state.config);
   const favorite = useShop((state) => state.favorites.includes(product.id));
   const toggle = useShop((state) => state.favorite);
   const [toast, setToast] = useState<{
@@ -51,7 +53,7 @@ export function FavoriteButton({ product }: { product: Product }) {
       <button
         className={'icon heart ' + (favorite ? 'active' : '')}
         aria-label={
-          (favorite ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') +
+          accessibleLabel(config, favorite ? 'favoriteRemove' : 'favoriteAdd') + ' : ' +
           product.name
         }
         aria-pressed={favorite}
@@ -257,6 +259,7 @@ export function Catalog({
       <h1>{title}</h1>
       {nations && (
         <CountryPicker
+          config={config}
           items={items.filter((item) => item.league === 'Sélections')}
           selected={filters.team ?? ''}
           onSelect={(team) => filter('team', team)}
@@ -269,7 +272,7 @@ export function Catalog({
               <Search size={18} />
               <input
                 type="search"
-                aria-label="Rechercher dans le catalogue"
+                aria-label={accessibleLabel(config, 'catalogSearch')}
                 placeholder="Chercher un maillot…"
                 value={filters.q ?? ''}
                 onChange={(event) => filter('q', event.target.value)}
@@ -336,6 +339,8 @@ export function Catalog({
             return (
               <CatalogFacet
                 key={key}
+                facetKey={key}
+                defaultOpen={key === 'collection' || key === 'league'}
                 label={dimension.label}
                 value={filters[key] ?? ''}
                 chips={chips}
@@ -369,14 +374,14 @@ export function Catalog({
             {shown.length} article(s)
           </p>
           {activeFilters > 0 && (
-            <div className="active-filters" aria-label="Filtres actifs">
+            <div className="active-filters" aria-label={accessibleLabel(config, 'activeFilters')}>
               {activeDimensions
                 .map(({ key, label }) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => filter(key, '')}
-                    aria-label={'Supprimer le filtre ' + label}
+                    aria-label={accessibleLabel(config, 'removeFilter') + ' ' + label}
                   >
                     {filters[key]}
                     {key === 'price' && ' € max.'}{' '}
@@ -397,7 +402,7 @@ export function Catalog({
                   <span
                     className="load-more-bar"
                     role="progressbar"
-                    aria-label="Maillots affichés"
+                    aria-label={accessibleLabel(config, 'catalogProgress')}
                     aria-valuemin={0}
                     aria-valuemax={shown.length}
                     aria-valuenow={visible.length}

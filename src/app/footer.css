@@ -116,7 +116,7 @@
   height: 38px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 
 .reassure-card strong,

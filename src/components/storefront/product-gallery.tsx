@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Product } from '@/commerce/data';
 import type { FlockSize } from '@/commerce/flocking';
+import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 import { ProductImage } from '../shared';
 import { FavoriteButton } from './catalog';
 import { FlockOverlay } from './flock-preview';
@@ -34,10 +36,12 @@ const directions = new Map([
 export function ProductGallery({
   product,
   favorites,
+  config,
   flock = null,
 }: {
   product: Product;
   favorites: boolean;
+  config: StoreConfig;
   flock?: FlockPreview | null;
 }) {
   const [selected, setSelected] = useState(0);
@@ -116,7 +120,7 @@ export function ProductGallery({
           className="gallery-viewport"
           role={zoomed ? 'group' : undefined}
           aria-label={
-            zoomed ? 'Image agrandie, déplacez-vous avec les flèches' : undefined
+            zoomed ? accessibleLabel(config, 'galleryMove') : undefined
           }
           tabIndex={zoomed ? 0 : undefined}
           onKeyDown={moveWithKeys}
@@ -175,7 +179,7 @@ export function ProductGallery({
                 <button
                   className="icon gallery-arrow prev"
                   type="button"
-                  aria-label="Photo précédente"
+                  aria-label={accessibleLabel(config, 'previousPhoto')}
                   onClick={() => showPhoto(selected - 1)}
                 >
                   <ChevronLeft size={18} />
@@ -183,7 +187,7 @@ export function ProductGallery({
                 <button
                   className="icon gallery-arrow next"
                   type="button"
-                  aria-label="Photo suivante"
+                  aria-label={accessibleLabel(config, 'nextPhoto')}
                   onClick={() => showPhoto(selected + 1)}
                 >
                   <ChevronRight size={18} />
@@ -195,7 +199,7 @@ export function ProductGallery({
               className="icon gallery-zoom"
               type="button"
               aria-label={
-                zoomed ? 'Revenir à la vue générale' : 'Agrandir le maillot'
+                accessibleLabel(config, zoomed ? 'zoomOut' : 'zoomIn')
               }
               aria-pressed={zoomed}
               onClick={(event) => {
@@ -220,7 +224,7 @@ export function ProductGallery({
               key={photo}
               type="button"
               className="gallery-thumb"
-              aria-label={'Photo ' + (number + 1)}
+              aria-label={accessibleLabel(config, 'galleryPhoto') + ' ' + (number + 1)}
               aria-pressed={selected === number}
               data-preview={preview === number}
               onClick={() => showPhoto(number)}

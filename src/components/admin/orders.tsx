@@ -9,6 +9,7 @@ import { mockOrders } from '@/commerce/services';
 import { ShipmentTracking } from '../shipment-tracking';
 import { Button } from '../ui/button';
 import { Heading } from './heading';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 export function Orders({ config }: { config: StoreConfig }) {
   const orders = useShop((state) => state.orders);
@@ -102,7 +103,7 @@ export function Orders({ config }: { config: StoreConfig }) {
                   {config.features.whatsapp && config.features.suppliers && (
                     <input
                       type="checkbox"
-                      aria-label={'Sélectionner ' + item.id}
+                      aria-label={accessibleLabel(config, 'orderSelect') + ' ' + item.id}
                       checked={selected.includes(item.id)}
                       onChange={(event) => {
                         setSelected(

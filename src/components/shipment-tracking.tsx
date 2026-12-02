@@ -12,8 +12,11 @@ export function ShipmentTracking({ order }: { order: Order }) {
   const tracking = order.tracking;
   return (
     <div className="shipment-tracking">
-      <p>
-        <PackageCheck size={18} /> {order.carrier} · {tracking}
+      <p className="shipment-tracking-code">
+        <PackageCheck size={17} aria-hidden="true" />
+        <span>
+          <strong>{order.carrier}</strong> · {tracking}
+        </span>
       </p>
       <div className="admin-actions">
         <button

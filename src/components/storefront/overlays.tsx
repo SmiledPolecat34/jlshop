@@ -9,6 +9,7 @@ import { queryCatalog } from '@/commerce/catalog-query';
 import { delivery, euros, total, type Product } from '@/commerce/data';
 import { productSelections } from '@/commerce/store-content';
 import { ProductImage } from '../shared';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 export function ShopDialog({
   id,
@@ -25,6 +26,7 @@ export function ShopDialog({
   close: () => void;
   children: ReactNode;
 }) {
+  const config = useShop((state) => state.config);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -73,7 +75,7 @@ export function ShopDialog({
             className="icon dialog-close"
             type="button"
             onClick={dismiss}
-            aria-label="Fermer"
+            aria-label={accessibleLabel(config, 'dialogClose')}
           >
             {mode === 'search' ? <span>Fermer</span> : <X size={20} />}
           </button>
@@ -115,6 +117,7 @@ export function SearchOverlay({
   items: Product[];
   close: () => void;
 }) {
+  const config = useShop((state) => state.config);
   const [query, setQuery] = useState('');
   const featured = productSelections.bestsellers.flatMap(
     (id) => items.find((item) => item.id === id) ?? [],
@@ -145,7 +148,7 @@ export function SearchOverlay({
           <Search size={20} aria-hidden="true" />
           <input
             autoFocus
-            aria-label="Rechercher un produit"
+            aria-label={accessibleLabel(config, 'searchInput')}
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -153,7 +156,7 @@ export function SearchOverlay({
             autoComplete="off"
           />
         </label>
-        <button className="search-submit" aria-label="Rechercher">
+        <button className="search-submit" aria-label={accessibleLabel(config, 'search')}>
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </form>
@@ -217,6 +220,7 @@ export function CartOverlay({
   promotionsEnabled: boolean;
 }) {
   const cart = useShop((state) => state.cart);
+  const config = useShop((state) => state.config);
   const quantity = useShop((state) => state.quantity);
   const price = total(cart);
   const shipping = delivery(price, promotionsEnabled);
@@ -244,7 +248,7 @@ export function CartOverlay({
                   <div className="drawer-quantity">
                     <button
                       type="button"
-                      aria-label="Diminuer la quantité"
+                      aria-label={accessibleLabel(config, 'quantityMinus')}
                       onClick={() => quantity(line.key, line.quantity - 1)}
                     >
                       −
@@ -252,7 +256,7 @@ export function CartOverlay({
                     <output>{line.quantity}</output>
                     <button
                       type="button"
-                      aria-label="Augmenter la quantité"
+                      aria-label={accessibleLabel(config, 'quantityPlus')}
                       onClick={() => quantity(line.key, line.quantity + 1)}
                     >
                       +
@@ -319,7 +323,7 @@ export function CartOverlay({
                     className="drawer-add"
                     href={'/produit/' + product.id}
                     onClick={close}
-                    aria-label={'Choisir une taille : ' + product.name}
+                    aria-label={accessibleLabel(config, 'chooseSize') + ' : ' + product.name}
                   >
                     <Plus size={18} aria-hidden="true" />
                   </Link>

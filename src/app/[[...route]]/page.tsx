@@ -20,6 +20,7 @@ const shopPages = [
   'cgv',
   'cookies',
   'contact',
+  'chat',
   'compte',
   'compte/commandes',
   'compte/adresses',
@@ -32,6 +33,7 @@ const adminPages = [
   'admin/fournisseurs',
   'admin/expeditions',
   'admin/catalog-assistant',
+  'admin/messages',
   'admin/settings/storefront',
 ];
 

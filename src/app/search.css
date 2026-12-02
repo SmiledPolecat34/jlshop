@@ -110,7 +110,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink, #fff);
   cursor: pointer;
   transform: translateY(-50%);
   transition:

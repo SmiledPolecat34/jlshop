@@ -27,6 +27,7 @@ import {
 } from '@/commerce/account';
 import { euros, total, type Order } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 function useHydrated() {
   return useSyncExternalStore(
@@ -55,6 +56,7 @@ function PasswordField({
   required?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
+  const config = useShop((state) => state.config);
   return (
     <label className="field">
       <span>{label}</span>
@@ -70,7 +72,7 @@ function PasswordField({
           type="button"
           className="field-eye"
           aria-label={
-            visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+            accessibleLabel(config, visible ? 'passwordHide' : 'passwordShow')
           }
           aria-pressed={visible}
           onClick={() => setVisible(!visible)}
@@ -146,7 +148,7 @@ function AuthPage({ config }: { config: StoreConfig }) {
             ? 'Retrouve tes commandes, leur suivi et tes adresses.'
             : 'Crée ton compte pour suivre tes commandes et garder tes adresses.'}
         </p>
-        <div className="auth-tabs" role="group" aria-label="Mode">
+        <div className="auth-tabs" role="group" aria-label={accessibleLabel(config, 'accountMode')}>
           {(
             [
               ['login', 'Se connecter'],
@@ -231,7 +233,7 @@ function AuthPage({ config }: { config: StoreConfig }) {
           Google et Apple n’échangent aucune donnée réelle.
         </p>
       </section>
-      <nav className="auth-links" aria-label="Aide">
+      <nav className="auth-links" aria-label={accessibleLabel(config, 'accountHelp')}>
         <Link href="/suivi">
           <Truck size={18} aria-hidden="true" /> Suivre un colis
           <ChevronRight size={16} aria-hidden="true" />
@@ -579,7 +581,7 @@ function AccountArea({
 
   return (
     <div className="wrap inner-page account-page">
-      <aside className="account-nav" aria-label="Espace compte">
+      <aside className="account-nav" aria-label={accessibleLabel(config, 'accountNavigation')}>
         {sections.map(({ id, label, icon: Icon }) => (
           <Link
             key={id}

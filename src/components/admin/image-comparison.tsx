@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { NormalizedImage } from '@/commerce/image-processing';
+import { useShop } from '@/commerce/store';
+import { accessibleLabel } from '@/commerce/accessibility';
 
 export function ImageComparison({
   original,
@@ -11,6 +13,7 @@ export function ImageComparison({
   original: string;
   processed: NormalizedImage;
 }) {
+  const config = useShop((state) => state.config);
   const [mode, setMode] = useState<'columns' | 'split'>('columns');
   const [split, setSplit] = useState(50);
   const originalImage = (
@@ -35,9 +38,9 @@ export function ImageComparison({
   return (
     <div className="stack comparison">
       <div
-        className="admin-actions"
+        className="admin-actions comparison-switch"
         role="group"
-        aria-label="Mode de comparaison"
+        aria-label={accessibleLabel(config, 'comparisonMode')}
       >
         <button
           type="button"

@@ -186,7 +186,8 @@ const docs: Record<string, Doc> = {
         heading: 'En attendant',
         body: () => [
           <>
-            <Link href="/suivi">Suivre une commande</Link>,{' '}
+            <Link href="/chat">Discuter avec la boutique en chat</Link>,{' '}
+            <Link href="/suivi">suivre une commande</Link>,{' '}
             <Link href="/guide-des-tailles">consulter le guide des tailles</Link>{' '}
             ou lire les <Link href="/#questions">questions fréquentes</Link>.
           </>,

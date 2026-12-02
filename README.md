@@ -28,6 +28,10 @@ Sans installation globale de pnpm, préfixer les commandes par `npx --yes`. Ouvr
 | `/admin/settings/storefront` | Identité, sections, liens, sélections de produits et aperçu responsive |
 
 Le CMS propose un aperçu ordinateur, tablette et mobile, avec orientation portrait ou paysage pour les appareils tactiles. Les liens de navigation existants sont modifiables. Un bouton de redirection peut être ajouté aux pages proposées et les liens des sections d’accueil peuvent être personnalisés. Les produits des sections, du catalogue par collection et des suggestions des fiches sont configurables. Les dispositions proposées réorganisent les sections et changent la palette. Les presets personnalisés sauvegardent la configuration en cours et se réappliquent dans l’aperçu avant enregistrement. Les réglages et presets sont enregistrés localement dans le navigateur.
+
+Les libellés d’accessibilité des principaux contrôles sont configurables dans la section correspondante du CMS. Les liens du menu, les boutons ajoutés aux pages et les sections peuvent aussi recevoir un libellé spécifique. Les valeurs proposées restent utilisées lorsque les champs sont vides.
+
+Les typographies proposées par le CMS sont installées localement avec Fontsource. Elles s’appliquent aux titres et sont visibles dans l’aperçu avant l’enregistrement.
 | `/credits-photos` | Provenance, auteur et licence des photos de démonstration |
 
 Le [bordereau d’exemple](public/bordereau-gofo-demo.pdf) contient JL-1001, Camille Martin et 75011. Une référence exacte sans indice contradictoire ou un couple nom–code postal unique produit une suggestion. La validation reste manuelle. En cas d’homonymie, de données contradictoires ou d’indice insuffisant, le gestionnaire choisit lui-même la commande. La lecture PDF examine les cinq premières pages de texte. Les scans nécessitent une saisie manuelle. Les liens de suivi ouvrent les portails des transporteurs, où le numéro peut être collé.
