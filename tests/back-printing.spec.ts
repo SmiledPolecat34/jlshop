@@ -12,8 +12,6 @@ const products = [
 for (const [id, printedName] of products) {
   test(`flocage au dos : ${id}`, async ({ page }) => {
     await page.goto('/produit/' + id);
-    const banner = page.getByRole('region', { name: /Vos choix sur les cookies/ });
-    await banner.getByRole('button', { name: 'Tout refuser' }).click();
     // Les libellés des options sont lus dans le formulaire de personnalisation.
     await page.getByRole('checkbox', { name: /nom/i }).first().check();
     await page.getByRole('checkbox', { name: /numéro/i }).first().check();
