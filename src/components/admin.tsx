@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { defaultConfig } from '@/commerce/config';
+import { adminModules } from '@/commerce/cms-manifest';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { Logo, useLocalShop } from './shared';
 import { Dashboard } from './admin/dashboard';
@@ -68,6 +69,9 @@ export function Admin({ path }: { path: string }) {
   };
   // L'agence peut couper le CMS : seule la page d'accès reste ouverte.
   const locked = !config.cms.clientAccess && path !== 'admin/acces-cms';
+  const modules = adminModules(config);
+  const excluded = modules.some((module) => module.path === path && !module.enabled);
+  const included = (href: string) => !modules.some((module) => '/' + module.path === href && !module.enabled);
   return (
     <div className="admin">
       <aside className="admin-sidebar" onKeyDown={(event) => {
@@ -93,13 +97,7 @@ export function Admin({ path }: { path: string }) {
         </div>
         <nav id="admin-navigation" aria-label={accessibleLabel(config, 'adminNavigation')} data-open={menuOpen}>
           {links
-            .filter(
-              ([href]) =>
-                (href !== '/admin/fournisseurs' || config.features.suppliers) &&
-                (href !== '/admin/expeditions' || config.features.tracking) &&
-                (href !== '/admin/catalog-assistant' ||
-                  config.features.assistant),
-            )
+            .filter(([href]) => included(href))
             .map(([href, label, Icon, ariaKey]) => (
               <Link
                 key={href}
@@ -121,7 +119,13 @@ export function Admin({ path }: { path: string }) {
         </nav>
       </aside>
       <main className="admin-main" data-admin-page={path}>
-        <div className="admin-page">{locked ? <CmsLocked /> : pages[path]}</div>
+        <div className="admin-page">{locked ? <CmsLocked /> : excluded ? (
+          <section className="panel stack">
+            <h1>Page non incluse dans le CMS</h1>
+            <p>Cette page a été désactivée dans les accès du client.</p>
+            <Link href="/admin/acces-cms" className="button outline">Gérer les pages du CMS</Link>
+          </section>
+        ) : pages[path]}</div>
         <footer className="admin-footer">
           <span className="admin-credit">
             <i aria-hidden="true" />
@@ -132,9 +136,9 @@ export function Admin({ path }: { path: string }) {
           </span>
           <nav aria-label="Liens utiles">
             <Link href="/">Voir la boutique</Link>
-            <Link href="/admin/messages">Messages</Link>
-            <Link href="/admin/stats">Statistiques</Link>
-            <Link href="/admin/settings/storefront">Configuration</Link>
+            {included('/admin/messages') && <Link href="/admin/messages">Messages</Link>}
+            {included('/admin/stats') && <Link href="/admin/stats">Statistiques</Link>}
+            {included('/admin/settings/storefront') && <Link href="/admin/settings/storefront">Configuration</Link>}
             <LockButton />
           </nav>
           <span>

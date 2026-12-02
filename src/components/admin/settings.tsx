@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
@@ -108,6 +108,10 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [presetName, setPresetName] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
+  const form = useRef<HTMLFormElement>(null);
+  const dirty = Object.entries(edits).some(([key, value]) =>
+    key !== 'cms' && JSON.stringify(value) !== JSON.stringify(config[key as keyof StoreConfig]),
+  );
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
     setEdits((previous) => ({ ...previous, [key]: value }));
@@ -180,7 +184,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
         Personnaliser la boutique et prévisualiser les changements.
       </Heading>
       <div className="settings-layout">
-        <form className="stack" onSubmit={saveSettings}>
+        <form ref={form} className="stack" onSubmit={saveSettings}>
           <article className="panel stack cms-presets">
             <h2>Dispositions et presets</h2>
             <p className="muted">Choisis une base pour l’ordre des sections et les couleurs, ou retrouve tes réglages sauvegardés.</p>
@@ -767,34 +771,28 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </div>
             </details>
           </article>
-          <div className="admin-actions settings-actions">
-            <button className="button dark">
-              Enregistrer la configuration
-            </button>
-            <button
-              type="button"
-              className="button outline"
-              onClick={() => {
-                save({ ...defaultConfig, cms: config.cms });
-                setEdits({});
-                setMessage('Configuration réinitialisée.');
-              }}
-            >
-              Réinitialiser la configuration
-            </button>
-          {message && (
-            <p className="notice" role="status">
-              {message}
-            </p>
-          )}
-          </div>
         </form>
         <StorePreview
           config={draft}
           items={items}
           onIssues={setPreviewIssues}
+          actions={dirty ? (
+            <>
+              <button type="button" className="button dark" aria-label="Enregistrer la configuration" onClick={() => form.current?.requestSubmit()}>
+                Enregistrer
+              </button>
+              <button type="button" className="button outline" aria-label="Réinitialiser la configuration" onClick={() => {
+                save({ ...defaultConfig, cms: useShop.getState().config.cms });
+                setEdits({});
+                setMessage('Configuration réinitialisée.');
+              }}>
+                Réinitialiser
+              </button>
+            </>
+          ) : undefined}
         />
       </div>
+      {message && <p className="notice settings-feedback" role="status">{message}</p>}
     </>
   );
 }

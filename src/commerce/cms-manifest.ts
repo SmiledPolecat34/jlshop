@@ -1,5 +1,5 @@
 import type { StoreConfig } from './config';
-import { featureLabels } from './config';
+import { featureLabels, siteThemes, sitePlans } from './config';
 
 /**
  * Manifeste de génération du CMS d'un client. Le dépôt `commerce-starter` le
@@ -7,6 +7,57 @@ import { featureLabels } from './config';
  */
 
 export const MANIFEST_VERSION = 1;
+
+type Plan = (typeof sitePlans)[number];
+
+/** Contenu de chaque formule : la maquette est toujours livrée. */
+export const planDetails: Record<
+  Plan,
+  { label: string; summary: string; cms: boolean; excluded: string[] }
+> = {
+  standard: {
+    label: 'Standard',
+    summary: 'Maquette seule, sans CMS.',
+    cms: false,
+    excluded: [],
+  },
+  'standard-plus': {
+    label: 'Standard +',
+    summary: 'Maquette et CMS, sans la configuration boutique.',
+    cms: true,
+    excluded: ['admin/settings/storefront'],
+  },
+  premium: {
+    label: 'Premium',
+    summary: 'Maquette, CMS et configuration boutique : tout est inclus.',
+    cms: true,
+    excluded: [],
+  },
+};
+
+export const adminPaths = [
+  'admin',
+  'admin/commandes',
+  'admin/produits',
+  'admin/fournisseurs',
+  'admin/expeditions',
+  'admin/stats',
+  'admin/messages',
+  'admin/catalog-assistant',
+  'admin/settings/storefront',
+];
+
+/** Réglages CMS qui découlent du choix d'une formule. */
+export function applyPlan(plan: Plan) {
+  const details = planDetails[plan];
+  return {
+    plan,
+    clientAccess: details.cms,
+    pages: Object.fromEntries(
+      adminPaths.map((path) => [path, details.cms && !details.excluded.includes(path)]),
+    ),
+  };
+}
 
 /** Pages de gestion proposées au client, selon les fonctionnalités activées. */
 export function adminModules(config: StoreConfig) {
@@ -25,7 +76,11 @@ export function adminModules(config: StoreConfig) {
       enabled: features.assistant,
     },
     { path: 'admin/settings/storefront', label: 'Configuration boutique', enabled: true },
-  ];
+  ].map((module) => ({
+    ...module,
+    available: module.enabled,
+    enabled: module.enabled && config.cms.pages[module.path] !== false,
+  }));
 }
 
 export function buildManifest(config: StoreConfig, generatedAt = new Date()) {
@@ -33,12 +88,17 @@ export function buildManifest(config: StoreConfig, generatedAt = new Date()) {
     version: MANIFEST_VERSION,
     generatedAt: generatedAt.toISOString(),
     shop: config.name,
+    theme: config.cms.theme,
+    themeLabel: siteThemes[config.cms.theme],
+    plan: config.cms.plan,
+    planLabel: planDetails[config.cms.plan].label,
+    includesCms: planDetails[config.cms.plan].cms,
     siteUrl: config.cms.siteUrl || null,
     repository: config.cms.repoUrl || null,
     collaborators: config.cms.collaborators,
     clientCmsEnabled: config.cms.clientAccess,
     adminPages: adminModules(config)
-      .filter((module) => module.enabled)
+      .filter((module) => planDetails[config.cms.plan].cms && module.enabled)
       .map(({ path, label }) => ({ path: '/' + path, label })),
     features: Object.fromEntries(
       (Object.keys(featureLabels) as Array<keyof typeof featureLabels>).map((key) => [

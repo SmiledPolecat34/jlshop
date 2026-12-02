@@ -1311,6 +1311,116 @@ label {
   border: 0;
   background: white;
 }
+.settings-layout > aside.store-preview {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 40px);
+  min-height: 0;
+  gap: 12px;
+  padding: clamp(14px, 1.5vw, 22px);
+}
+.store-preview-heading,
+.preview-issues,
+.preview-orientation {
+  flex: none;
+}
+.store-preview-heading h2,
+.store-preview-heading p {
+  margin: 0;
+}
+.store-preview-heading p {
+  margin-top: 4px;
+}
+.preview-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: 48px;
+}
+.preview-stage .preview-device {
+  max-width: 100%;
+  margin: 0;
+}
+.preview-zoom-button {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dfe6ef;
+  border-radius: 50%;
+  background: #101a2b;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #101a2b20;
+}
+.preview-zoom-button:hover {
+  background: #2d729b;
+}
+.preview-config-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 50px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.preview-config-actions .button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+}
+.settings-feedback {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: calc(100vw - 32px);
+}
+.preview-zoom-button:focus-visible {
+  outline: 2px solid #327aa7;
+  outline-offset: 3px;
+}
+.preview-zoom-dialog {
+  width: min(1440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dfe6ef;
+  border-radius: 22px;
+  background: #fff;
+  color: #101a2b;
+}
+.preview-zoom-dialog::backdrop {
+  background: #101a2b99;
+  backdrop-filter: blur(5px);
+}
+.preview-zoom-dialog .store-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - 36px);
+  margin: 0;
+  padding: 16px;
+  gap: 12px;
+}
+.preview-zoom-dialog .preview-stage {
+  align-items: center;
+}
+.preview-zoom-dialog h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
 .mini-preview [data-variant='compact'] .hero,
 .mini-preview [data-variant='compact'] .hero-visual {
   min-height: 135px;

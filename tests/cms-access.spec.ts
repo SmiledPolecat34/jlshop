@@ -86,3 +86,33 @@ test('une seule case PIN est active et son curseur clignote', async ({ page }) =
   const animation = await page.locator('.pin-slot').nth(3).evaluate((el) => getComputedStyle(el, '::after').animationName);
   expect(animation).toBe('pin-caret');
 });
+
+test('la formule règle les pages du CMS et le thème est mémorisé', async ({ page }) => {
+  await page.goto('/admin/acces-cms');
+  const plan = page.getByRole('group', { name: 'Formule' });
+  const pageBox = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  await expect(plan.getByRole('radio', { name: 'Premium' })).toBeChecked();
+  await expect(pageBox('Configuration boutique')).toBeChecked();
+
+  await plan.getByRole('radio', { name: 'Standard +', exact: true }).click();
+  await expect(pageBox('Configuration boutique')).not.toBeChecked();
+  await expect(pageBox('Commandes')).toBeChecked();
+  await expect(page.getByRole('switch', { name: /Activer le CMS chez le client/ })).toBeChecked();
+
+  await plan.getByRole('radio', { name: 'Standard', exact: true }).click();
+  await expect(pageBox('Commandes')).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: /Activer le CMS chez le client/ })).not.toBeChecked();
+
+  await page.getByRole('group', { name: 'Thème du site' }).getByRole('radio', { name: 'Coiffure' }).click();
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Coiffure' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Standard', exact: true })).toBeChecked();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Télécharger le manifeste' }).click();
+  const file = await (await download).createReadStream();
+  let text = '';
+  for await (const chunk of file) text += chunk;
+  const manifest = JSON.parse(text);
+  expect(manifest).toMatchObject({ theme: 'coiffure', plan: 'standard', includesCms: false, adminPages: [] });
+});

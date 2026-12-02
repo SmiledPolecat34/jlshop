@@ -516,7 +516,35 @@
   scrollbar-width: thin;
 }
 
-@media (max-width: 1050px) {
+@media (min-width: 1051px) and (min-height: 501px) {
+  .admin-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding: clamp(12px, 2.5dvh, 28px) 12px;
+    gap: clamp(10px, 2dvh, 24px);
+  }
+  .admin-brand {
+    flex: none;
+    margin: 0 7px;
+  }
+  .admin-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    gap: clamp(2px, 0.5dvh, 5px);
+  }
+  .admin-sidebar nav a {
+    flex: 0 1 46px;
+    min-height: 0;
+    padding-block: clamp(4px, 1dvh, 10px);
+    font-size: clamp(0.75rem, 1.65dvh, 0.82rem);
+  }
+}
+
+@media (max-width: 1050px), (max-height: 500px) {
   .admin {
     grid-template-columns: minmax(0, 1fr);
   }

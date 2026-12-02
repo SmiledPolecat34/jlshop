@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Download, ExternalLink, GitBranch, Lock, X } from 'lucide-react';
+import { Copy, Download, ExternalLink, GitBranch, Lock, X } from 'lucide-react';
 import { useShop, type CmsLogKind } from '@/commerce/store';
-import { cmsSchema, type StoreConfig } from '@/commerce/config';
-import { adminModules, buildManifest, repoName } from '@/commerce/cms-manifest';
+import { cmsSchema, siteThemes, sitePlans, type StoreConfig } from '@/commerce/config';
+import { adminModules, applyPlan, buildManifest, planDetails, repoName } from '@/commerce/cms-manifest';
 import { Heading } from './heading';
 
 const logLabels: Record<CmsLogKind, string> = {
@@ -69,6 +69,53 @@ export function CmsAccess({ config }: { config: StoreConfig }) {
         créé ou modifié.
       </Heading>
       <div className="cms-access-grid">
+        <div className="cms-access-column">
+        <article className="panel stack">
+          <h2>Type de site</h2>
+          <fieldset className="cms-choice-group">
+            <legend>Thème du site</legend>
+            <div className="cms-choices">
+              {(Object.keys(siteThemes) as Array<keyof typeof siteThemes>).map((key) => (
+                <label key={key} className="cms-choice">
+                  <input
+                    type="radio"
+                    name="site-theme"
+                    checked={config.cms.theme === key}
+                    onChange={() => {
+                      updateCms({ theme: key });
+                      logCms('settings', 'Thème : ' + siteThemes[key] + '.');
+                    }}
+                  />
+                  <span>{siteThemes[key]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="cms-choice-group">
+            <legend>Formule</legend>
+            <div className="cms-choices cms-plans">
+              {sitePlans.map((plan) => (
+                <label key={plan} className="cms-choice">
+                  <input
+                    type="radio"
+                    name="site-plan"
+                    checked={config.cms.plan === plan}
+                    onChange={() => {
+                      updateCms(applyPlan(plan));
+                      logCms('settings', 'Formule ' + planDetails[plan].label + ' : ' + planDetails[plan].summary);
+                    }}
+                  />
+                  <span>{planDetails[plan].label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="muted" role="status">
+            {planDetails[config.cms.plan].summary} Les pages ci-dessous se règlent
+            automatiquement, vous pouvez ensuite les ajuster.
+          </p>
+        </article>
+
         <article className="panel stack">
           <h2>CMS du client</h2>
           <label className="check cms-switch">
@@ -95,25 +142,26 @@ export function CmsAccess({ config }: { config: StoreConfig }) {
           </p>
         </article>
 
-        <DeploymentForm key={JSON.stringify(config.cms)} config={config} />
-
         <article className="panel stack">
-          <h2>Pages d’administration générées</h2>
+          <h2>Pages du CMS à inclure</h2>
           <p className="muted">
-            Selon les fonctionnalités cochées dans la configuration de la boutique.
+            Cochez les pages accessibles au client. Les choix sont enregistrés automatiquement.
           </p>
           <ul className="cms-modules">
             {modules.map((module) => (
               <li key={module.path} data-enabled={module.enabled}>
-                {module.enabled ? (
-                  <Check size={15} aria-hidden="true" />
-                ) : (
-                  <X size={15} aria-hidden="true" />
-                )}
-                <span>{module.label}</span>
-                <span className="visually-hidden">
-                  {module.enabled ? ' : incluse' : ' : non incluse'}
-                </span>
+                <label className="check cms-module-choice">
+                  <input
+                    type="checkbox"
+                    checked={module.enabled}
+                    disabled={!module.available}
+                    onChange={(event) => {
+                      const cms = useShop.getState().config.cms;
+                      updateCms({ pages: { ...cms.pages, [module.path]: event.target.checked } });
+                    }}
+                  />
+                  <span>{module.label}{!module.available && <small>Activez la fonctionnalité dans Configuration boutique.</small>}</span>
+                </label>
               </li>
             ))}
           </ul>
@@ -121,7 +169,10 @@ export function CmsAccess({ config }: { config: StoreConfig }) {
             <Download size={16} aria-hidden="true" /> Télécharger le manifeste
           </button>
         </article>
+        </div>
 
+        <div className="cms-access-column">
+        <DeploymentForm key={JSON.stringify([config.cms.siteUrl, config.cms.repoUrl, config.cms.collaborators])} config={config} />
         <article className="panel stack">
           <h2>Retours</h2>
           {log.length === 0 ? (
@@ -138,6 +189,7 @@ export function CmsAccess({ config }: { config: StoreConfig }) {
             </ol>
           )}
         </article>
+        </div>
       </div>
     </>
   );
