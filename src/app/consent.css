@@ -474,3 +474,9 @@
     transition: none;
   }
 }
+.admin .cms-choice span {
+  color: inherit;
+}
+.admin .cms-choice:has(input:checked) {
+  color: #fff;
+}

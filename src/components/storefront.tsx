@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, type ReactNode } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ChevronRight, Heart } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import { theme, useLocalShop } from './shared';
@@ -15,8 +16,13 @@ import { LegalNotice, SizeGuide } from './storefront/info-pages';
 import { AccountPage } from './storefront/account';
 import { DocPage, docSlugs } from './storefront/doc-pages';
 import { ChatPage } from './storefront/chat';
-import { Assistant } from './storefront/assistant';
 import { CookieBanner } from './storefront/cookie-consent';
+
+// L'assistant n'est pas visible au premier affichage : son code arrive après la page.
+const Assistant = dynamic(
+  () => import('./storefront/assistant').then((module) => module.Assistant),
+  { ssr: false },
+);
 import { trackMarketing } from '@/commerce/consent';
 
 export function Storefront({ path }: { path: string }) {

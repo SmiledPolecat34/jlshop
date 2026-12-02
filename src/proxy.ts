@@ -44,8 +44,19 @@ export function proxy(request: NextRequest) {
   if (allowed || open) {
     const response = NextResponse.next();
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    // Pages protégées : jamais mises en cache par un intermédiaire.
-    if (!open) response.headers.set('Cache-Control', 'private, no-store');
+    if (!open) {
+      // Images : mises en cache par le navigateur seul (private), jamais par un
+      // intermédiaire. Sans cela, chaque navigation retélécharge toutes les photos.
+      const asset = pathname.startsWith('/images/') || pathname === '/_next/image';
+      response.headers.set(
+        'Cache-Control',
+        asset
+          ? 'private, max-age=86400, stale-while-revalidate=604800'
+          : // Pages : revalidées à chaque fois, mais « no-cache » (et non « no-store »)
+            // laisse le bouton Retour restaurer la page instantanément.
+            'private, no-cache',
+      );
+    }
     return response;
   }
 
@@ -70,5 +81,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Les fichiers de build (/_next) ne contiennent aucun secret : ils restent
   // servis pour que l'écran de saisie puisse s'afficher.
-  matcher: ['/((?!_next/).*)'],
+  // L'optimiseur d'images (/_next/image) reste derrière le code PIN.
+  matcher: ['/((?!_next/static/|_next/webpack-hmr).*)'],
 };

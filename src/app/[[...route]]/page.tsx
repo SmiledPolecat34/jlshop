@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { mockStorefrontCatalog } from '@/commerce/services';
+import { mockCatalog, mockStorefrontCatalog } from '@/commerce/services';
 import { Storefront } from '@/components/storefront';
 import { Admin } from '@/components/admin';
 
@@ -38,6 +38,16 @@ const adminPages = [
   'admin/settings/storefront',
   'admin/acces-cms',
 ];
+
+// Toutes les pages sont connues d'avance : elles sont générées au build.
+export function generateStaticParams() {
+  const paths = [
+    ...shopPages,
+    ...adminPages,
+    ...mockCatalog.list({}).map((product) => 'produit/' + product.id),
+  ];
+  return paths.map((path) => ({ route: path ? path.split('/') : [] }));
+}
 
 export default async function Page({
   params,

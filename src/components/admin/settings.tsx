@@ -92,6 +92,17 @@ const layouts: Array<{
   },
 ];
 
+function layoutChanges(config: StoreConfig, id: string) {
+  const chosen = layouts.find((entry) => entry.id === id)!;
+  return {
+    primary: chosen.primary,
+    accent: chosen.accent,
+    sections: [...config.sections]
+      .sort((a, b) => chosen.order.indexOf(a.type) - chosen.order.indexOf(b.type))
+      .map((section, position) => ({ ...section, position })),
+  };
+}
+
 export function SettingsPage({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.saveConfig);
   const overrides = useShop((state) => state.overrides);
@@ -105,15 +116,20 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [editingPage, setEditingPage] = useState('');
   const [editingCollection, setEditingCollection] = useState('');
   const [layout, setLayout] = useState(layouts[0].id);
+  const [previewLayout, setPreviewLayout] = useState<string | null>(null);
   const [presetName, setPresetName] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
+  const previewConfig = useMemo(() => previewLayout
+    ? { ...draft, ...layoutChanges(draft, previewLayout) }
+    : draft, [draft, previewLayout]);
   const form = useRef<HTMLFormElement>(null);
   const dirty = Object.entries(edits).some(([key, value]) =>
     key !== 'cms' && JSON.stringify(value) !== JSON.stringify(config[key as keyof StoreConfig]),
   );
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
+    if (key === 'primary' || key === 'accent' || key === 'sections') setPreviewLayout(null);
     setEdits((previous) => ({ ...previous, [key]: value }));
     setMessage('');
   }
@@ -131,6 +147,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       // L'accès CMS est géré à part : un brouillon ou un preset ne doit pas l'écraser.
       save({ ...draft, cms: useShop.getState().config.cms });
       setEdits({});
+      setPreviewLayout(null);
       setMessage('Configuration enregistrée.');
     } catch {
       setMessage('Vérifie le nom, les chemins d’images et les couleurs.');
@@ -190,16 +207,18 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             <p className="muted">Choisis une base pour l’ordre des sections et les couleurs, ou retrouve tes réglages sauvegardés.</p>
             <label>
               Disposition de départ
-              <select value={layout} onChange={(event) => setLayout(event.target.value)}>
+              <select value={layout} onChange={(event) => {
+                setLayout(event.target.value);
+                setPreviewLayout(event.target.value);
+                setMessage('');
+              }}>
                 {layouts.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
               </select>
             </label>
+            {previewLayout && <p className="muted">Aperçu temporaire : cliquez sur « Appliquer la disposition » pour conserver ce choix dans le brouillon.</p>}
             <button type="button" className="button outline" onClick={() => {
-              const chosen = layouts.find((entry) => entry.id === layout)!;
-              const sections = [...draft.sections].sort((a, b) =>
-                chosen.order.indexOf(a.type) - chosen.order.indexOf(b.type),
-              ).map((section, position) => ({ ...section, position }));
-              setEdits({ ...draft, primary: chosen.primary, accent: chosen.accent, sections });
+              setEdits((previous) => ({ ...previous, ...layoutChanges(draft, layout) }));
+              setPreviewLayout(null);
               setMessage('Disposition appliquée à l’aperçu. Enregistre pour publier dans la maquette.');
             }}>Appliquer la disposition</button>
             <label>
@@ -233,6 +252,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                     const preset = presets.find((entry) => entry.id === selectedPreset);
                     if (!preset) return;
                     setEdits(structuredClone(preset.config));
+                    setPreviewLayout(null);
                     setMessage('Preset appliqué à l’aperçu. Enregistre pour publier dans la maquette.');
                   }}>Appliquer le preset</button>
                   <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
@@ -773,7 +793,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           </article>
         </form>
         <StorePreview
-          config={draft}
+          config={previewConfig}
           items={items}
           onIssues={setPreviewIssues}
           actions={dirty ? (
@@ -784,6 +804,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               <button type="button" className="button outline" aria-label="Réinitialiser la configuration" onClick={() => {
                 save({ ...defaultConfig, cms: useShop.getState().config.cms });
                 setEdits({});
+                setPreviewLayout(null);
                 setMessage('Configuration réinitialisée.');
               }}>
                 Réinitialiser
