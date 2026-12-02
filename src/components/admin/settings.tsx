@@ -42,6 +42,16 @@ const editablePages = [
   ['credits-photos', 'Crédits photos', '/credits-photos'],
 ] as const;
 
+/** Teinte très claire de l'accent (5 %) : fond de conversation par défaut. */
+function tintOf(hex: string) {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const mix = (shift: number) =>
+    Math.round(((n >> shift) & 255) * 0.05 + 255 * 0.95)
+      .toString(16)
+      .padStart(2, '0');
+  return '#' + mix(16) + mix(8) + mix(0);
+}
+
 const sectionLabels: Record<StoreConfig['sections'][number]['type'], string> = {
   hero: 'Bannière principale',
   collections: 'Collections',
@@ -89,6 +99,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const savePreset = useShop((state) => state.savePreset);
   const removePreset = useShop((state) => state.removePreset);
   const [edits, setEdits] = useState<Partial<StoreConfig>>({});
+  const [previewIssues, setPreviewIssues] = useState(0);
   const [message, setMessage] = useState('');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
@@ -274,6 +285,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </div>
             <ContrastReport
               colors={draft}
+              previewIssues={previewIssues}
               onChange={(key, hex) => change(key, hex)}
             />
             <label>
@@ -316,16 +328,6 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 onChange={(event) => change('promotion', event.target.value)}
               />
             </label>
-            <label>
-              Nom de l’assistant (chat flottant)
-              <input
-                value={draft.assistantName}
-                maxLength={24}
-                onChange={(event) =>
-                  change('assistantName', event.target.value)
-                }
-              />
-            </label>
           </article>
           <article className="panel stack">
             <h2>Mise en avant d’accueil</h2>
@@ -356,6 +358,64 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               />
             </label>
             {featuredPickers}
+          </article>
+          <article className="panel stack assistant-settings">
+            <h2>Assistant IA</h2>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.assistantEnabled}
+                onChange={(event) =>
+                  change('assistantEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher l’assistant sur la boutique
+            </label>
+            <label>
+              Nom de l’assistant
+              <input
+                value={draft.assistantName}
+                maxLength={24}
+                disabled={!draft.assistantEnabled}
+                onChange={(event) =>
+                  change('assistantName', event.target.value)
+                }
+              />
+            </label>
+            <div className="two-fields">
+              {(
+                [
+                  ['assistantColor', 'Couleur du bouton et de l’en-tête', draft.primary],
+                  ['assistantBubble', 'Couleur des bulles du chat', draft.accent],
+                  ['assistantBackground', 'Couleur de fond de la conversation', tintOf(draft.accent)],
+                ] as const
+              ).map(([key, label, fallback]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="color"
+                    disabled={!draft.assistantEnabled}
+                    value={draft[key] || fallback}
+                    onChange={(event) => change(key, event.target.value)}
+                  />
+                  {draft[key] ? (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => change(key, '')}
+                    >
+                      Suivre les couleurs du thème
+                    </button>
+                  ) : (
+                    <small className="muted">Suit les couleurs du thème</small>
+                  )}
+                </label>
+              ))}
+            </div>
+            <p className="muted">
+              Le texte s’adapte automatiquement (noir ou blanc) pour rester
+              lisible. L’aperçu à droite montre l’assistant en direct.
+            </p>
           </article>
           <article className="panel stack">
             <h2>Fonctionnalités</h2>
@@ -728,7 +788,11 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           )}
           </div>
         </form>
-        <StorePreview config={draft} items={items} />
+        <StorePreview
+          config={draft}
+          items={items}
+          onIssues={setPreviewIssues}
+        />
       </div>
     </>
   );

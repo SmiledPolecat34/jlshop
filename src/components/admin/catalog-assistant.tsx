@@ -260,16 +260,18 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
               ))}
             </div>
             {!!results.length && (
-              <button
-                className="button dark"
-                disabled={busy || !selected.length}
-                onClick={() => void process()}
-              >
-                {busy
-                  ? 'Traitement… ' + progress.done + '/' + progress.total
-                  : 'Uniformiser les visuels'}
-                {selected.length > 0 && ' (' + selected.length + ')'}
-              </button>
+              <div className="assistant-process">
+                <button
+                  className="button dark"
+                  disabled={busy || !selected.length}
+                  onClick={() => void process()}
+                >
+                  {busy
+                    ? 'Traitement… ' + progress.done + '/' + progress.total
+                    : 'Uniformiser les visuels'}
+                  {selected.length > 0 && ' (' + selected.length + ')'}
+                </button>
+              </div>
             )}
             {!finished.length && message && (
               <p className="notice" role="status">

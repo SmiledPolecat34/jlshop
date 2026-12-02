@@ -7,19 +7,27 @@ import type { StoreConfig } from '@/commerce/config';
 import { theme } from '../shared';
 import { Home } from '../storefront/home';
 import { Footer, Header } from '../storefront/chrome';
+import { Assistant } from '../storefront/assistant';
 import { accessibleLabel } from '@/commerce/accessibility';
+import { scanContrast } from './contrast-scan';
 
 export function StorePreview({
   config,
   items,
+  onIssues,
 }: {
   config: StoreConfig;
   items: Product[];
+  /** Nombre de textes non conformes repérés dans l'aperçu. */
+  onIssues?: (count: number) => void;
 }) {
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
-  const [scale, setScale] = useState(1);
+  const [available, setAvailable] = useState(0);
+  const [showIssues, setShowIssues] = useState(true);
+  const [issues, setIssues] = useState(0);
+  const [cursor, setCursor] = useState(0);
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const dimensions = device === 'desktop'
@@ -31,17 +39,25 @@ export function StorePreview({
       : orientation === 'portrait'
         ? { width: 390, height: 844 }
         : { width: 844, height: 390 };
-  const { width, height } = dimensions;
+  const { width: baseWidth, height: baseHeight } = dimensions;
+  // Sur ordinateur, l'aperçu épouse la largeur disponible : en dézoomant la
+  // page, le cadre s'élargit au lieu de laisser une zone vide à droite.
+  const width = device === 'desktop' ? Math.max(baseWidth, available) : baseWidth;
+  const height =
+    device === 'desktop'
+      ? Math.round((width * baseHeight) / baseWidth)
+      : baseHeight;
+  const scale = available ? Math.min(1, available / width) : 1;
 
   useEffect(() => {
     const element = container.current;
     if (!element) return;
-    const resize = () => setScale(Math.min(1, element.clientWidth / width));
+    const resize = () => setAvailable(Math.floor(element.clientWidth));
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
     return () => observer.disconnect();
-  }, [width]);
+  }, []);
 
   useEffect(() => {
     const element = frame.current;
@@ -58,7 +74,8 @@ export function StorePreview({
           doc.head.appendChild(node.cloneNode(true));
         });
         const previewStyle = doc.createElement('style');
-        previewStyle.textContent = 'html, body { overflow-x: clip; }';
+        previewStyle.textContent =
+          'html, body { overflow-x: clip; } html[data-show-issues] [data-a11y-contrast] { outline: 2px solid #e5303a !important; outline-offset: 2px; border-radius: 3px; } html[data-show-issues] [data-a11y-focus] { animation: a11y-pulse 0.9s ease 3; } @keyframes a11y-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(229 48 58 / 0.7); } 50% { box-shadow: 0 0 0 10px rgb(229 48 58 / 0); } }';
         doc.head.appendChild(previewStyle);
       }
       setFrameDocument(doc);
@@ -67,6 +84,72 @@ export function StorePreview({
     initialize();
     return () => element.removeEventListener('load', initialize);
   }, []);
+
+  // Contrastes réels de l'aperçu : on repère les textes illisibles et on les
+  // entoure en rouge. Le contrôle est refait à chaque modification de l'aperçu.
+  useEffect(() => {
+    if (!frameDocument?.body) return;
+    const doc = frameDocument;
+    let timer = 0;
+    const run = () => {
+      const found = scanContrast(doc);
+      setIssues(found);
+      onIssues?.(found);
+    };
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, 250);
+    };
+    const observer = new MutationObserver(schedule);
+    observer.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    });
+    doc.defaultView?.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      doc.defaultView?.removeEventListener('resize', schedule);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frameDocument, device, orientation]);
+  useEffect(() => {
+    const root = frameDocument?.documentElement;
+    if (!root) return;
+    if (showIssues) root.setAttribute('data-show-issues', '');
+    else root.removeAttribute('data-show-issues');
+  }, [frameDocument, showIssues]);
+
+  // Clic sur le compteur : l'aperçu défile jusqu'au prochain texte non conforme
+  // (un clic de plus passe au suivant) et le fait pulser.
+  function focusIssue() {
+    const doc = frameDocument;
+    const view = doc?.defaultView;
+    if (!doc || !view) return;
+    setShowIssues(true);
+    const marked = [...doc.querySelectorAll<HTMLElement>('[data-a11y-contrast]')];
+    if (!marked.length) return;
+    const index = cursor % marked.length;
+    const target = marked[index];
+    setCursor(index + 1);
+    doc
+      .querySelectorAll('[data-a11y-focus]')
+      .forEach((element) => element.removeAttribute('data-a11y-focus'));
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top =
+      target.getBoundingClientRect().top + view.scrollY - view.innerHeight / 2;
+    view.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'instant' });
+    container.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: smooth ? 'smooth' : 'instant',
+    });
+    target.setAttribute('data-a11y-focus', '');
+    window.setTimeout(() => target.removeAttribute('data-a11y-focus'), 3000);
+  }
 
   const safeConfig =
     /^(\/(?!\/)|https?:\/\/|data:image\/)/i.test(config.logo)
@@ -85,6 +168,35 @@ export function StorePreview({
           <button type="button" aria-pressed={device === 'tablet'} onClick={() => setDevice('tablet')}>Tablette</button>
           <button type="button" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Mobile</button>
         </div>
+      </div>
+      <div className="preview-issues">
+        <label>
+          <input
+            type="checkbox"
+            checked={showIssues}
+            onChange={(event) => setShowIssues(event.target.checked)}
+          />
+          Entourer en rouge les textes non conformes
+        </label>
+        {issues ? (
+          <button
+            type="button"
+            className="preview-issue-count is-fail"
+            onClick={focusIssue}
+            aria-label={
+              issues +
+              ' texte' + (issues > 1 ? 's' : '') + ' non conforme' + (issues > 1 ? 's' : '') +
+              '. Aller au suivant dans l’aperçu.'
+            }
+          >
+            {issues + ' texte' + (issues > 1 ? 's' : '') + ' non conforme' + (issues > 1 ? 's' : '')}
+            <span aria-hidden="true"> · voir ({(cursor % issues) + 1}/{issues})</span>
+          </button>
+        ) : (
+          <span role="status" className="preview-issue-count is-ok">
+            Aucun problème de contraste
+          </span>
+        )}
       </div>
       {device !== 'desktop' && (
         <div className="preview-orientation" role="group" aria-label={accessibleLabel(config, 'previewOrientation')}>
@@ -130,6 +242,23 @@ export function StorePreview({
             )}
           </main>
           <Footer config={safeConfig} />
+        </div>,
+        frameDocument.body,
+      )}
+      {/* L'assistant reste utilisable dans l'aperçu : seuls les liens sont
+          neutralisés, pour ne pas faire naviguer l'administration. */}
+      {frameDocument && config.assistantEnabled && createPortal(
+        <div
+          className="storefront assistant-preview"
+          style={theme(config)}
+          onClickCapture={(event) => {
+            if ((event.target as Element).closest('a')) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
+        >
+          <Assistant config={config} items={items} />
         </div>,
         frameDocument.body,
       )}

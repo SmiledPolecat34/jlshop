@@ -6,7 +6,7 @@ import { ImageOff } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
-import { accentOnDark } from '@/commerce/contrast';
+import { accentOnDark, readableText } from '@/commerce/contrast';
 
 export function useLocalShop() {
   useEffect(() => {
@@ -15,7 +15,20 @@ export function useLocalShop() {
 }
 
 export function theme(config: StoreConfig) {
+  // Couleurs de l'assistant : définies seulement si choisies dans le CMS.
+  const assistant: Record<string, string> = {};
+  if (config.assistantColor) {
+    assistant['--assistant-color'] = config.assistantColor;
+    assistant['--assistant-on-color'] = readableText(config.assistantColor);
+  }
+  if (config.assistantBubble) {
+    assistant['--assistant-bubble'] = config.assistantBubble;
+    assistant['--assistant-on-bubble'] = readableText(config.assistantBubble);
+  }
+  if (config.assistantBackground)
+    assistant['--assistant-bg'] = config.assistantBackground;
   return {
+    ...assistant,
     '--ink': config.primary,
     '--accent': config.accent,
     '--text': config.text,

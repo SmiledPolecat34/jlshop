@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
+  BarChart3,
   Boxes,
   ClipboardList,
   Home as HomeIcon,
@@ -27,6 +28,7 @@ import { Shipping } from './admin/shipping';
 import { CatalogAssistant } from './admin/catalog-assistant';
 import { SettingsPage } from './admin/settings';
 import { Messages } from './admin/messages';
+import { Stats } from './admin/stats';
 
 const links = [
   ['/admin', 'Tableau de bord', LayoutDashboard, 'adminDashboard'],
@@ -34,6 +36,7 @@ const links = [
   ['/admin/produits', 'Produits', Boxes, 'adminProducts'],
   ['/admin/fournisseurs', 'Fournisseurs', Users, 'adminSuppliers'],
   ['/admin/expeditions', 'Expéditions', Truck, 'adminShipping'],
+  ['/admin/stats', 'Statistiques', BarChart3, 'adminStats'],
   ['/admin/messages', 'Messages', MessageSquare, 'adminMessages'],
   ['/admin/catalog-assistant', 'Assistant catalogue', Images, 'adminAssistant'],
   ['/admin/settings/storefront', 'Configuration boutique', Settings, 'adminSettings'],
@@ -53,6 +56,7 @@ export function Admin({ path }: { path: string }) {
     'admin/produits': <Products config={config} />,
     'admin/fournisseurs': <Suppliers config={config} />,
     'admin/expeditions': <Shipping config={config} />,
+    'admin/stats': <Stats />,
     'admin/messages': <Messages config={config} />,
     'admin/catalog-assistant': <CatalogAssistant config={config} />,
     'admin/settings/storefront': <SettingsPage config={config} />,
@@ -109,7 +113,27 @@ export function Admin({ path }: { path: string }) {
             ))}
         </nav>
       </aside>
-      <main className="admin-main" data-admin-page={path}>{pages[path]}</main>
+      <main className="admin-main" data-admin-page={path}>
+        <div className="admin-page">{pages[path]}</div>
+        <footer className="admin-footer">
+          <span className="admin-credit">
+            <i aria-hidden="true" />
+            <span>
+              <strong>{config.name}</strong> · administration de démonstration
+              · données locales, aucun envoi réel
+            </span>
+          </span>
+          <nav aria-label="Liens utiles">
+            <Link href="/">Voir la boutique</Link>
+            <Link href="/admin/messages">Messages</Link>
+            <Link href="/admin/stats">Statistiques</Link>
+            <Link href="/admin/settings/storefront">Configuration</Link>
+          </nav>
+          <span>
+            Réalisé par <strong>Franklin V.</strong>
+          </span>
+        </footer>
+      </main>
     </div>
   );
 }

@@ -54,7 +54,7 @@
 
 .storefront .faq summary svg {
   margin-left: auto;
-  color: #6b7487;
+  color: var(--muted);
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -192,8 +192,8 @@
 }
 
 .footer-pay {
-  background: #e7f3fa;
-  border-top: 1px solid #d5e8f3;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-line);
   padding-block: 18px;
 }
 
@@ -359,7 +359,7 @@
 }
 
 .footer-extra a {
-  color: #6b7487;
+  color: var(--muted);
   font-weight: 600;
 }
 

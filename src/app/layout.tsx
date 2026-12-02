@@ -42,6 +42,7 @@ import './reviews.css';
 import './product-picker.css';
 import './contrast-report.css';
 import './chat.css';
+import './admin-extra.css';
 import './admin.css';
 
 export const metadata: Metadata = {

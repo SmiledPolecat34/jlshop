@@ -262,3 +262,46 @@
 .contrast-undo:hover {
   background: #e7ebfa;
 }
+
+.preview-issues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.preview-issues label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.preview-issue-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.preview-issue-count.is-ok {
+  background: #d9f2e2;
+  color: #145c33;
+}
+.preview-issue-count.is-fail {
+  background: #f9d6d6;
+  color: #8e1f1f;
+}
+
+button.preview-issue-count {
+  border: 0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+button.preview-issue-count:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -8px rgb(142 31 31 / 0.6);
+}

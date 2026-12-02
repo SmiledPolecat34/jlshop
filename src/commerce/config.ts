@@ -72,6 +72,12 @@ export const configSchema = z.object({
   promotion: z.string(),
   /** Prénom de l'assistant de la boutique, affiché dans le chat flottant. */
   assistantName: z.string().trim().min(1).max(24).default('Dribble'),
+  /** Affiche ou masque l'assistant flottant sur la boutique. */
+  assistantEnabled: z.boolean().default(true),
+  /** Couleurs de l'assistant ; vide = suit les couleurs du thème. */
+  assistantColor: z.union([color, z.literal('')]).default(''),
+  assistantBubble: z.union([color, z.literal('')]).default(''),
+  assistantBackground: z.union([color, z.literal('')]).default(''),
   accessibility: z.record(z.string(), z.string().trim().min(1)).default({}),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
   catalogSelections: z.record(z.string(), z.object({
@@ -134,6 +140,10 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   corners: 10,
   promotion: 'Livraison offerte dès 60 €',
   assistantName: 'Dribble',
+  assistantEnabled: true,
+  assistantColor: '',
+  assistantBubble: '',
+  assistantBackground: '',
   navigation: [
     { label: 'Nouveautés', href: '/catalogue?tri=nouveau' },
     { label: 'Clubs', href: '/catalogue?collection=Clubs' },

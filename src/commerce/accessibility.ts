@@ -11,6 +11,7 @@ export const accessibleLabels = {
   adminShipping: ['Administration · expéditions', 'Expéditions'],
   adminAssistant: ['Administration · assistant catalogue', 'Assistant catalogue'],
   adminSettings: ['Administration · configuration', 'Configuration boutique'],
+  adminStats: ['Administration · statistiques', 'Statistiques'],
   adminMessages: ['Administration · messages', 'Messages'],
   adminStore: ['Administration · boutique', 'Voir la boutique'],
   mainNavigation: ['Navigation principale', 'Navigation principale'],

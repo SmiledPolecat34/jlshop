@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
@@ -12,6 +12,18 @@ export function ReviewScroller({ children, config }: { children: ReactNode; conf
   const speed = useRef(0);
   const position = useRef(0);
   const lastFrame = useRef<number | null>(null);
+  // Flèches grisées quand on est au bout de la liste de ce côté.
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  function measureEdges() {
+    const element = rail.current;
+    if (!element) return;
+    const start = element.scrollLeft <= 1;
+    const end = element.scrollLeft + element.clientWidth >= element.scrollWidth - 1;
+    setEdges((previous) =>
+      previous.start === start && previous.end === end ? previous : { start, end },
+    );
+  }
 
   function stopImmediately() {
     direction.current = 0;
@@ -21,8 +33,15 @@ export function ReviewScroller({ children, config }: { children: ReactNode; conf
     lastFrame.current = null;
   }
 
-  useEffect(() => () => {
-    if (animation.current !== null) cancelAnimationFrame(animation.current);
+  useEffect(() => {
+    const element = rail.current;
+    // Mesure initiale et à chaque changement de taille (dézoom, rotation…).
+    const observer = element ? new ResizeObserver(measureEdges) : null;
+    if (element) observer?.observe(element);
+    return () => {
+      observer?.disconnect();
+      if (animation.current !== null) cancelAnimationFrame(animation.current);
+    };
   }, []);
 
   function moveAtEdge(event: PointerEvent<HTMLDivElement>) {
@@ -80,10 +99,10 @@ export function ReviewScroller({ children, config }: { children: ReactNode; conf
   return (
     <div className="review-scroller">
       <div className="review-controls" role="group" aria-label={accessibleLabel(config, 'reviewControls')}>
-        <button type="button" aria-label={accessibleLabel(config, 'reviewPrevious')} onClick={() => move(-1)}>
+        <button type="button" aria-label={accessibleLabel(config, 'reviewPrevious')} disabled={edges.start} onClick={() => move(-1)}>
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
-        <button type="button" aria-label={accessibleLabel(config, 'reviewNext')} onClick={() => move(1)}>
+        <button type="button" aria-label={accessibleLabel(config, 'reviewNext')} disabled={edges.end} onClick={() => move(1)}>
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
@@ -93,6 +112,7 @@ export function ReviewScroller({ children, config }: { children: ReactNode; conf
         role="region"
         aria-label={accessibleLabel(config, 'reviewRegion')}
         tabIndex={0}
+        onScroll={measureEdges}
         onPointerMove={moveAtEdge}
         onPointerLeave={stopImmediately}
       >

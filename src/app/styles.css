@@ -1116,7 +1116,7 @@ label {
   .settings-layout .icon:hover,
   .preview-switch button:not([aria-pressed='true']):hover {
     border-color: var(--accent);
-    background: #e7f2f9;
+    background: var(--accent-soft);
     color: #174e74;
     filter: none;
   }
@@ -1246,11 +1246,11 @@ label {
 }
 .preview-orientation button[aria-pressed='true'] {
   border-color: var(--accent);
-  background: #e7f2f9;
+  background: var(--accent-soft);
   color: #174e74;
 }
 .preview-orientation button:not([aria-pressed='true']):hover {
-  background: #e7f2f9;
+  background: var(--accent-soft);
   color: #174e74;
 }
 .preview-device {

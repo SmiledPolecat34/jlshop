@@ -14,6 +14,13 @@ export function luminance(hex: string) {
   );
 }
 
+/** Texte noir ou blanc, le plus lisible sur la couleur donnée. */
+export function readableText(background: string) {
+  return contrastRatio('#ffffff', background) >= contrastRatio('#0a0f1a', background)
+    ? '#ffffff'
+    : '#0a0f1a';
+}
+
 export function contrastRatio(a: string, b: string) {
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);

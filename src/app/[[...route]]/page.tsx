@@ -34,6 +34,7 @@ const adminPages = [
   'admin/expeditions',
   'admin/catalog-assistant',
   'admin/messages',
+  'admin/stats',
   'admin/settings/storefront',
 ];
 

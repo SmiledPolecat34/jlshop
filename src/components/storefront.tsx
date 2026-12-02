@@ -123,7 +123,9 @@ export function Storefront({ path }: { path: string }) {
         )}
       </main>
       <Footer config={config} />
-      {path !== 'chat' && <Assistant config={config} items={items} />}
+      {path !== 'chat' && config.assistantEnabled && (
+        <Assistant config={config} items={items} />
+      )}
     </div>
   );
 }

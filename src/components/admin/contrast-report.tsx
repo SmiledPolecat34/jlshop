@@ -69,15 +69,18 @@ function ColorBlock({
  */
 export function ContrastReport({
   colors,
+  previewIssues = 0,
   onChange,
 }: {
   colors: ThemeColors;
+  /** Textes non conformes réellement repérés dans l'aperçu de la boutique. */
+  previewIssues?: number;
   onChange: (key: keyof ThemeColors, hex: string) => void;
 }) {
   const config = useShop((state) => state.config);
   const checks = contrastChecks(colors);
   const failing = checks.filter((check) => !check.passes);
-  const ok = failing.length === 0;
+  const ok = failing.length === 0 && previewIssues === 0;
   const fix = fixThemeColors(colors);
   const [backup, setBackup] = useState<ThemeColors | null>(null);
 
@@ -107,15 +110,22 @@ export function ContrastReport({
             {ok
               ? 'Conforme WCAG AA'
               : 'Non conforme WCAG AA · ' +
-                failing.length +
-                ' contraste' +
-                (failing.length > 1 ? 's' : '') +
-                ' à corriger'}
+                (failing.length
+                  ? failing.length +
+                    ' contraste' +
+                    (failing.length > 1 ? 's' : '') +
+                    ' à corriger'
+                  : previewIssues +
+                    ' texte' +
+                    (previewIssues > 1 ? 's' : '') +
+                    ' de l’aperçu à corriger')}
           </strong>
           <small>
             {ok
-              ? 'Toutes les paires de couleurs atteignent 4,5:1.'
-              : 'Le texte courant doit atteindre un ratio de 4,5:1.'}
+              ? 'Toutes les paires de couleurs et tous les textes de l’aperçu atteignent 4,5:1.'
+              : failing.length
+                ? 'Le texte courant doit atteindre un ratio de 4,5:1.'
+                : 'Les couleurs choisies sont bonnes, mais certains textes de l’aperçu restent illisibles : cliquez sur le compteur rouge de l’aperçu pour les trouver.'}
           </small>
         </div>
       </div>

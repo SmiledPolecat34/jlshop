@@ -79,17 +79,24 @@
     box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 24%, transparent);
     opacity: 0;
     visibility: hidden;
-    pointer-events: none;
+    /* Le panneau reste ouvert un court instant après la sortie du pointeur
+       (et reste survolable pendant ce délai) : on peut traverser l'espace entre
+       le bouton et le menu sans le faire disparaître. */
     transition:
-      opacity 0.16s ease,
-      visibility 0.22s;
+      opacity 0.16s ease 0.3s,
+      visibility 0s linear 0.3s;
+  }
+
+  /* Quand on passe d'un bouton à un autre, l'ancien menu se ferme tout de suite. */
+  .shop-header:has(.mega-item:hover) .mega-item:not(:hover) .mega-panel {
+    transition-delay: 0s;
   }
 
   .shop-header .mega-panel::before {
     content: '';
     position: absolute;
-    inset: -14px 0 auto;
-    height: 14px;
+    inset: -24px 0 auto;
+    height: 24px;
   }
 
   .shop-header .mega-item:hover .mega-panel,
@@ -121,6 +128,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    transition-delay: 0s;
   }
   .shop-header .mega-item[data-dismissed] > a {
     background: transparent;
