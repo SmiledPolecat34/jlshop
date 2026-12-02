@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
 } from 'react';
 import Link from 'next/link';
@@ -54,6 +55,8 @@ export function Assistant({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [tucked, setTucked] = useState(false);
+  const [lift, setLift] = useState(0);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -66,6 +69,61 @@ export function Assistant({
   useEffect(() => {
     if (open) input.current?.focus({ preventScroll: true });
   }, [open]);
+  // Arrivé au pied de page, le bouton se bloque entre le bandeau « Une
+  // question ? » et le bouton OK de la newsletter, à égale distance des deux,
+  // au lieu de recouvrir les mentions du bas de page.
+  useEffect(() => {
+    const button = launcher.current;
+    const view = button?.ownerDocument.defaultView;
+    if (!button || !view) return;
+    const doc = button.ownerDocument;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const ok = doc.querySelector('.footer-news button');
+      if (!ok) return setLift(0);
+      const band = doc.querySelector('.footer-reassure');
+      const height = button.offsetHeight;
+      const viewport = view.innerHeight;
+      const okTop = ok.getBoundingClientRect().top;
+      const bandBottom = band ? band.getBoundingClientRect().bottom : -Infinity;
+      const space = okTop - bandBottom;
+      // Distances égales au-dessus (bandeau) et au-dessous (OK) quand la place le permet.
+      const gap = space > height + 8 ? (space - height) / 2 : 4;
+      const natural = viewport - 18;
+      const target = okTop - gap;
+      const next = natural > target ? natural - target : 0;
+      setLift(Math.round(Math.min(next, viewport - height - 24)));
+    };
+    const schedule = () => {
+      if (!frame) frame = view.requestAnimationFrame(update);
+    };
+    view.addEventListener('scroll', schedule, { passive: true });
+    view.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      if (frame) view.cancelAnimationFrame(frame);
+      view.removeEventListener('scroll', schedule);
+      view.removeEventListener('resize', schedule);
+    };
+  }, []);
+  // Sur mobile, le bouton se range pendant la lecture (défilement vers le bas)
+  // pour ne rien cacher, et revient dès qu'on remonte.
+  useEffect(() => {
+    const view = launcher.current?.ownerDocument.defaultView;
+    if (!view) return;
+    let last = view.scrollY;
+    const onScroll = () => {
+      const y = view.scrollY;
+      const small = view.matchMedia('(max-width: 760px)').matches;
+      if (!small || y < 120) setTucked(false);
+      else if (y > last + 8) setTucked(true);
+      else if (y < last - 8) setTucked(false);
+      last = y;
+    };
+    view.addEventListener('scroll', onScroll, { passive: true });
+    return () => view.removeEventListener('scroll', onScroll);
+  }, []);
   useEffect(() => {
     log.current?.scrollTo({
       top: log.current.scrollHeight,
@@ -116,7 +174,14 @@ export function Assistant({
   }
 
   return (
-    <div className="assistant">
+    <div
+      className={'assistant' + (tucked && !open ? ' is-tucked' : '')}
+      style={
+        !open && lift
+          ? ({ '--assistant-lift': lift + 'px' } as CSSProperties)
+          : undefined
+      }
+    >
       {open && (
         <section
           className="assistant-panel"

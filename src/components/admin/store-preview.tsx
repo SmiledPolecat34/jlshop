@@ -170,7 +170,7 @@ export function StorePreview({
         </div>
       </div>
       <div className="preview-issues">
-        <label>
+        <label className="check">
           <input
             type="checkbox"
             checked={showIssues}

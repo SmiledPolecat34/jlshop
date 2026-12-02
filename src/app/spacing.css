@@ -1,0 +1,87 @@
+/* Espacements rééquilibrés : l'espace compte et le pied de page étaient trop serrés. */
+
+/* ---------- Espace compte ---------- */
+.account-page .account-back {
+  margin-bottom: 22px;
+}
+.account-main .eyebrow {
+  margin: 0 0 10px;
+}
+.account-main h1 {
+  margin: 0 0 14px;
+}
+.account-who {
+  margin: 0 0 30px;
+  line-height: 1.5;
+}
+.account-main .auth-form,
+.account-main .details-form {
+  gap: 22px;
+}
+.account-main .auth-names {
+  gap: 16px;
+}
+.account-main .field {
+  display: grid;
+  gap: 8px;
+}
+.account-main .field-hint {
+  margin-top: 2px;
+}
+.account-main .details-form .auth-submit,
+.account-main .address-form .auth-submit {
+  margin-top: 8px;
+}
+.account-main .address-form {
+  gap: 22px;
+}
+
+/* ---------- Connexion / inscription ---------- */
+.auth-card {
+  padding: 36px 30px 30px;
+}
+.auth-card .eyebrow {
+  margin: 0 0 12px;
+}
+.auth-card h1 {
+  margin: 0 0 14px;
+}
+.auth-lead {
+  margin: 0 0 26px;
+  line-height: 1.5;
+}
+.auth-tabs {
+  margin-bottom: 22px;
+}
+.auth-providers {
+  gap: 14px;
+}
+.auth-or {
+  margin: 26px 0 22px;
+}
+.auth-form {
+  gap: 20px;
+}
+
+/* ---------- Bandeau de réassurance du pied de page ---------- */
+.footer-reassure {
+  padding-block: 24px;
+}
+.footer-reassure .wrap {
+  gap: 16px;
+}
+.reassure-card {
+  min-height: 66px;
+  padding: 12px 18px;
+}
+.footer-pay {
+  padding-block: 26px;
+}
+.footer-pay .wrap {
+  gap: 20px 32px;
+}
+
+/* Plus d'air entre le bandeau et la newsletter : l'assistant s'y loge au pied de page. */
+.storefront .footer-grid {
+  padding-block: 68px 44px;
+}

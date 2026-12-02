@@ -305,3 +305,21 @@ button.preview-issue-count:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 14px -8px rgb(142 31 31 / 0.6);
 }
+
+/* Case et libellé sur une même ligne (l'administration empile les labels par défaut). */
+.admin-main .preview-issues label.check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.admin-main .preview-issues label.check input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+}

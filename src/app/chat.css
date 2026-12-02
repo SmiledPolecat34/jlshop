@@ -811,3 +811,43 @@
   color: #283e91;
   font-weight: 800;
 }
+
+/* Mobile : bouton rond discret, qui se range quand on lit vers le bas. */
+@media (max-width: 760px) {
+  .assistant {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease;
+  }
+  .assistant-launcher {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+  .assistant-launcher span {
+    display: none;
+  }
+  .assistant.is-tucked {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant {
+    transition: none;
+  }
+}
+
+/* Position basse + décalage calculé pour se bloquer au-dessus du pied de page. */
+.assistant {
+  bottom: calc(18px + var(--assistant-lift, 0px));
+}
+@media (max-width: 760px) {
+  .assistant {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--assistant-lift, 0px));
+  }
+}
