@@ -29,6 +29,7 @@ import { CatalogAssistant } from './admin/catalog-assistant';
 import { SettingsPage } from './admin/settings';
 import { Messages } from './admin/messages';
 import { Stats } from './admin/stats';
+import { LockButton } from '../components/lock-button';
 
 const links = [
   ['/admin', 'Tableau de bord', LayoutDashboard, 'adminDashboard'],
@@ -128,6 +129,7 @@ export function Admin({ path }: { path: string }) {
             <Link href="/admin/messages">Messages</Link>
             <Link href="/admin/stats">Statistiques</Link>
             <Link href="/admin/settings/storefront">Configuration</Link>
+            <LockButton />
           </nav>
           <span>
             Réalisé par <strong>Franklin V.</strong>

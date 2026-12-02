@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { defaultConfig } from '@/commerce/config';
+import { GateTimer } from '@/components/gate-timer';
 import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
@@ -44,6 +45,7 @@ import './contrast-report.css';
 import './chat.css';
 import './admin-extra.css';
 import './spacing.css';
+import './pin.css';
 import './admin.css';
 
 export const metadata: Metadata = {
@@ -59,7 +61,10 @@ export default function Layout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {children}
+        <GateTimer />
+      </body>
     </html>
   );
 }

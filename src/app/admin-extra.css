@@ -285,3 +285,20 @@
   display: grid;
   gap: 4px;
 }
+
+.admin-footer .admin-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.admin-footer .admin-lock:hover {
+  color: #283e91;
+  text-decoration: underline;
+}

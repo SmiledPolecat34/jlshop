@@ -6,3 +6,8 @@ next-env.d.ts
 playwright-report/
 test-results/
 .claude/*
+
+# Secrets locaux
+.env
+.env.local
+.env.*.local

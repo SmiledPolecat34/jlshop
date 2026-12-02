@@ -8,7 +8,8 @@ export default defineConfig({
   workers: 1,
   webServer: {
     command: 'node node_modules/next/dist/bin/next dev -p ' + port,
-    env: { JLSHOP_PLAYWRIGHT_SERVER: '1' },
+    // Le verrou PIN est désactivé pour ce serveur de test (jamais en production).
+    env: { JLSHOP_PLAYWRIGHT_SERVER: '1', SITE_PIN_DISABLED: '1' },
     url: baseURL,
     timeout: 120_000,
   },
