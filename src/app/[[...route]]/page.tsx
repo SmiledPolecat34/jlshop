@@ -56,7 +56,12 @@ export default async function Page({
 }) {
   const { route = [] } = await params;
   const path = route.join('/');
-  if (adminPages.includes(path)) return <Admin path={path} />;
+  if (adminPages.includes(path))
+    return (
+      <Suspense>
+        <Admin path={path} />
+      </Suspense>
+    );
   if (
     shopPages.includes(path) ||
     (route[0] === 'produit' &&

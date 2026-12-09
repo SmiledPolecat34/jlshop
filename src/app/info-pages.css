@@ -73,7 +73,7 @@
 
 .size-table thead th {
   background: #f3f5f8;
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -98,7 +98,7 @@
 
 .info-note {
   margin: 14px 4px 22px;
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.8125rem;
 }
 
@@ -131,7 +131,7 @@
 }
 
 .legal-list dt {
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.8125rem;
   font-weight: 700;
 }

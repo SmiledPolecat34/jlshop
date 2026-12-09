@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'next/navigation';
+import { useNavigation } from './navigation';
 import { Heart, Search, SlidersHorizontal } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { catalogDimensions, queryCatalog } from '@/commerce/catalog-query';
@@ -157,7 +157,8 @@ export function Catalog({
   config: StoreConfig;
   items: Product[];
 }) {
-  const search = useSearchParams();
+  const navigation = useNavigation();
+  const search = navigation.search;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersPanel = useRef<HTMLElement>(null);
   const filtersToggle = useRef<HTMLButtonElement>(null);
@@ -168,7 +169,7 @@ export function Catalog({
     ? allItems.filter((item) => catalogSelection.productIds!.includes(item.id))
     : allItems;
   function filter(key: string, value: string) {
-    const query = new URLSearchParams(location.search);
+    const query = new URLSearchParams(search);
     if (key === 'collection') {
       query.delete('league');
       query.delete('team');
@@ -186,9 +187,7 @@ export function Catalog({
     }
     if (value) query.set(key, value);
     else query.delete(key);
-    window.history.replaceState(
-      null,
-      '',
+    navigation.replace(
       '/catalogue' + (query.size ? '?' + query.toString() : ''),
     );
   }
@@ -317,9 +316,7 @@ export function Catalog({
               <button
                 type="button"
                 className="filters-reset"
-                onClick={() =>
-                  window.history.replaceState(null, '', '/catalogue')
-                }
+                onClick={() => navigation.replace('/catalogue')}
               >
                 Réinitialiser
               </button>
@@ -432,9 +429,7 @@ export function Catalog({
               <p>Aucun résultat pour cette recherche.</p>
               <button
                 className="button outline"
-                onClick={() =>
-                  window.history.replaceState(null, '', '/catalogue')
-                }
+                onClick={() => navigation.replace('/catalogue')}
               >
                 Voir tout le catalogue
               </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
@@ -8,6 +8,7 @@ import {
   darkModeDefaults,
   darkPaletteKeys,
   darkPaletteLabels,
+  type DarkPaletteKey,
   defaultConfig,
   featureLabels,
   typographies,
@@ -15,9 +16,12 @@ import {
 } from '@/commerce/config';
 import { theme } from '../shared';
 import { autoDarkColors } from '@/commerce/dark-palette';
+import { autoFixContrast } from '@/commerce/contrast-autofix';
+import { pickThemeColors, type ThemeColors } from '@/commerce/contrast';
+import { failing, type ContrastPair } from './contrast-scan';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
-import { ContrastReport } from './contrast-report';
+import { ContrastReport, keyLabels } from './contrast-report';
 import { DarkContrast } from './dark-contrast';
 import { ProductPicker } from './product-picker';
 import { StorePreview } from './store-preview';
@@ -116,7 +120,18 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const savePreset = useShop((state) => state.savePreset);
   const removePreset = useShop((state) => state.removePreset);
   const [edits, setEdits] = useState<Partial<StoreConfig>>({});
-  const [previewIssues, setPreviewIssues] = useState(0);
+  const [previewIssues, setPreviewIssues] = useState({ light: 0, dark: 0 });
+  type Measure = () => Promise<{ light: ContrastPair[]; dark: ContrastPair[] }>;
+  const measure = useRef<Measure | null>(null);
+  const onMeasure = useCallback((next: Measure | null) => {
+    measure.current = next;
+  }, []);
+  const [fixing, setFixing] = useState(false);
+  const [fixBackup, setFixBackup] = useState<{
+    colors: ThemeColors;
+    darkPalette: StoreConfig['darkPalette'];
+  } | null>(null);
+  const [fixNote, setFixNote] = useState('');
   const [message, setMessage] = useState('');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
@@ -139,6 +154,89 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
     if (key === 'primary' || key === 'accent' || key === 'sections') setPreviewLayout(null);
     setEdits((previous) => ({ ...previous, [key]: value }));
     setMessage('');
+  }
+  // Correction automatique : mesure chaque texte de l'aperçu (thèmes clair et
+  // sombre), puis ajuste les couleurs concernées jusqu'à 4,5:1 partout.
+  async function autoFix() {
+    if (fixing) return;
+    setFixing(true);
+    setFixBackup(
+      (current) =>
+        current ?? {
+          colors: pickThemeColors(draft),
+          darkPalette: draft.darkPalette,
+        },
+    );
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const touchedLight = new Set<keyof ThemeColors>();
+    const touchedDark = new Set<DarkPaletteKey>();
+    let working: StoreConfig = draft;
+    let residual = 0;
+    try {
+      // Plusieurs passes : mesurer toutes les pages, corriger, puis vérifier
+      // à l'écran que plus rien ne reste sous 4,5:1.
+      for (let pass = 0; pass < 3; pass++) {
+        setFixNote(
+          pass === 0
+            ? 'Analyse de toutes les pages de la boutique…'
+            : 'Vérification à l’écran…',
+        );
+        const both = (await measure.current?.()) ?? { light: [], dark: [] };
+        const pairs = [...both.light, ...both.dark];
+        residual = pairs.filter(failing).length;
+        if (!residual) break;
+        const fix = autoFixContrast(
+          working,
+          pairs.map(({ fg, bg, min, zone }) => ({ fg, bg, min, zone })),
+        );
+        if (!fix.changed.light.length && !fix.changed.dark.length) break;
+        for (const key of fix.changed.light) {
+          change(key, fix.colors[key]);
+          touchedLight.add(key);
+        }
+        if (fix.changed.dark.length) {
+          change('darkPalette', { ...working.darkPalette, ...fix.darkPalette });
+          fix.changed.dark.forEach((key) => touchedDark.add(key));
+        }
+        working = {
+          ...working,
+          ...Object.fromEntries(fix.changed.light.map((key) => [key, fix.colors[key]])),
+          darkPalette: { ...working.darkPalette, ...fix.darkPalette },
+        };
+        // Laisse l'aperçu se redessiner avec les nouvelles couleurs.
+        await wait(700);
+        if (pass === 2) {
+          const check = (await measure.current?.()) ?? { light: [], dark: [] };
+          residual = [...check.light, ...check.dark].filter(failing).length;
+        }
+      }
+    } finally {
+      setFixing(false);
+    }
+    const names = [
+      ...[...touchedLight].map((key) => keyLabels[key].toLowerCase()),
+      ...[...touchedDark].map(
+        (key) => darkPaletteLabels[key].toLowerCase() + ' (mode sombre)',
+      ),
+    ];
+    setFixNote(
+      (names.length ? 'Modifié : ' + names.join(', ') + '. ' : 'Aucune couleur à modifier. ') +
+        (residual
+          ? residual +
+            (residual > 1 ? ' textes restent' : ' texte reste') +
+            ' sous 4,5:1 : ' +
+            (residual > 1 ? 'ils dépendent' : 'il dépend') +
+            ' d’une couleur fixe de la boutique.'
+          : 'Tous les textes atteignent 4,5:1, thèmes clair et sombre.'),
+    );
+  }
+  function restoreFix() {
+    if (!fixBackup) return;
+    for (const key of Object.keys(fixBackup.colors) as (keyof ThemeColors)[])
+      change(key, fixBackup.colors[key]);
+    change('darkPalette', fixBackup.darkPalette);
+    setFixBackup(null);
+    setFixNote('');
   }
   function move(index: number, offset: number) {
     const next = [...draft.sections];
@@ -317,8 +415,12 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </div>
             <ContrastReport
               colors={draft}
-              previewIssues={previewIssues}
+              previewIssues={previewIssues.light}
               onChange={(key, hex) => change(key, hex)}
+              onAutoFix={autoFix}
+              busy={fixing}
+              onRestore={fixBackup ? restoreFix : undefined}
+              fixNote={fixNote}
             />
             <label>
               Typographie
@@ -464,7 +566,11 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </div>
             <DarkContrast
               config={draft}
-              onChange={(palette) => change('darkPalette', palette)}
+              previewIssues={previewIssues.dark}
+              onAutoFix={autoFix}
+              busy={fixing}
+              onRestore={fixBackup ? restoreFix : undefined}
+              fixNote={fixNote}
             />
             <p className="muted">
               Les photos, le hero et les cartes de collection gardent leurs
@@ -884,6 +990,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           config={previewConfig}
           items={items}
           onIssues={setPreviewIssues}
+          onMeasure={onMeasure}
           actions={dirty ? (
             <>
               <button type="button" className="button dark" aria-label="Enregistrer la configuration" onClick={() => form.current?.requestSubmit()}>

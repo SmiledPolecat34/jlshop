@@ -649,7 +649,7 @@
 }
 
 .delivery-steps small {
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -797,7 +797,7 @@
 }
 
 .flock-preview small {
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.75rem;
 }
 
@@ -860,7 +860,7 @@
 }
 
 .flock-list span:not(.mk) {
-  color: #6b7487;
+  color: #5f6a7d;
 }
 
 .flock-list em {
@@ -1025,7 +1025,7 @@
 .seg button {
   min-height: 42px;
   border-radius: 99px;
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;

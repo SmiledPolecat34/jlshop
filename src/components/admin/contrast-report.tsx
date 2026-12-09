@@ -1,14 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { Check, TriangleAlert, Undo2, Wand2 } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { accessibleLabel } from '@/commerce/accessibility';
 import {
   contrastChecks,
-  fixThemeColors,
-  pickThemeColors,
-  themeColorKeys,
   type ContrastLevel,
   type ThemeColors,
 } from '@/commerce/contrast';
@@ -20,7 +16,7 @@ const levelText: Record<ContrastLevel, string> = {
   fail: 'Échec',
 };
 
-const keyLabels: Record<keyof ThemeColors, string> = {
+export const keyLabels: Record<keyof ThemeColors, string> = {
   primary: 'Couleur principale',
   accent: 'Couleur d’accent',
   text: 'Texte principal',
@@ -71,29 +67,28 @@ export function ContrastReport({
   colors,
   previewIssues = 0,
   onChange,
+  onAutoFix,
+  busy = false,
+  onRestore,
+  fixNote = '',
 }: {
   colors: ThemeColors;
-  /** Textes non conformes réellement repérés dans l'aperçu de la boutique. */
+  /** Textes non conformes réellement repérés dans l'aperçu (thème clair). */
   previewIssues?: number;
   onChange: (key: keyof ThemeColors, hex: string) => void;
+  /** Corrige d'un coup tous les contrastes, thème clair et thème sombre. */
+  onAutoFix: () => void;
+  /** Analyse en cours : le bouton de correction est désactivé. */
+  busy?: boolean;
+  /** Rétablit les couleurs d'avant la correction (absent : rien à rétablir). */
+  onRestore?: () => void;
+  /** Résumé de la dernière correction. */
+  fixNote?: string;
 }) {
   const config = useShop((state) => state.config);
   const checks = contrastChecks(colors);
   const failing = checks.filter((check) => !check.passes);
   const ok = failing.length === 0 && previewIssues === 0;
-  const fix = fixThemeColors(colors);
-  const [backup, setBackup] = useState<ThemeColors | null>(null);
-
-  function applyFix() {
-    setBackup((current) => current ?? pickThemeColors(colors));
-    for (const key of fix.changed) onChange(key, fix.colors[key]);
-  }
-  function restore() {
-    if (!backup) return;
-    for (const key of themeColorKeys)
-      if (backup[key] !== colors[key]) onChange(key, backup[key]);
-    setBackup(null);
-  }
   return (
     <section
       className={'contrast-report ' + (ok ? 'is-ok' : 'is-fail')}
@@ -125,7 +120,7 @@ export function ContrastReport({
               ? 'Toutes les paires de couleurs et tous les textes de l’aperçu atteignent 4,5:1.'
               : failing.length
                 ? 'Le texte courant doit atteindre un ratio de 4,5:1.'
-                : 'Les couleurs choisies sont bonnes, mais certains textes de l’aperçu restent illisibles : cliquez sur le compteur rouge de l’aperçu pour les trouver.'}
+                : 'Certains textes de l’aperçu restent illisibles : la correction automatique ajuste les couleurs concernées.'}
           </small>
         </div>
       </div>
@@ -177,20 +172,32 @@ export function ContrastReport({
           </li>
         ))}
       </ul>
-      {!ok && fix.changed.length > 0 && (
-        <div className="contrast-actions">
-          <button type="button" className="contrast-fix" onClick={applyFix}>
-            <Wand2 size={15} aria-hidden="true" />
-            Corriger automatiquement
-          </button>
-          <p className="contrast-fix-note">
-            Modifie le minimum :{' '}
-            {fix.changed.map((key) => keyLabels[key]).join(', ')}.
-          </p>
-        </div>
+      <div className="contrast-actions">
+        <button
+          type="button"
+          className="contrast-fix"
+          onClick={onAutoFix}
+          disabled={busy}
+        >
+          <Wand2 size={15} aria-hidden="true" />
+          {busy
+            ? 'Analyse en cours…'
+            : ok
+              ? 'Vérifier toutes les pages'
+              : 'Corriger automatiquement'}
+        </button>
+        <p className="contrast-fix-note">
+          Corrige tous les textes des thèmes clair et sombre en modifiant le
+          minimum de couleurs.
+        </p>
+      </div>
+      {fixNote && (
+        <p className="contrast-fix-note" role="status">
+          {fixNote}
+        </p>
       )}
-      {backup && (
-        <button type="button" className="contrast-undo" onClick={restore}>
+      {onRestore && (
+        <button type="button" className="contrast-undo" onClick={onRestore}>
           <Undo2 size={15} aria-hidden="true" />
           Revenir à mes couleurs d’origine
         </button>

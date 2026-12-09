@@ -1,16 +1,35 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
-import { Maximize2, X } from 'lucide-react';
+import { ArrowLeft, Maximize2, X } from 'lucide-react';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
 import { theme } from '../shared';
-import { Home } from '../storefront/home';
+import { StorePage } from '../storefront/page';
+import {
+  NavigationContext,
+  parseShopLink,
+  type ShopNavigation,
+} from '../storefront/navigation';
 import { Footer, Header } from '../storefront/chrome';
 import { Assistant } from '../storefront/assistant';
 import { accessibleLabel } from '@/commerce/accessibility';
-import { scanContrast } from './contrast-scan';
+import {
+  collectBothSchemes,
+  failing,
+  scanContrast,
+  type ContrastPair,
+} from './contrast-scan';
 import { SchemeOverride, applyScheme } from '../theme-toggle';
 import { attachDragScroll } from '../drag-scroll';
 import type { Scheme } from '@/commerce/color-scheme';
@@ -19,6 +38,7 @@ export function StorePreview({
   config,
   items,
   onIssues,
+  onMeasure,
   expanded = false,
   initialDevice = 'desktop',
   initialOrientation = 'portrait',
@@ -27,8 +47,14 @@ export function StorePreview({
 }: {
   config: StoreConfig;
   items: Product[];
-  /** Nombre de textes non conformes repérés dans l'aperçu. */
-  onIssues?: (count: number) => void;
+  /** Textes non conformes repérés dans l'aperçu, pour le thème clair et le thème sombre. */
+  onIssues?: (counts: { light: number; dark: number }) => void;
+  /** Reçoit la fonction qui mesure toutes les paires texte / fond des deux thèmes. */
+  onMeasure?: (
+    measure:
+      | (() => Promise<{ light: ContrastPair[]; dark: ContrastPair[] }>)
+      | null,
+  ) => void;
   expanded?: boolean;
   initialDevice?: 'desktop' | 'tablet' | 'mobile';
   initialOrientation?: 'portrait' | 'landscape';
@@ -47,6 +73,39 @@ export function StorePreview({
   const [cursor, setCursor] = useState(0);
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  // Navigation propre à l'aperçu : la boutique y est cliquable sans jamais
+  // quitter l'administration. `trail` garde les pages visitées pour revenir.
+  const [trail, setTrail] = useState([{ path: '', search: '' }]);
+  const here = trail[trail.length - 1];
+  const go = useCallback((path: string, search = '') => {
+    setTrail((steps) => {
+      const last = steps[steps.length - 1];
+      if (last.path === path && last.search === search) return steps;
+      return [...steps, { path, search }];
+    });
+  }, []);
+  const trailRef = useRef(trail);
+  useEffect(() => {
+    trailRef.current = trail;
+  }, [trail]);
+  const goBack = () => setTrail((steps) => (steps.length > 1 ? steps.slice(0, -1) : steps));
+  const navigation = useMemo<ShopNavigation>(
+    () => ({
+      search: new URLSearchParams(here.search),
+      push: (href) => {
+        const target = parseShopLink(href);
+        if (target) go(target.path, target.search);
+      },
+      replace: (href) => {
+        const target = parseShopLink(href);
+        if (!target) return;
+        setTrail((steps) => [...steps.slice(0, -1), target]);
+      },
+      prefetch: () => {},
+      preview: true,
+    }),
+    [here, go],
+  );
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -124,15 +183,88 @@ export function StorePreview({
   }, []);
 
   // Contrastes réels de l'aperçu : on repère les textes illisibles et on les
-  // entoure en rouge. Le contrôle est refait à chaque modification de l'aperçu.
+  // entoure en rouge. Le contrôle est refait à chaque modification de l'aperçu,
+  // pour les deux thèmes (clair et sombre).
+  const [previewScheme, setPreviewScheme] = useState<Scheme>('light');
+  const scheme = config.darkModeEnabled ? previewScheme : 'light';
   useEffect(() => {
     if (!frameDocument?.body) return;
     const doc = frameDocument;
     let timer = 0;
+    // La mesure des deux thèmes pose temporairement des attributs : on écarte
+    // les mutations qu'elle provoque pour ne pas se relancer en boucle.
+    const measure = () => {
+      const both = collectBothSchemes(doc, config, (root, next) =>
+        applyScheme(root, config, next),
+      );
+      observer.takeRecords();
+      return both;
+    };
+    // Attend que l'aperçu cesse de changer (page affichée, images, polices).
+    const settle = () =>
+      new Promise<void>((resolve) => {
+        let timer = 0;
+        const finish = () => {
+          window.clearTimeout(timer);
+          watcher.disconnect();
+          resolve();
+        };
+        const watcher = new MutationObserver(() => {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(finish, 180);
+        });
+        watcher.observe(doc.body, { childList: true, subtree: true, attributes: true });
+        timer = window.setTimeout(finish, 180);
+        window.setTimeout(finish, 2500);
+      });
+    // Mesure complète : les pages principales de la boutique, une par une,
+    // puis retour à la page que l'on regardait.
+    const measureAll = async () => {
+      const saved = trailRef.current;
+      const pages = [
+        '',
+        'catalogue',
+        items[0] ? 'produit/' + items[0].id : 'catalogue',
+        'panier',
+        'commande',
+        'suivi',
+        'favoris',
+        'compte',
+        'contact',
+        'chat',
+        'guide-des-tailles',
+        'livraison-retours',
+        'mentions-legales',
+        'cgv',
+        'rgpd',
+        'cookies',
+        'credits-photos',
+      ];
+      const all = { light: [] as ContrastPair[], dark: [] as ContrastPair[] };
+      try {
+        for (const page of pages) {
+          const ready = settle();
+          setTrail([{ path: page, search: '' }]);
+          await ready;
+          const both = measure();
+          all.light.push(...both.light);
+          all.dark.push(...both.dark);
+        }
+      } finally {
+        const back = settle();
+        setTrail(saved);
+        await back;
+      }
+      return all;
+    };
     const run = () => {
       const found = scanContrast(doc);
       setIssues(found);
-      onIssues?.(found);
+      const both = measure();
+      onIssues?.({
+        light: both.light.filter(failing).length,
+        dark: both.dark.filter(failing).length,
+      });
     };
     const schedule = () => {
       window.clearTimeout(timer);
@@ -147,21 +279,28 @@ export function StorePreview({
       attributeFilter: ['style', 'class'],
     });
     doc.defaultView?.addEventListener('resize', schedule);
+    onMeasure?.(measureAll);
     schedule();
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
       doc.defaultView?.removeEventListener('resize', schedule);
+      onMeasure?.(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameDocument, device, orientation]);
+  }, [frameDocument, device, orientation, scheme, config]);
+  const shownPath = here.path + '?' + here.search;
+  const lastShown = useRef(shownPath);
+  useEffect(() => {
+    if (lastShown.current === shownPath) return;
+    lastShown.current = shownPath;
+    frameDocument?.defaultView?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [frameDocument, shownPath]);
   // Thème propre au simulateur, indépendant du choix réel du visiteur.
   useEffect(
     () => (frameDocument ? attachDragScroll(frameDocument) : undefined),
     [frameDocument],
   );
-  const [previewScheme, setPreviewScheme] = useState<Scheme>('light');
-  const scheme = config.darkModeEnabled ? previewScheme : 'light';
   useEffect(() => {
     const root = frameDocument?.documentElement;
     if (!root) return;
@@ -199,6 +338,37 @@ export function StorePreview({
     });
     target.setAttribute('data-a11y-focus', '');
     window.setTimeout(() => target.removeAttribute('data-a11y-focus'), 3000);
+  }
+
+  // Clics dans l'aperçu : les liens de la boutique ouvrent la page voulue dans
+  // l'aperçu ; les liens externes ou d'administration restent sans effet.
+  function onPreviewClick(event: MouseEvent<HTMLElement>) {
+    const link = (event.target as Element).closest('a');
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const href = link.getAttribute('href') ?? '';
+    if (href.startsWith('#')) {
+      frameDocument?.getElementById(href.slice(1))?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (link.target && link.target !== '_self') return;
+    const target = parseShopLink(href);
+    if (target) go(target.path, target.search);
+  }
+  // Recherche de l'en-tête : formulaire GET vers /catalogue?q=…
+  function onPreviewSubmit(event: FormEvent<HTMLElement>) {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const action = form.getAttribute('action');
+    if (!action || (form.method && form.method.toLowerCase() === 'post')) return;
+    const target = parseShopLink(action);
+    if (!target) return;
+    const query = new URLSearchParams();
+    new FormData(form).forEach((value, key) => {
+      if (typeof value === 'string' && value !== '') query.append(key, value);
+    });
+    go(target.path, query.size ? '?' + query.toString() : '');
   }
 
   const safeConfig =
@@ -260,8 +430,18 @@ export function StorePreview({
         className={'preview-device preview-device-' + device + ' is-' + orientation}
         style={{ width: width * scale + border * 2, flex: 'none' }}
       >
-        <div className="preview-browser-bar" aria-hidden="true">
-          <i /><i /><i /><span>jlshop.fr</span>
+        <div className="preview-browser-bar">
+          <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+          <button
+            type="button"
+            className="preview-back"
+            onClick={goBack}
+            disabled={trail.length < 2}
+            aria-label="Revenir à la page précédente de l’aperçu"
+          >
+            <ArrowLeft size={12} aria-hidden="true" />
+          </button>
+          <span aria-hidden="true">{'jlshop.fr' + (here.path ? '/' + here.path : '') + here.search}</span>
         </div>
         <div className="preview-frame-window" style={{ height: height * scale }}>
           <iframe
@@ -309,50 +489,40 @@ export function StorePreview({
         document.body,
       )}
       {frameDocument && createPortal(
+        <NavigationContext.Provider value={navigation}>
         <div
           className="storefront"
           style={theme(config, scheme === 'dark')}
-          onClickCapture={(event) => {
-            // Seul le bouton lune / soleil reste actif : il ne change que l'aperçu.
-            if ((event.target as Element).closest('.theme-toggle')) return;
-            event.preventDefault();
-            event.stopPropagation();
-          }}
-          onSubmitCapture={(event) => event.preventDefault()}
+          onClickCapture={onPreviewClick}
+          onSubmitCapture={onPreviewSubmit}
         >
           <Header
+            key={'header-' + here.path}
             config={safeConfig}
-            path=""
+            path={here.path}
             items={items}
             previewWindow={frameDocument.defaultView ?? undefined}
           />
-          <main>
-            <Home config={config} items={items} />
-            {config.pageLinks[''] && (
-              <div className="wrap page-custom-link">
-                <span className="button outline">{config.pageLinks[''].label}</span>
-              </div>
-            )}
+          <main key={here.path}>
+            <StorePage path={here.path} config={config} items={items} />
           </main>
           <Footer config={safeConfig} />
-        </div>,
+        </div>
+        </NavigationContext.Provider>,
         frameDocument.body,
       )}
-      {/* L'assistant reste utilisable dans l'aperçu : seuls les liens sont
-          neutralisés, pour ne pas faire naviguer l'administration. */}
+      {/* L'assistant reste utilisable dans l'aperçu ; ses liens ouvrent
+          aussi la page voulue dans l'aperçu. */}
       {frameDocument && config.assistantEnabled && createPortal(
+        <NavigationContext.Provider value={navigation}>
         <div
           className="storefront assistant-preview"
           style={theme(config, scheme === 'dark')}
-          onClickCapture={(event) => {
-            if ((event.target as Element).closest('a')) {
-              event.preventDefault();
-              event.stopPropagation();
-            }
-          }}
+          onClickCapture={onPreviewClick}
         >
           <Assistant config={config} items={items} />
-        </div>,
+        </div>
+        </NavigationContext.Provider>,
         frameDocument.body,
       )}
     </aside>

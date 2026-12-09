@@ -764,7 +764,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #6b7487;
+  color: #5f6a7d;
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -1716,7 +1716,7 @@
 
   .shop-header .league-panel li small {
     display: block;
-    color: #6b7487;
+    color: #5f6a7d;
     font-size: 0.75rem;
   }
 

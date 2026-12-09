@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useNavigation } from './navigation';
 import { BadgeCheck, ShoppingBag } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
@@ -41,7 +41,7 @@ export function Basket({
     state.accounts.find((item) => item.id === state.session),
   );
   const saveAccount = useShop((state) => state.saveAccount);
-  const router = useRouter();
+  const navigation = useNavigation();
   const [choice, setChoice] = useState(defaultDeliveryOption);
   const [editing, setEditing] = useState(false);
   const subtotal = total(lines);
@@ -84,7 +84,7 @@ export function Basket({
     });
     if (id && account && askAddress && data.get('save'))
       saveAccount(account.id, { shipping: address });
-    if (id) router.push('/suivi?id=' + id + '&confirmation=1');
+    if (id) navigation.push('/suivi?id=' + id + '&confirmation=1');
   }
   return (
     <div className="wrap inner-page">
@@ -349,15 +349,16 @@ export function Tracking({ config }: { config: StoreConfig }) {
   const [id, setId] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const search = useNavigation().search.toString();
   useEffect(() => {
-    const query = new URLSearchParams(location.search);
+    const query = new URLSearchParams(search);
     const orderId = query.get('id') ?? '';
     queueMicrotask(() => {
       setId(orderId);
       setSubmitted(orderId);
       setConfirmed(query.get('confirmation') === '1');
     });
-  }, []);
+  }, [search]);
   const order = orders.find((item) => item.id === submitted);
   const productsById = new Map(
     catalog(overrides).map((item) => [item.id, item]),

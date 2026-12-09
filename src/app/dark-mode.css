@@ -134,3 +134,10 @@ html[data-theme='dark'] .mobile-backdrop {
 .is-dragging button {
   pointer-events: none;
 }
+
+/* Mesure des contrastes dans l'aperçu : aucune transition le temps de la mesure. */
+html[data-contrast-scan] *,
+html[data-contrast-scan] *::before,
+html[data-contrast-scan] *::after {
+  transition: none !important;
+}

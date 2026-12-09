@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useNavigation } from './navigation';
 import { Bot, MessageCircle, Plus, Send } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import type { StoreConfig } from '@/commerce/config';
@@ -80,7 +80,7 @@ export function ChatPage({ config }: { config: StoreConfig }) {
   const readChat = useShop((state) => state.readChat);
   const hydrated = useShopHydrated();
   const [typing, setTyping] = useState(false);
-  const params = useSearchParams();
+  const params = useNavigation().search;
   const fromAssistant = params.get('from') === 'assistant';
   const assistantQuestion = fromAssistant ? (params.get('q') ?? '') : '';
   const assistantAnswer = fromAssistant ? (params.get('a') ?? '') : '';

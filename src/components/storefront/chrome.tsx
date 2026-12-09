@@ -13,7 +13,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { ThemeToggle } from '../theme-toggle';
-import { useSearchParams } from 'next/navigation';
+import { useNavigation } from './navigation';
 import {
   ArrowRight,
   ChevronRight,
@@ -337,7 +337,7 @@ export function Header({
     };
   }, [previewWindow]);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const query = useSearchParams();
+  const query = useNavigation().search;
   const faqAvailable = config.sections.some(
     (section) => section.type === 'faq' && section.enabled,
   );

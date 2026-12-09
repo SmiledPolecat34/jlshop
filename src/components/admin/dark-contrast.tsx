@@ -1,31 +1,33 @@
 'use client';
 
-import { useState } from 'react';
 import { Check, TriangleAlert, Undo2, Wand2 } from 'lucide-react';
-import {
-  darkPaletteLabels,
-  type StoreConfig,
-} from '@/commerce/config';
-import { darkContrastChecks, fixDarkPalette } from '@/commerce/dark-palette';
-
-type Palette = StoreConfig['darkPalette'];
+import type { StoreConfig } from '@/commerce/config';
+import { darkContrastChecks } from '@/commerce/dark-palette';
 
 /**
  * Contrôle RGAA (critère 3.2 : contraste de 4,5:1 pour le texte courant) des
- * couleurs du mode sombre, avec une correction proposée en un clic.
+ * couleurs du mode sombre, avec une correction automatique en un clic.
  */
 export function DarkContrast({
   config,
-  onChange,
+  previewIssues = 0,
+  onAutoFix,
+  busy = false,
+  onRestore,
+  fixNote = '',
 }: {
   config: StoreConfig;
-  onChange: (palette: Palette) => void;
+  /** Textes non conformes repérés dans l'aperçu en mode sombre. */
+  previewIssues?: number;
+  onAutoFix: () => void;
+  busy?: boolean;
+  onRestore?: () => void;
+  fixNote?: string;
 }) {
   const checks = darkContrastChecks(config);
   const failing = checks.filter((check) => !check.passes);
-  const fix = fixDarkPalette(config);
-  const [backup, setBackup] = useState<Palette | null>(null);
-  const ok = failing.length === 0;
+  const ok = failing.length === 0 && previewIssues === 0;
+  const count = failing.length + previewIssues;
   return (
     <section
       className={'contrast-report ' + (ok ? 'is-ok' : 'is-fail')}
@@ -42,44 +44,42 @@ export function DarkContrast({
             {ok
               ? 'Mode sombre conforme RGAA 3.2'
               : 'Mode sombre non conforme RGAA · ' +
-                failing.length +
+                count +
                 ' contraste' +
-                (failing.length > 1 ? 's' : '') +
+                (count > 1 ? 's' : '') +
                 ' à corriger'}
           </strong>
-          <p>Le texte courant doit atteindre un ratio de 4,5:1.</p>
+          <small>
+            Le texte courant doit atteindre un ratio de 4,5:1, partout dans la
+            boutique.
+          </small>
         </div>
-        {!ok && fix.changed.length > 0 && (
-          <button
-            type="button"
-            className="button dark"
-            onClick={() => {
-              setBackup((current) => current ?? config.darkPalette);
-              onChange(fix.palette);
-            }}
-          >
-            <Wand2 size={15} aria-hidden="true" /> Appliquer la correction
-          </button>
-        )}
-        {backup && (
-          <button
-            type="button"
-            className="button outline"
-            onClick={() => {
-              onChange(backup);
-              setBackup(null);
-            }}
-          >
-            <Undo2 size={15} aria-hidden="true" /> Annuler
-          </button>
-        )}
       </div>
-      {!ok && fix.changed.length > 0 && (
-        <p className="muted">
-          Proposition : éclaircir{' '}
-          {fix.changed.map((key) => darkPaletteLabels[key].toLowerCase()).join(', ')}{' '}
-          juste assez pour passer 4,5:1 sur le fond et sur les cartes.
+      <div className="contrast-actions">
+        <button
+          type="button"
+          className="contrast-fix"
+          onClick={onAutoFix}
+          disabled={busy}
+        >
+          <Wand2 size={15} aria-hidden="true" />
+          {busy
+            ? 'Analyse en cours…'
+            : ok
+              ? 'Vérifier toutes les pages'
+              : 'Corriger automatiquement'}
+        </button>
+      </div>
+      {fixNote && (
+        <p className="contrast-fix-note" role="status">
+          {fixNote}
         </p>
+      )}
+      {onRestore && (
+        <button type="button" className="contrast-undo" onClick={onRestore}>
+          <Undo2 size={15} aria-hidden="true" />
+          Revenir à mes couleurs d’origine
+        </button>
       )}
       <ul className="dark-contrast-list">
         {checks.map((check) => (

@@ -1303,6 +1303,30 @@ label {
 .preview-device-mobile .preview-browser-bar i {
   display: none;
 }
+.preview-back {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4a5568;
+  cursor: pointer;
+}
+.preview-back:hover:not(:disabled) {
+  background: #d3dae4;
+}
+.preview-back:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.preview-back:focus-visible {
+  outline: 2px solid var(--accent, #2f78a8);
+  outline-offset: 1px;
+}
 .preview-frame-window {
   overflow: hidden;
 }

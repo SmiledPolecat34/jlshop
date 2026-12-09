@@ -2,7 +2,7 @@
 
 import { type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useNavigation } from './navigation';
 import { playHeroTransition } from './hero-transition';
 import {
   ArrowDown,
@@ -42,7 +42,7 @@ function Hero({
   collections: boolean;
   config: StoreConfig;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const second = secondProduct;
   function open(event: MouseEvent<HTMLAnchorElement>, side: 'a' | 'b') {
     if (
@@ -59,8 +59,8 @@ function Hero({
     if (!visual) return;
     event.preventDefault();
     const target = new URL(event.currentTarget.href).pathname;
-    router.prefetch(target);
-    playHeroTransition(visual, side, () => router.push(target), target);
+    navigation.prefetch(target);
+    playHeroTransition(visual, side, () => navigation.push(target), target);
   }
   const pick = (item: Product, side: 'a' | 'b', label: string) => (
     <Link
