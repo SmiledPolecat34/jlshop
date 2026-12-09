@@ -66,12 +66,23 @@ export function Logo({ config }: { config: StoreConfig }) {
   );
 }
 
+/** Adresse d'une image redimensionnée par Next (largeur parmi celles de la config). */
+export const resized = (src: string, width: number) =>
+  src.startsWith('/') && !src.endsWith('.svg')
+    ? '/_next/image?url=' + encodeURIComponent(src) + '&w=' + width + '&q=75'
+    : src;
+
 export function ProductImage({
   product,
   priority = false,
+  sizes = '(max-width: 720px) 50vw, 25vw',
+  original = false,
 }: {
   product: Product;
   priority?: boolean;
+  sizes?: string;
+  /** Garde le fichier d'origine, par exemple pour le zoom de la fiche produit. */
+  original?: boolean;
 }) {
   return product.image ? (
     <Image
@@ -79,9 +90,10 @@ export function ProductImage({
       src={product.image}
       alt={product.name}
       fill
-      sizes="(max-width: 720px) 50vw, 36vw"
-      unoptimized
+      sizes={sizes}
+      unoptimized={original}
       loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
     />
   ) : (
     <div className="unavailable-photo">

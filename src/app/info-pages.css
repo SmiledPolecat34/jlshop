@@ -173,3 +173,7 @@
 .clear-data .button {
   border-radius: 99px;
 }
+
+.clear-data > strong {
+  flex-basis: 100%;
+}

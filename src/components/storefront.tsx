@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ChevronRight, Heart } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import { theme, useLocalShop } from './shared';
@@ -16,7 +17,14 @@ import { LegalNotice, SizeGuide } from './storefront/info-pages';
 import { AccountPage } from './storefront/account';
 import { DocPage, docSlugs } from './storefront/doc-pages';
 import { ChatPage } from './storefront/chat';
-import { Assistant } from './storefront/assistant';
+import { CookieBanner } from './storefront/cookie-consent';
+
+// L'assistant n'est pas visible au premier affichage : son code arrive après la page.
+const Assistant = dynamic(
+  () => import('./storefront/assistant').then((module) => module.Assistant),
+  { ssr: false },
+);
+import { trackMarketing } from '@/commerce/consent';
 
 export function Storefront({ path }: { path: string }) {
   useLocalShop();
@@ -32,6 +40,10 @@ export function Storefront({ path }: { path: string }) {
       .querySelector<HTMLLinkElement>('link[rel="icon"]')
       ?.setAttribute('href', config.favicon);
   }, [config.favicon]);
+  useEffect(() => {
+    // Sans consentement enregistré, cet appel ne fait rien.
+    trackMarketing(product ? 'product' : 'page', product ? product.name : '/' + path);
+  }, [path, product]);
   let page: ReactNode = <Home config={config} items={items} />;
   if (product)
     page = (
@@ -126,6 +138,7 @@ export function Storefront({ path }: { path: string }) {
         )}
       </main>
       <Footer config={config} />
+      {config.features.cookies && <CookieBanner />}
       {path !== 'chat' && config.assistantEnabled && (
         <Assistant config={config} items={items} />
       )}

@@ -27,7 +27,7 @@
 .product-page .product-detail {
   align-items: start;
   max-width: 1420px;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(24px, 5vw, 72px);
   margin-top: 0;
 }
@@ -38,10 +38,43 @@
 }
 
 .product-page .detail-image {
+  /* Carré, limité par la hauteur de l'écran puis centré dans sa colonne :
+     plus de vide à côté de la photo sur grand écran. */
   aspect-ratio: 1;
+  width: min(100%, max(180px, calc(100dvh - 270px)));
+  height: auto;
+  margin-inline: auto;
   border-radius: 28px;
   box-shadow: none;
   background: #fff;
+}
+
+.product-page .product-gallery {
+  container-type: inline-size;
+  min-width: 0;
+}
+.product-page .gallery-controls {
+  flex-wrap: wrap;
+}
+.product-page .gallery-thumb {
+  width: clamp(44px, 12cqw, 76px);
+  height: clamp(44px, 12cqw, 76px);
+}
+.product-page .product-description {
+  min-width: 0;
+}
+.product-page .product-assurance {
+  flex-wrap: wrap;
+}
+.product-page .step-head {
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .product-page .detail-image {
+    width: 100%;
+    height: min(100cqw, 65dvh);
+    aspect-ratio: auto;
+  }
 }
 
 .gallery-viewport,
@@ -122,8 +155,13 @@
 }
 
 .product-page .gallery-controls {
+  justify-content: center;
   gap: 10px;
   margin-top: 12px;
+}
+
+.product-page .photo-note {
+  text-align: center;
 }
 
 .gallery-thumb {
@@ -436,28 +474,52 @@
 }
 
 .flock-size-options label {
+  position: relative;
   display: flex;
-  min-height: 44px;
+  flex-direction: row;
+  min-height: 46px;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border: 1px solid var(--line);
+  padding: 0 10px;
+  border: 1.5px solid var(--line);
   border-radius: 12px;
+  background: #fff;
   cursor: pointer;
-  font-size: 0.81rem;
+  font-size: 0.86rem;
   font-weight: 700;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.flock-size-options label:hover {
+  border-color: var(--ink);
 }
 
 .flock-size-options label:has(input:checked) {
   border-color: var(--ink);
-  background: #e8f1f7;
+  background: var(--ink);
+  color: var(--on-ink, #fff);
 }
 
+.flock-size-options label:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Le bouton radio reste accessible au clavier mais n'est plus dessiné. */
 .flock-size-options input {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  accent-color: var(--ink);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.flock-size-options span {
+  pointer-events: none;
 }
 
 .product-page .buy-row {
@@ -688,10 +750,12 @@
 }
 
 .example-link {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  min-height: 46px;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  justify-self: center;
   padding: 10px 20px;
   border: 1px solid var(--line);
   border-radius: 99px;
@@ -1188,4 +1252,22 @@
   paint-order: stroke;
   stroke: color-mix(in srgb, var(--ink) 12%, transparent);
   stroke-width: 1px;
+}
+
+@media (min-width: 901px) and (max-height: 850px) {
+  .product-page .product-description h1 {
+    font-size: clamp(1.7rem, 3vw, 2.7rem);
+    line-height: 1.05;
+  }
+  .product-page .product-description,
+  .product-page .product-options {
+    gap: 10px;
+  }
+  .product-page .product-price-panel {
+    padding: 10px 16px;
+  }
+  .product-page .product-options .sizes span {
+    min-height: 52px;
+    font-size: 1.3rem;
+  }
 }

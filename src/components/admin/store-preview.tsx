@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Maximize2, X } from 'lucide-react';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
 import { theme } from '../shared';
@@ -16,21 +17,49 @@ export function StorePreview({
   config,
   items,
   onIssues,
+  expanded = false,
+  initialDevice = 'desktop',
+  initialOrientation = 'portrait',
+  onClose,
+  actions,
 }: {
   config: StoreConfig;
   items: Product[];
   /** Nombre de textes non conformes repérés dans l'aperçu. */
   onIssues?: (count: number) => void;
+  expanded?: boolean;
+  initialDevice?: 'desktop' | 'tablet' | 'mobile';
+  initialOrientation?: 'portrait' | 'landscape';
+  onClose?: () => void;
+  actions?: ReactNode;
 }) {
-  const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
+  const [device, setDevice] = useState(initialDevice);
+  const [orientation, setOrientation] = useState(initialOrientation);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const zoomDialog = useRef<HTMLDialogElement>(null);
+  const zoomButton = useRef<HTMLButtonElement>(null);
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
-  const [available, setAvailable] = useState(0);
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
   const [showIssues, setShowIssues] = useState(true);
   const [issues, setIssues] = useState(0);
   const [cursor, setCursor] = useState(0);
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const dialog = zoomDialog.current;
+    if (!dialog) return;
+    const trigger = zoomButton.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      dialog.close();
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [zoomOpen]);
   const dimensions = device === 'desktop'
     ? { width: 1100, height: 700 }
     : device === 'tablet'
@@ -41,19 +70,25 @@ export function StorePreview({
         ? { width: 390, height: 844 }
         : { width: 844, height: 390 };
   const { width: baseWidth, height: baseHeight } = dimensions;
-  // Sur ordinateur, l'aperçu épouse la largeur disponible : en dézoomant la
-  // page, le cadre s'élargit au lieu de laisser une zone vide à droite.
-  const width = device === 'desktop' ? Math.max(baseWidth, available) : baseWidth;
-  const height =
-    device === 'desktop'
-      ? Math.round((width * baseHeight) / baseWidth)
-      : baseHeight;
-  const scale = available ? Math.min(1, available / width) : 1;
+  const width = baseWidth;
+  const height = baseHeight;
+  // Réserver la bordure et la barre du navigateur ; réduire la simulation,
+  // sans changer les dimensions réelles du terminal simulé dans l’iframe.
+  const border = device === 'desktop' ? 7 : 9;
+  const scale = available.width && available.height
+    ? Math.max(0.01, Math.min(1,
+        (available.width - border * 2) / width,
+        (available.height - border * 2 - 28 - 48) / height,
+      ))
+    : 0.01;
 
   useEffect(() => {
     const element = container.current;
     if (!element) return;
-    const resize = () => setAvailable(Math.floor(element.clientWidth));
+    const resize = () => setAvailable({
+      width: element.clientWidth,
+      height: element.clientHeight,
+    });
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
@@ -165,7 +200,7 @@ export function StorePreview({
       : { ...config, logo: '/images/logo.jpeg' };
 
   return (
-    <aside className="panel stack store-preview">
+    <aside className={'panel stack store-preview' + (expanded ? ' is-expanded' : '')}>
       <div className="store-preview-heading">
         <div>
           <h2>Aperçu de la boutique</h2>
@@ -212,7 +247,11 @@ export function StorePreview({
           <button type="button" aria-pressed={orientation === 'landscape'} onClick={() => setOrientation('landscape')}>Paysage</button>
         </div>
       )}
-      <div className={'preview-device preview-device-' + device + ' is-' + orientation} ref={container}>
+      <div className="preview-stage" ref={container}>
+      <div
+        className={'preview-device preview-device-' + device + ' is-' + orientation}
+        style={{ width: width * scale + border * 2, flex: 'none' }}
+      >
         <div className="preview-browser-bar" aria-hidden="true">
           <i /><i /><i /><span>jlshop.fr</span>
         </div>
@@ -225,6 +264,42 @@ export function StorePreview({
           />
         </div>
       </div>
+      {actions && <div className="preview-config-actions">{actions}</div>}
+      <button
+        ref={zoomButton}
+        type="button"
+        className="preview-zoom-button"
+        aria-label={expanded ? 'Fermer l’aperçu agrandi' : 'Agrandir l’aperçu'}
+        disabled={!expanded && !frameDocument}
+        onClick={() => expanded ? onClose?.() : setZoomOpen(true)}
+      >
+        {expanded ? <X size={20} aria-hidden="true" className="zoom-icon" /> : <Maximize2 size={20} aria-hidden="true" className="zoom-icon" />}
+      </button>
+      </div>
+      {!expanded && frameDocument && createPortal(
+        <dialog
+          ref={zoomDialog}
+          className="preview-zoom-dialog"
+          aria-label="Aperçu agrandi de la boutique"
+          onClose={() => setZoomOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setZoomOpen(false);
+          }}
+        >
+          {zoomOpen && (
+            <StorePreview
+              config={config}
+              items={items}
+              expanded
+              initialDevice={device}
+              initialOrientation={orientation}
+              onClose={() => setZoomOpen(false)}
+              actions={actions}
+            />
+          )}
+        </dialog>,
+        document.body,
+      )}
       {frameDocument && createPortal(
         <div
           className="storefront"

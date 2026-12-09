@@ -12,6 +12,7 @@ export const accessibleLabels = {
   adminAssistant: ['Administration · assistant catalogue', 'Assistant catalogue'],
   adminSettings: ['Administration · configuration', 'Configuration boutique'],
   adminStats: ['Administration · statistiques', 'Statistiques'],
+  adminCms: ['Administration · accès CMS', 'Accès CMS'],
   adminMessages: ['Administration · messages', 'Messages'],
   adminStore: ['Administration · boutique', 'Voir la boutique'],
   mainNavigation: ['Navigation principale', 'Navigation principale'],

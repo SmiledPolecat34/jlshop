@@ -7,7 +7,7 @@ import type { Product } from '@/commerce/data';
 import type { FlockSize } from '@/commerce/flocking';
 import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
-import { ProductImage } from '../shared';
+import { ProductImage, resized } from '../shared';
 import { FavoriteButton } from './catalog';
 import { FlockOverlay } from './flock-preview';
 
@@ -153,6 +153,7 @@ export function ProductGallery({
             <ProductImage
               product={{ ...product, image: photos[visible] ?? product.image }}
               priority
+              original
             />
             {flock && flockShown && (
               <FlockOverlay
@@ -234,7 +235,7 @@ export function ProductGallery({
             >
               <span
                 aria-hidden="true"
-                style={{ backgroundImage: `url(${photo})` }}
+                style={{ backgroundImage: `url(${resized(photo, 256)})` }}
               />
             </button>
           ))}

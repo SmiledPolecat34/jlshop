@@ -179,18 +179,6 @@
   font-weight: 650;
 }
 
-/* Menu d'administration : il suit le défilement sur ordinateur. */
-@media (min-width: 1051px) {
-  .admin-sidebar {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
-
 /* Administration : pastille « Admin » et valeur des curseurs. */
 .admin-brand {
   display: flex;

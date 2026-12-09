@@ -188,7 +188,9 @@ export function ProductPage({
   const sizes = useRef<HTMLDivElement>(null);
   const [example, setExample] = useState(false);
   const [flockToken, setFlockToken] = useState(0);
-  const personalization = config.features.personalization;
+  // Les maillots Haïti Collector ont déjà leur dos imprimé : ni nom ni numéro.
+  const personalization =
+    config.features.personalization && product.collection !== 'Haïti Collector';
   const hasFlocking = personalization && (withName || withNumber);
   const includesUnderNumber = personalization && withNumber && withUnderNumber;
   const extras =
@@ -313,7 +315,7 @@ export function ProductPage({
             <span>
               <PackageCheck size={16} /> Commande fictive
             </span>
-            {config.features.personalization && (
+            {personalization && (
               <span>
                 <Shirt size={16} /> Flocage en option
               </span>
@@ -388,7 +390,7 @@ export function ProductPage({
                 }}
               />
             )}
-            {config.features.personalization && (
+            {personalization && (
               <>
                 <Step number="02" title="Floquer le maillot" tag="Optionnel" />
                 <label className={'check flock-toggle' + (withName ? ' on' : '')}>

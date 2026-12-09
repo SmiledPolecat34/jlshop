@@ -178,14 +178,16 @@
 
 /* Le bouton d'uniformisation reste visible pendant qu'on parcourt la liste. */
 .assistant-process {
+  /* Collé au tout bas de l'écran (sans interstice où les photos défilent),
+     en tenant compte des barres système des mobiles. */
   position: sticky;
-  bottom: 12px;
+  bottom: 0;
   z-index: 6;
-  padding: 10px;
-  border-radius: 16px;
-  background: color-mix(in srgb, #fff 92%, transparent);
-  box-shadow: 0 -10px 24px -12px rgb(25 28 40 / 0.25);
-  backdrop-filter: blur(6px);
+  margin-top: 8px;
+  padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 24px -12px rgb(25 28 40 / 0.3);
 }
 .assistant-process .button {
   width: 100%;

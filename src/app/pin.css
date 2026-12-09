@@ -87,7 +87,6 @@
     box-shadow 0.2s ease,
     transform 0.2s ease;
 }
-.pin-slot.is-next,
 .pin-slot:focus-within {
   border-color: rgb(140 200 255 / 0.95);
   background: rgb(255 255 255 / 0.13);
@@ -114,6 +113,25 @@
   caret-color: transparent;
   outline: none;
   opacity: 1;
+}
+/* Curseur clignotant dans la case active et vide, comme un champ de discussion. */
+.pin-slot:focus-within:not(.is-filled)::after {
+  content: '';
+  position: absolute;
+  top: 24%;
+  bottom: 24%;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #fff;
+  pointer-events: none;
+  animation: pin-caret 1.05s steps(1) infinite;
+}
+@keyframes pin-caret {
+  50% {
+    opacity: 0;
+  }
 }
 /* Chiffre masqué : le point prend le relais. */
 .pin-slot.is-filled:not(.is-shown) input {
@@ -146,6 +164,12 @@
 }
 .pin-slot.is-shown {
   transform: translateY(-2px);
+}
+/* Le point disparaît tout de suite quand le chiffre s'affiche : pas de chevauchement. */
+.pin-slot.is-shown .pin-dot {
+  opacity: 0;
+  transform: scale(0.2);
+  transition-duration: 0s;
 }
 .pin-slots.is-error {
   animation: pin-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
@@ -215,6 +239,9 @@
   }
   .pin-slot.is-shown {
     transform: none;
+  }
+  .pin-slot:focus-within:not(.is-filled)::after {
+    animation: none;
   }
 }
 
