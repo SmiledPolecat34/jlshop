@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Heart } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import { theme, useLocalShop } from './shared';
+import { useApplyScheme } from './theme-toggle';
 import { Header, Footer, Crumb } from './storefront/chrome';
 import { Home } from './storefront/home';
 import { ProductGrid, Catalog } from './storefront/catalog';
@@ -19,7 +20,9 @@ import { Assistant } from './storefront/assistant';
 
 export function Storefront({ path }: { path: string }) {
   useLocalShop();
+  const root = useRef<HTMLDivElement>(null);
   const config = useShop((state) => state.config);
+  useApplyScheme(config, root);
   const overrides = useShop((state) => state.overrides);
   const favorites = useShop((state) => state.favorites);
   const items = useMemo(() => catalog(overrides), [overrides]);
@@ -107,7 +110,7 @@ export function Storefront({ path }: { path: string }) {
   const pageKey = product ? 'produit' : path;
   const pageLink = config.pageLinks[pageKey];
   return (
-    <div className="storefront" style={theme(config)}>
+    <div className="storefront" style={theme(config)} ref={root}>
       <a className="skip" href="#main">
         Aller au contenu
       </a>

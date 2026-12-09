@@ -47,6 +47,7 @@ import './admin-extra.css';
 import './spacing.css';
 import './pin.css';
 import './admin.css';
+import './dark-mode.css';
 
 export const metadata: Metadata = {
   title: defaultConfig.name + ' — Maillots de football',
@@ -56,11 +57,27 @@ export const metadata: Metadata = {
   icons: { icon: defaultConfig.favicon },
 };
 
+// Même logique que `resolveScheme` (src/commerce/color-scheme.ts), sans React.
+const themeScript = `(function(){try{
+var p=location.pathname;
+if(p.indexOf('/admin')===0||p.indexOf('/pin')===0)return;
+var saved=JSON.parse(localStorage.getItem('jlshop-demo-v1')||'null');
+var cfg=(saved&&saved.state&&saved.state.config)||{};
+if(cfg.darkModeEnabled===false)return;
+var d=localStorage.getItem('jlshop-theme')||cfg.darkModeDefault||'system';
+if(d==='system')d=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+if(d==='dark')document.documentElement.dataset.theme='dark';
+}catch(e){}})();`;
+
 export default function Layout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* Évite l'éclair de page claire : applique le thème avant le premier affichage. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
         <GateTimer />

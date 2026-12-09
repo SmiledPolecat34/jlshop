@@ -1,0 +1,103 @@
+/*
+ * Mode sombre de la boutique.
+ *
+ * Les feuilles de style de la boutique contiennent des centaines de couleurs
+ * propres à chaque composant. Plutôt que de les dupliquer, le thème sombre
+ * inverse la luminosité de toute la page (le blanc devient noir, les teintes
+ * restent les mêmes grâce à la rotation de teinte), puis remet à l'endroit ce
+ * qui ne doit pas changer : photos, vidéos, logo.
+ *
+ * `data-theme="dark"` n'est posé que par la boutique (jamais par
+ * l'administration) et seulement si le mode sombre est activé dans la config.
+ */
+
+html[data-theme='dark'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='dark'] body {
+  background: #e8eaf0;
+}
+
+/* Contenus à ne pas inverser. */
+html[data-theme='dark'] img:not(.brand-mark img),
+html[data-theme='dark'] video,
+html[data-theme='dark'] canvas,
+html[data-theme='dark'] iframe,
+html[data-theme='dark'] .brand-mark,
+html[data-theme='dark'] [style*='background-image'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/*
+ * Visuels dont les photos se fondent dans leur fond (mix-blend-mode: multiply) :
+ * l'inversion casserait le fondu. Le bloc entier est remis à l'endroit, il
+ * garde donc son rendu d'origine, y compris ses photos.
+ */
+html[data-theme='dark'] :is(.hero, .collection-card) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='dark']
+  :is(.hero, .collection-card)
+  :is(img, video, canvas, [style*='background-image']) {
+  filter: none;
+}
+
+/*
+ * Les fenêtres <dialog> (recherche, panier…) sont affichées dans la « top
+ * layer » du navigateur, hors du filtre de la page : on les inverse elles-mêmes,
+ * et leur voile (non filtré) reste simplement sombre.
+ */
+html[data-theme='dark'] dialog {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='dark'] dialog::backdrop,
+html[data-theme='dark'] .shop-dialog::backdrop,
+html[data-theme='dark'] .shop-dialog.search::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* Voile du menu mobile : un simple bloc de la page, noir une fois inversé. */
+html[data-theme='dark'] .mobile-backdrop {
+  background: rgb(255 255 255 / 0.55);
+}
+
+/* Bouton lune / soleil de l'en-tête. */
+.theme-toggle {
+  overflow: hidden;
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 0.25s ease;
+}
+
+.theme-toggle .theme-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+.theme-toggle[data-scheme='dark'] .theme-sun {
+  opacity: 1;
+  transform: none;
+}
+
+.theme-toggle[data-scheme='dark'] .theme-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle svg {
+    transition: none;
+  }
+}

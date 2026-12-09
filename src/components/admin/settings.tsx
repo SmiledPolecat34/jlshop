@@ -4,6 +4,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
+  darkModeDefaultLabels,
+  darkModeDefaults,
   defaultConfig,
   featureLabels,
   typographies,
@@ -358,6 +360,42 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               />
             </label>
             {featuredPickers}
+          </article>
+          <article className="panel stack dark-mode-settings">
+            <h2>Mode sombre</h2>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.darkModeEnabled}
+                onChange={(event) =>
+                  change('darkModeEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher le bouton lune / soleil dans l’en-tête
+            </label>
+            <label>
+              Thème à la première visite
+              <select
+                value={draft.darkModeDefault}
+                disabled={!draft.darkModeEnabled}
+                onChange={(event) =>
+                  change(
+                    'darkModeDefault',
+                    event.target.value as StoreConfig['darkModeDefault'],
+                  )
+                }
+              >
+                {darkModeDefaults.map((value) => (
+                  <option key={value} value={value}>
+                    {darkModeDefaultLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">
+              Le choix du visiteur est conservé sur son appareil et prime sur ce
+              réglage. Désactivé, la boutique reste toujours en mode clair.
+            </p>
           </article>
           <article className="panel stack assistant-settings">
             <h2>Assistant IA</h2>

@@ -49,6 +49,12 @@ export const typographies = [
   'Archivo Black',
   'Inter Variable',
 ] as const;
+export const darkModeDefaults = ['system', 'light', 'dark'] as const;
+export const darkModeDefaultLabels: Record<(typeof darkModeDefaults)[number], string> = {
+  system: 'Suivre l’appareil du visiteur',
+  light: 'Clair',
+  dark: 'Sombre',
+};
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
 const redirectUrl = z.string().regex(/^(?:\/(?!\/)[^\s]*|#[^\s]+|https?:\/\/[^\s]+)$/i);
@@ -78,6 +84,10 @@ export const configSchema = z.object({
   assistantColor: z.union([color, z.literal('')]).default(''),
   assistantBubble: z.union([color, z.literal('')]).default(''),
   assistantBackground: z.union([color, z.literal('')]).default(''),
+  /** Affiche le bouton lune/soleil du mode sombre dans l'en-tête. */
+  darkModeEnabled: z.boolean().default(true),
+  /** Thème de départ avant le choix du visiteur ; « system » suit son appareil. */
+  darkModeDefault: z.enum(darkModeDefaults).default('system'),
   accessibility: z.record(z.string(), z.string().trim().min(1)).default({}),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
   catalogSelections: z.record(z.string(), z.object({
@@ -144,6 +154,8 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   assistantColor: '',
   assistantBubble: '',
   assistantBackground: '',
+  darkModeEnabled: true,
+  darkModeDefault: 'system',
   navigation: [
     { label: 'Nouveautés', href: '/catalogue?tri=nouveau' },
     { label: 'Clubs', href: '/catalogue?collection=Clubs' },

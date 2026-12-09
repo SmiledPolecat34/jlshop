@@ -10,6 +10,7 @@ import { Footer, Header } from '../storefront/chrome';
 import { Assistant } from '../storefront/assistant';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { scanContrast } from './contrast-scan';
+import { useScheme } from '../theme-toggle';
 
 export function StorePreview({
   config,
@@ -117,6 +118,13 @@ export function StorePreview({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frameDocument, device, orientation]);
+  const scheme = useScheme(config);
+  useEffect(() => {
+    const root = frameDocument?.documentElement;
+    if (!root) return;
+    if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+  }, [frameDocument, scheme]);
   useEffect(() => {
     const root = frameDocument?.documentElement;
     if (!root) return;

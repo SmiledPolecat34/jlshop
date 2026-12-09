@@ -12,6 +12,7 @@ import {
 } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ThemeToggle } from '../theme-toggle';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
@@ -616,6 +617,7 @@ export function Header({
           />
         )}
         <div className="header-actions">
+          <ThemeToggle config={config} />
           {config.features.search && (
             <button
               className="icon"
