@@ -6,7 +6,7 @@
   gap: 0;
   padding: 8px 18px 18px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .filters-head {
@@ -32,7 +32,7 @@
   padding: 5px 12px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -146,7 +146,7 @@
   height: 18px;
   border: 1.5px solid #b9c0cf;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface, #fff);
   transition: border-color 0.15s ease;
 }
 
@@ -198,7 +198,7 @@
   padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -206,7 +206,7 @@
 .facet-options.chips button:hover:not(:disabled),
 .facet-options.chips button:focus-visible {
   border-color: var(--ink);
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .facet-options.chips button[aria-pressed='true'] {
@@ -242,7 +242,7 @@
     top: var(--filters-sticky-top, 120px);
     z-index: 2;
     padding: 8px 0;
-    background: white;
+    background: var(--surface, #fff);
     border-bottom: 1px solid var(--line);
   }
 

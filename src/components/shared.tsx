@@ -7,6 +7,7 @@ import { useShop } from '@/commerce/store';
 import type { Product } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
 import { accentOnDark, readableText } from '@/commerce/contrast';
+import { darkVars } from '@/commerce/dark-palette';
 
 export function useLocalShop() {
   useEffect(() => {
@@ -14,7 +15,7 @@ export function useLocalShop() {
   }, []);
 }
 
-export function theme(config: StoreConfig) {
+export function theme(config: StoreConfig, dark = false) {
   // Couleurs de l'assistant : définies seulement si choisies dans le CMS.
   const assistant: Record<string, string> = {};
   if (config.assistantColor) {
@@ -27,7 +28,7 @@ export function theme(config: StoreConfig) {
   }
   if (config.assistantBackground)
     assistant['--assistant-bg'] = config.assistantBackground;
-  return {
+  const base: Record<string, string> = {
     ...assistant,
     '--ink': config.primary,
     '--accent': config.accent,
@@ -44,6 +45,18 @@ export function theme(config: StoreConfig) {
     '--hover': `color-mix(in srgb, ${config.accent} 19%, white)`,
     '--display': `"${config.typography}", sans-serif`,
     '--radius': `${config.corners}px`,
+  };
+  // Copie des couleurs claires : les blocs remis à l'endroit en mode sombre
+  // (hero, collections) les reprennent pour garder leur rendu d'origine.
+  const light = Object.fromEntries(
+    Object.entries(base)
+      .filter(([key]) => !key.startsWith('--assistant') && key !== '--display' && key !== '--radius')
+      .map(([key, value]) => ['--lt-' + key.slice(2), value]),
+  );
+  return {
+    ...base,
+    ...light,
+    ...(dark ? darkVars(config) : {}),
   } as CSSProperties;
 }
 

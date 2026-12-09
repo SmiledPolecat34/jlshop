@@ -594,12 +594,9 @@ test('la taille et le texte sous le numéro persistent et le supplément arrive 
   await page.getByLabel('Nom', { exact: true }).fill('MARTIN');
   const printedName = overlay.getByText('MARTIN', { exact: true });
   const getFontSize = async () => Number(await printedName.getAttribute('font-size'));
-  const standardSize = await getFontSize();
-  await page.getByRole('radio', { name: 'Petit', exact: true }).check();
-  expect(await getFontSize()).toBeLessThan(standardSize);
-  const large = page.getByRole('radio', { name: 'Grand', exact: true });
-  await large.check();
-  expect(await getFontSize()).toBeGreaterThan(standardSize);
+  // Une seule taille de flocage (la grande) : plus de choix proposé.
+  await expect(page.getByText('Taille du flocage')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Petit', exact: true })).toHaveCount(0);
 
   const numberToggle = page.getByLabel('Ajouter un numéro');
   await numberToggle.check();
@@ -619,7 +616,6 @@ test('la taille et le texte sous le numéro persistent et le supplément arrive 
   await numberToggle.check();
 
   await page.reload();
-  await expect(large).toBeChecked();
   await expect(textInput).toHaveValue('ALLEZ LES BLEUS');
   await expect(bottomText).toBeVisible();
   await page.getByText('M', { exact: true }).click();
@@ -631,7 +627,7 @@ test('la taille et le texte sous le numéro persistent et le supplément arrive 
   await add.click();
   await page.getByRole('link', { name: 'Voir le panier' }).click();
   await expect(
-    page.getByText('Taille M · MARTIN 12 · sous le numéro : ALLEZ LES BLEUS · taille de flocage grand'),
+    page.getByText('Taille M · MARTIN 12 · sous le numéro : ALLEZ LES BLEUS'),
   ).toBeVisible();
 });
 

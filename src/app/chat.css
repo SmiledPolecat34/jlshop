@@ -59,7 +59,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 24px 60px -34px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 .chat-card-head {
@@ -136,7 +136,7 @@
   padding: 7px 13px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, white);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface, #fff);
   color: inherit;
   font: inherit;
   font-size: 0.8rem;
@@ -175,7 +175,7 @@
 .chat-bubble.shop {
   align-self: flex-start;
   border-bottom-left-radius: 5px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .chat-bubble.typing {
@@ -201,7 +201,7 @@
   gap: 8px;
   padding: 12px 14px;
   border-top: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .chat-name {
   display: grid;
@@ -427,7 +427,7 @@
 .messages-log .chat-bubble.shop {
   border: 1px solid #dfe7ef;
   border-bottom-left-radius: 4px;
-  background: #fff;
+  background: var(--surface, #fff);
   color: #101a2b;
   box-shadow: 0 2px 8px #14233a08;
 }
@@ -578,7 +578,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 30px 70px -24px color-mix(in srgb, var(--ink) 55%, transparent);
   animation: assistant-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   transform-origin: bottom right;
@@ -653,7 +653,7 @@
 .assistant-msg.bot {
   align-self: flex-start;
   border-bottom-left-radius: 5px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .assistant-msg.typing {
@@ -710,7 +710,7 @@
   height: 28px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface, #fff);
   color: inherit;
   cursor: pointer;
 }

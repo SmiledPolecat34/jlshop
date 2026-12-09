@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import { ChevronRight, Heart } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import { theme, useLocalShop } from './shared';
-import { useApplyScheme } from './theme-toggle';
+import { useApplyScheme, useScheme } from './theme-toggle';
+import { attachDragScroll } from './drag-scroll';
 import { Header, Footer, Crumb } from './storefront/chrome';
 import { Home } from './storefront/home';
 import { ProductGrid, Catalog } from './storefront/catalog';
@@ -31,6 +32,11 @@ export function Storefront({ path }: { path: string }) {
   const root = useRef<HTMLDivElement>(null);
   const config = useShop((state) => state.config);
   useApplyScheme(config, root);
+  const dark = useScheme(config) === 'dark';
+  useEffect(() => {
+    const doc = root.current?.ownerDocument;
+    return doc ? attachDragScroll(doc) : undefined;
+  }, []);
   const overrides = useShop((state) => state.overrides);
   const favorites = useShop((state) => state.favorites);
   const items = useMemo(() => catalog(overrides), [overrides]);
@@ -122,7 +128,7 @@ export function Storefront({ path }: { path: string }) {
   const pageKey = product ? 'produit' : path;
   const pageLink = config.pageLinks[pageKey];
   return (
-    <div className="storefront" style={theme(config)} ref={root}>
+    <div className="storefront" style={theme(config, dark)} ref={root}>
       <a className="skip" href="#main">
         Aller au contenu
       </a>

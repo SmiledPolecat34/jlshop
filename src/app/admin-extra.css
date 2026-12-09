@@ -302,3 +302,32 @@
   color: #283e91;
   text-decoration: underline;
 }
+
+.dark-contrast-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dark-contrast-list li {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.dark-contrast-list li.is-fail b {
+  color: #b42318;
+}
+
+.dark-contrast-sample {
+  display: inline-grid;
+  place-items: center;
+  height: 30px;
+  border: 1px solid #c9ced8;
+  border-radius: 6px;
+  font-weight: 800;
+}

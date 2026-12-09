@@ -75,7 +75,7 @@
     padding: 10px;
     border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
     border-radius: 30px;
-    background: #fff;
+    background: var(--surface, #fff);
     box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 24%, transparent);
     opacity: 0;
     visibility: hidden;
@@ -171,7 +171,7 @@
   }
 
   .shop-header .mega-rail a.on {
-    background: #fff;
+    background: var(--surface, #fff);
     color: var(--ink);
     font-weight: 700;
     box-shadow:

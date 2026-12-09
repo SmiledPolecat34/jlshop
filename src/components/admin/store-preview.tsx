@@ -11,7 +11,9 @@ import { Footer, Header } from '../storefront/chrome';
 import { Assistant } from '../storefront/assistant';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { scanContrast } from './contrast-scan';
-import { useScheme } from '../theme-toggle';
+import { SchemeOverride, applyScheme } from '../theme-toggle';
+import { attachDragScroll } from '../drag-scroll';
+import type { Scheme } from '@/commerce/color-scheme';
 
 export function StorePreview({
   config,
@@ -153,13 +155,18 @@ export function StorePreview({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frameDocument, device, orientation]);
-  const scheme = useScheme(config);
+  // Thème propre au simulateur, indépendant du choix réel du visiteur.
+  useEffect(
+    () => (frameDocument ? attachDragScroll(frameDocument) : undefined),
+    [frameDocument],
+  );
+  const [previewScheme, setPreviewScheme] = useState<Scheme>('light');
+  const scheme = config.darkModeEnabled ? previewScheme : 'light';
   useEffect(() => {
     const root = frameDocument?.documentElement;
     if (!root) return;
-    if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
-    else root.removeAttribute('data-theme');
-  }, [frameDocument, scheme]);
+    applyScheme(root, config, scheme);
+  }, [frameDocument, scheme, config]);
   useEffect(() => {
     const root = frameDocument?.documentElement;
     if (!root) return;
@@ -200,6 +207,7 @@ export function StorePreview({
       : { ...config, logo: '/images/logo.jpeg' };
 
   return (
+    <SchemeOverride.Provider value={{ scheme, set: setPreviewScheme }}>
     <aside className={'panel stack store-preview' + (expanded ? ' is-expanded' : '')}>
       <div className="store-preview-heading">
         <div>
@@ -303,8 +311,10 @@ export function StorePreview({
       {frameDocument && createPortal(
         <div
           className="storefront"
-          style={theme(config)}
+          style={theme(config, scheme === 'dark')}
           onClickCapture={(event) => {
+            // Seul le bouton lune / soleil reste actif : il ne change que l'aperçu.
+            if ((event.target as Element).closest('.theme-toggle')) return;
             event.preventDefault();
             event.stopPropagation();
           }}
@@ -333,7 +343,7 @@ export function StorePreview({
       {frameDocument && config.assistantEnabled && createPortal(
         <div
           className="storefront assistant-preview"
-          style={theme(config)}
+          style={theme(config, scheme === 'dark')}
           onClickCapture={(event) => {
             if ((event.target as Element).closest('a')) {
               event.preventDefault();
@@ -346,5 +356,6 @@ export function StorePreview({
         frameDocument.body,
       )}
     </aside>
+    </SchemeOverride.Provider>
   );
 }

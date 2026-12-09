@@ -16,7 +16,12 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='dark'] body {
-  background: #e8eaf0;
+  background: var(--dark-page, #e8eaf0);
+}
+
+/* Texte principal choisi dans l'administration (sinon la couleur du thème). */
+html[data-theme='dark'] .storefront {
+  color: var(--dark-text, var(--ink));
 }
 
 /* Contenus à ne pas inverser. */
@@ -36,6 +41,21 @@ html[data-theme='dark'] [style*='background-image'] {
  */
 html[data-theme='dark'] :is(.hero, .collection-card) {
   filter: invert(1) hue-rotate(180deg);
+  /* Couleurs claires d'origine, quelle que soit la palette sombre choisie. */
+  --ink: var(--lt-ink);
+  --accent: var(--lt-accent);
+  --text: var(--lt-text);
+  --muted: var(--lt-muted);
+  --on-ink: var(--lt-on-ink);
+  --on-accent: var(--lt-on-accent);
+  --accent-on-dark: var(--lt-accent-on-dark);
+  --accent-deep: var(--lt-accent-deep);
+  --accent-soft: var(--lt-accent-soft);
+  --accent-line: var(--lt-accent-line);
+  --hover: var(--lt-hover);
+  --surface: #fff;
+  --paper: #f5f6f9;
+  color: var(--lt-ink);
 }
 
 html[data-theme='dark']
@@ -100,4 +120,17 @@ html[data-theme='dark'] .mobile-backdrop {
   .theme-toggle svg {
     transition: none;
   }
+}
+
+/* Rangées de navigation déplaçables à la souris (voir drag-scroll.ts). */
+.is-dragging {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+  user-select: none;
+  cursor: grabbing;
+}
+
+.is-dragging a,
+.is-dragging button {
+  pointer-events: none;
 }

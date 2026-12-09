@@ -56,7 +56,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .size-table table {
@@ -116,7 +116,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .legal-list > div {

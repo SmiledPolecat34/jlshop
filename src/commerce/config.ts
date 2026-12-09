@@ -90,12 +90,25 @@ export const typographies = [
   'Archivo Black',
   'Inter Variable',
 ] as const;
+function emptyDarkPalette() {
+  return Object.fromEntries(darkPaletteKeys.map((key) => [key, ''])) as Record<DarkPaletteKey, string>;
+}
 export const darkModeDefaults = ['system', 'light', 'dark'] as const;
 export const darkModeDefaultLabels: Record<(typeof darkModeDefaults)[number], string> = {
   system: 'Suivre l’appareil du visiteur',
   light: 'Clair',
   dark: 'Sombre',
 };
+export const darkPaletteLabels = {
+  background: 'Fond de la page',
+  surface: 'Cartes, menus et fenêtres',
+  text: 'Texte principal',
+  muted: 'Texte secondaire',
+  primary: 'Boutons et en-tête',
+  accent: 'Couleur d’accent',
+} as const;
+export type DarkPaletteKey = keyof typeof darkPaletteLabels;
+export const darkPaletteKeys = Object.keys(darkPaletteLabels) as DarkPaletteKey[];
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
 const redirectUrl = z.string().regex(/^(?:\/(?!\/)[^\s]*|#[^\s]+|https?:\/\/[^\s]+)$/i);
@@ -129,6 +142,14 @@ export const configSchema = z.object({
   darkModeEnabled: z.boolean().default(true),
   /** Thème de départ avant le choix du visiteur ; « system » suit son appareil. */
   darkModeDefault: z.enum(darkModeDefaults).default('system'),
+  /** Couleurs du mode sombre ; vide = calcul automatique à partir du thème clair. */
+  darkPalette: z
+    .object(
+      Object.fromEntries(
+        darkPaletteKeys.map((key) => [key, z.union([color, z.literal('')]).default('')]),
+      ) as Record<DarkPaletteKey, z.ZodDefault<z.ZodUnion<[z.ZodString, z.ZodLiteral<''>]>>>,
+    )
+    .default(() => emptyDarkPalette()),
   accessibility: z.record(z.string(), z.string().trim().min(1)).default({}),
   catalogPageSize: z.number().int().min(1).max(100).default(24),
   catalogSelections: z.record(z.string(), z.object({
@@ -198,6 +219,7 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   assistantBackground: '',
   darkModeEnabled: true,
   darkModeDefault: 'system',
+  darkPalette: emptyDarkPalette(),
   navigation: [
     { label: 'Nouveautés', href: '/catalogue?tri=nouveau' },
     { label: 'Clubs', href: '/catalogue?collection=Clubs' },

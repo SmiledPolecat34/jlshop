@@ -3,7 +3,7 @@
   top: -34px;
   z-index: 5;
   border-bottom: 0;
-  background: #fff;
+  background: var(--surface, #fff);
   padding-bottom: 8px;
 }
 
@@ -13,7 +13,7 @@
   padding-inline: clamp(12px, 2vw, 25px);
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 7px 21px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
@@ -31,7 +31,7 @@
 }
 
 .shop-header .league-nav .league-item > a {
-  background: white;
+  background: var(--surface, #fff);
   border-color: var(--line);
   border-radius: 99px;
 }
@@ -128,7 +128,7 @@
   width: max-content;
   max-width: 250px;
   padding: 8px;
-  background: white;
+  background: var(--surface, #fff);
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 9%, transparent);
@@ -341,7 +341,7 @@
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface, #fff);
   text-align: left;
 }
 
@@ -382,7 +382,7 @@
   margin-top: 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .catalog-options button {
@@ -516,7 +516,7 @@
   border: 1px solid var(--line);
   border-radius: 99px;
   padding: 6px 11px;
-  background: white;
+  background: var(--surface, #fff);
   font-weight: 650;
   font-size: 0.78rem;
 }
@@ -541,7 +541,7 @@
 .country-teams button[aria-pressed='true'],
 .country-teams button:hover {
   border-color: var(--line);
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .country-teams button[aria-pressed='true'] {
@@ -555,7 +555,7 @@
   object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: white;
+  background: var(--surface, #fff);
 }
 
 .storefront .faq,
@@ -571,7 +571,7 @@
 }
 
 .storefront .faq details[open] {
-  background: #fff;
+  background: var(--surface, #fff);
   border-color: #d4dfe8;
 }
 
@@ -649,7 +649,7 @@
 
 .tracking-search:focus-within {
   border-color: var(--ink);
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .tracking-search input {
@@ -692,7 +692,7 @@
   padding: 5px 12px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--ink);
   font-size: 0.78rem;
   font-weight: 700;
@@ -718,7 +718,7 @@
   padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .tracking-result {
@@ -890,7 +890,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .order-tracking-page .tracking-line-info strong {
@@ -957,7 +957,7 @@
 .shop-dialog {
   position: fixed;
   color: var(--ink);
-  background: white;
+  background: var(--surface, #fff);
   max-width: none;
   overflow: auto;
   border: 1px solid var(--line);
@@ -1064,7 +1064,7 @@
   height: 58px;
   border-radius: 6px;
   overflow: hidden;
-  background: white;
+  background: var(--surface, #fff);
 }
 
 .drawer-empty {
@@ -1369,7 +1369,7 @@
   height: 26px;
   padding: 0 5px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--ink);
   font-size: 0.75rem;
   font-weight: 800;
@@ -1609,7 +1609,7 @@
     padding: 10px;
     border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
     border-radius: 28px;
-    background: #fff;
+    background: var(--surface, #fff);
     box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 24%, transparent);
     opacity: 0;
     visibility: hidden;

@@ -21,7 +21,7 @@ import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
 import { accessibleLabel } from '@/commerce/accessibility';
 import type { StoreConfig } from '@/commerce/config';
-import { flockSizes, underNumberFee, type FlockSize } from '@/commerce/flocking';
+import { underNumberFee, type FlockSize } from '@/commerce/flocking';
 import { Crumb } from './chrome';
 import { ProductGrid } from './catalog';
 import { ProductGallery } from './product-gallery';
@@ -174,11 +174,12 @@ export function ProductPage({
     withNumber,
     nameText,
     numberText,
-    flockSize = 'standard',
     withUnderNumber = false,
     underNumberText = '',
   } = useShop((state) => state.flockDrafts[product.id] ?? emptyFlockDraft);
   const saveFlockDraft = useShop((state) => state.saveFlockDraft);
+  // Une seule taille de flocage est proposée : la grande.
+  const flockSize: FlockSize = 'large';
   const reduceMotion = useReducedMotion();
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
@@ -225,14 +226,9 @@ export function ProductPage({
       .trim()
       .toUpperCase();
     const below = includesUnderNumber ? underNumberText.trim().toUpperCase() : '';
-    const sizeLabel =
-      hasFlocking && flockSize !== 'standard'
-        ? 'taille de flocage ' + flockSizes[flockSize].label.toLowerCase()
-        : '';
     const custom = [
       mainPrinting,
       below ? 'sous le numéro : ' + below : '',
-      sizeLabel,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -507,27 +503,6 @@ export function ProductPage({
                       </div>
                     )}
                   </>
-                )}
-                {(withName || withNumber) && (
-                  <fieldset className="flock-size">
-                    <legend>Taille du flocage</legend>
-                    <div className="flock-size-options">
-                      {(Object.keys(flockSizes) as FlockSize[]).map((option) => (
-                        <label key={option}>
-                          <input
-                            type="radio"
-                            name="flock-size"
-                            checked={flockSize === option}
-                            onChange={() => {
-                              saveFlockDraft(product.id, { flockSize: option });
-                              setAdded(false);
-                            }}
-                          />
-                          <span>{flockSizes[option].label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
                 )}
                 <button
                   type="button"

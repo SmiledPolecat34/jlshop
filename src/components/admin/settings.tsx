@@ -6,15 +6,19 @@ import { catalog, useShop } from '@/commerce/store';
 import {
   darkModeDefaultLabels,
   darkModeDefaults,
+  darkPaletteKeys,
+  darkPaletteLabels,
   defaultConfig,
   featureLabels,
   typographies,
   type StoreConfig,
 } from '@/commerce/config';
 import { theme } from '../shared';
+import { autoDarkColors } from '@/commerce/dark-palette';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
 import { ContrastReport } from './contrast-report';
+import { DarkContrast } from './dark-contrast';
 import { ProductPicker } from './product-picker';
 import { StorePreview } from './store-preview';
 import { SectionProducts } from './section-products';
@@ -122,6 +126,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [presetName, setPresetName] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
+  const autoDark = useMemo(() => autoDarkColors(draft), [draft]);
   const previewConfig = useMemo(() => previewLayout
     ? { ...draft, ...layoutChanges(draft, previewLayout) }
     : draft, [draft, previewLayout]);
@@ -386,7 +391,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </label>
             {featuredPickers}
           </article>
-          <article className="panel stack dark-mode-settings">
+          <article className="panel stack assistant-settings dark-mode-settings">
             <h2>Mode sombre</h2>
             <label className="check">
               <input
@@ -420,6 +425,51 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             <p className="muted">
               Le choix du visiteur est conservé sur son appareil et prime sur ce
               réglage. Désactivé, la boutique reste toujours en mode clair.
+            </p>
+            <h3>Couleurs du mode sombre</h3>
+            <p className="muted">
+              Clique sur la lune ou le soleil dans l’aperçu pour voir ces
+              couleurs : ce bouton ne change que le simulateur.
+            </p>
+            <div className="two-fields">
+              {darkPaletteKeys.map((key) => (
+                <label key={key}>
+                  {darkPaletteLabels[key]}
+                  <input
+                    type="color"
+                    disabled={!draft.darkModeEnabled}
+                    value={draft.darkPalette[key] || autoDark[key]}
+                    onChange={(event) =>
+                      change('darkPalette', {
+                        ...draft.darkPalette,
+                        [key]: event.target.value,
+                      })
+                    }
+                  />
+                  {draft.darkPalette[key] ? (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() =>
+                        change('darkPalette', { ...draft.darkPalette, [key]: '' })
+                      }
+                    >
+                      Revenir à l’automatique
+                    </button>
+                  ) : (
+                    <small className="muted">Automatique</small>
+                  )}
+                </label>
+              ))}
+            </div>
+            <DarkContrast
+              config={draft}
+              onChange={(palette) => change('darkPalette', palette)}
+            />
+            <p className="muted">
+              Les photos, le hero et les cartes de collection gardent leurs
+              couleurs d’origine. Les couleurs laissées en automatique se
+              déduisent du thème clair.
             </p>
           </article>
           <article className="panel stack assistant-settings">

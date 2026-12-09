@@ -34,7 +34,7 @@
 
 .field input:focus {
   border-color: var(--ink);
-  background: #fff;
+  background: var(--surface, #fff);
   outline: none;
 }
 
@@ -84,7 +84,7 @@
   padding: 30px 26px 24px;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 8%, transparent);
   text-align: center;
 }
@@ -146,7 +146,7 @@
   min-height: 50px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -187,7 +187,7 @@
 .auth-or span {
   position: relative;
   padding: 0 12px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .auth-form,
@@ -244,7 +244,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .auth-links a {
@@ -313,7 +313,7 @@
 }
 
 .account-nav a[aria-current='page'] {
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--ink);
   font-weight: 700;
   box-shadow:
@@ -440,7 +440,7 @@
   padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .order-card header {
@@ -571,7 +571,7 @@
 }
 
 .address-form .field input {
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .address-actions {
@@ -642,7 +642,7 @@
     gap: 14px;
     padding: 14px 18px;
     border-radius: 0;
-    background: #fff;
+    background: var(--surface, #fff);
   }
 
   .account-shortcuts a + a,

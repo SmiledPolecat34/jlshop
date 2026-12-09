@@ -620,7 +620,7 @@ export function Header({
           <ThemeToggle config={config} />
           {config.features.search && (
             <button
-              className="icon"
+              className="icon search-icon"
               ref={searchButton}
               aria-label={accessibleLabel(config, 'search')}
               aria-haspopup="dialog"

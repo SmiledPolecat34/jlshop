@@ -1,8 +1,15 @@
 'use client';
 
-import { useEffect, useSyncExternalStore, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import { Moon, Sun } from 'lucide-react';
 import type { StoreConfig } from '@/commerce/config';
+import { darkVars } from '@/commerce/dark-palette';
 import {
   readChoice,
   resolveScheme,
@@ -40,6 +47,15 @@ export function useScheme(config: StoreConfig): Scheme {
   return resolveScheme(config, choice, systemDark);
 }
 
+/** Pose (ou retire) le thème sombre sur le `<html>` d'un document. */
+export function applyScheme(root: HTMLElement, config: StoreConfig, scheme: Scheme) {
+  const page = scheme === 'dark' ? darkVars(config)['--dark-page'] : undefined;
+  if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
+  else root.removeAttribute('data-theme');
+  if (page) root.style.setProperty('--dark-page', page);
+  else root.style.removeProperty('--dark-page');
+}
+
 /**
  * Pose `data-theme` sur le document qui contient la boutique. L'aperçu de
  * l'administration passe par une iframe : on vise donc le document du nœud.
@@ -47,20 +63,32 @@ export function useScheme(config: StoreConfig): Scheme {
 export function useApplyScheme(
   config: StoreConfig,
   scope: RefObject<HTMLElement | null>,
+  forced?: Scheme,
 ) {
-  const scheme = useScheme(config);
+  const visitor = useScheme(config);
+  const scheme = forced ?? visitor;
   useEffect(() => {
     const root = scope.current?.ownerDocument.documentElement;
     if (!root) return;
-    if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
-    else root.removeAttribute('data-theme');
-    return () => root.removeAttribute('data-theme');
-  }, [scheme, scope]);
+    applyScheme(root, config, scheme);
+    return () => applyScheme(root, config, 'light');
+  }, [config, scheme, scope]);
 }
 
+/**
+ * Dans le simulateur de l'administration, le bouton lune / soleil ne change que
+ * l'aperçu : il ne touche ni au choix réel du visiteur ni au reste de l'admin.
+ */
+export const SchemeOverride = createContext<{
+  scheme: Scheme;
+  set: (scheme: Scheme) => void;
+} | null>(null);
+
 export function ThemeToggle({ config }: { config: StoreConfig }) {
-  const scheme = useScheme(config);
+  const override = useContext(SchemeOverride);
+  const visitor = useScheme(config);
   if (!config.darkModeEnabled) return null;
+  const scheme = override ? override.scheme : visitor;
   const dark = scheme === 'dark';
   return (
     <button
@@ -69,7 +97,11 @@ export function ThemeToggle({ config }: { config: StoreConfig }) {
       data-scheme={scheme}
       aria-label={dark ? 'Passer en mode clair' : 'Passer en mode sombre'}
       title={dark ? 'Mode clair' : 'Mode sombre'}
-      onClick={() => saveChoice(dark ? 'light' : 'dark')}
+      onClick={() => {
+        const next = dark ? 'light' : 'dark';
+        if (override) override.set(next);
+        else saveChoice(next);
+      }}
     >
       <Sun className="theme-sun" aria-hidden="true" />
       <Moon className="theme-moon" aria-hidden="true" />

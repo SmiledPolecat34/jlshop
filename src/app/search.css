@@ -155,7 +155,7 @@
   padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface, #fff);
   font-size: 0.8125rem;
   font-weight: 700;
   transition:
@@ -219,7 +219,7 @@
   height: 64px;
   overflow: hidden;
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 
 .shop-dialog.search .product-preview strong {
