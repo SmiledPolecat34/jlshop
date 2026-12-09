@@ -22,7 +22,7 @@ async function stableAtEdge(page: Page, link: Locator) {
     return points;
   });
   const title = (await link.textContent())?.trim();
-  expect(samples.every((sample) => sample.target === title)).toBe(true);
+  expect(samples.map((sample) => sample.target), 'cible survolée pour « ' + title + ' »').toEqual(samples.map(() => title));
   expect(samples.every((sample) => Math.abs(sample.x - x) < 0.5 && Math.abs(sample.width - width) < 0.5)).toBe(true);
 }
 
@@ -34,6 +34,10 @@ test('les menus restent stables aux frontières des boutons et vers leurs pannea
     for (let index = 0; index < await entries.count(); index++) {
       const entry = entries.nth(index);
       const link = entry.locator(':scope > a');
+      // Repart d'un état neutre : le panneau de l'entrée précédente peut encore
+      // recouvrir la ligne suivante tant que la souris le survole.
+      await page.mouse.move(720, 890);
+      await page.waitForTimeout(400);
       await stableAtEdge(page, link);
       const panel = entry.locator(':scope > .mega-panel, :scope > .league-panel');
       if (await panel.count()) {

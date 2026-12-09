@@ -52,7 +52,7 @@ test('les typographies ajoutées sont disponibles dans l’aperçu et après enr
   const font = page.getByRole('combobox', { name: 'Typographie', exact: true });
   await font.selectOption('DM Sans Variable');
   const preview = page.frameLocator('iframe[title="Aperçu ordinateur"]');
-  await expect(preview.locator('.storefront')).toHaveCSS('--display', '"DM Sans Variable", sans-serif');
+  await expect(preview.locator('.storefront:not(.assistant-preview)')).toHaveCSS('--display', '"DM Sans Variable", sans-serif');
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Configuration enregistrée' })).toBeVisible();
   await page.reload();

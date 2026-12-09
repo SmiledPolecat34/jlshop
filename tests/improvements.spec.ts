@@ -247,6 +247,11 @@ test('navigation et filtres sur mobile', async ({ page }) => {
     page.getByRole('heading', { name: 'Clubs', exact: true }),
   ).toBeVisible();
   await page.getByRole('button', { name: /Filtres/ }).click();
+  // Le groupe « Équipe » est replié tant que le visiteur ne l'a pas ouvert.
+  await page
+    .locator('details.facet > summary')
+    .filter({ hasText: /^Équipe$/ })
+    .click();
   await page
     .getByRole('group', { name: 'Équipe' })
     .getByText('Clubs · Ligue 1', { exact: true })
