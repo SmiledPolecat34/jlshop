@@ -77,3 +77,62 @@ test('après des changements, l’aperçu montre les mêmes couleurs qu’une pa
   await mode(page, 'Sombre').click();
   await expect.poll(() => shownVars(page)).toEqual(live);
 });
+
+test('palette sur mesure : code hexadécimal, formats, clavier et fermeture', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('input[type="color"]')).toHaveCount(0);
+  const field = accent(page);
+  await field.fill('2a7048');
+  await field.blur();
+  await expect(field).toHaveValue('#2a7048');
+  // Un code incomplet n'est pas enregistré.
+  await field.fill('#12');
+  await field.blur();
+  await expect(field).toHaveValue('#2a7048');
+  const trigger = page.getByRole('button', { name: 'Ouvrir la palette : Couleur d’accent' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Palette : Couleur d’accent' });
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByLabel('Code hexadécimal')).toHaveValue('#2a7048');
+  await dialog.getByLabel('Code hexadécimal').fill('#ff8800');
+  await expect(field).toHaveValue('#ff8800');
+  await dialog.getByRole('button', { name: 'RVB' }).click();
+  await expect(dialog.getByLabel('Vert')).toHaveValue('136');
+  await dialog.getByLabel('Vert').fill('0');
+  await expect(field).toHaveValue('#ff0000');
+  await dialog.getByRole('slider', { name: /Saturation et luminosité/ }).press('Shift+ArrowDown');
+  await expect(field).toHaveValue('#e60000');
+  await dialog.getByRole('button', { name: 'Choisir #FFFFFF' }).click();
+  await expect(field).toHaveValue('#ffffff');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('les fonds du mode clair se règlent, dans une zone délimitée', async ({ page }) => {
+  await open(page);
+  const background = page.getByLabel('Fond de la page', { exact: true });
+  await expect(background).toBeEnabled();
+  await background.fill('#fdf3e1');
+  await background.blur();
+  await expect(background).toHaveValue('#fdf3e1');
+  const body = page.frameLocator('iframe[title="Aperçu ordinateur"]').locator('body');
+  await expect(body).toHaveCSS('background-color', 'rgb(253, 243, 225)');
+  // Un fond foncé est ramené dans la zone claire.
+  await background.fill('#203040');
+  await background.blur();
+  await expect(background).not.toHaveValue('#203040');
+  await page.getByRole('button', { name: 'Ouvrir la palette : Fond de la page' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Palette : Fond de la page' });
+  await expect(dialog).toContainText('seuls les fonds clairs');
+  await expect(dialog.getByRole('button', { name: 'Choisir #000000' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // En sombre, la zone est inversée et le réglage clair reste intact.
+  const light = await background.inputValue();
+  await mode(page, 'Sombre').click();
+  await background.fill('#ffeecc');
+  await background.blur();
+  await expect(background).not.toHaveValue('#ffeecc');
+  await mode(page, 'Clair').click();
+  await expect(background).toHaveValue(light);
+});

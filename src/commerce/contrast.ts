@@ -74,7 +74,7 @@ export type ThemeColors = {
   onAccent: string;
 };
 
-export function contrastChecks(colors: ThemeColors) {
+export function contrastChecks(colors: ThemeColors, surface = WHITE) {
   const { primary, accent, text, muted, onPrimary, onAccent } = colors;
   const pair = (
     id: string,
@@ -103,17 +103,17 @@ export function contrastChecks(colors: ThemeColors) {
     pair(
       'text',
       'Texte principal',
-      'Paragraphes sur fond blanc',
+      'Paragraphes sur le fond des cartes',
       text,
-      WHITE,
+      surface,
       'text',
     ),
     pair(
       'headings',
       'Titres',
-      'Couleur principale sur fond blanc',
+      'Couleur principale sur le fond des cartes',
       primary,
-      WHITE,
+      surface,
       'primary',
     ),
     pair(
@@ -136,10 +136,10 @@ export function contrastChecks(colors: ThemeColors) {
     ),
     pair(
       'accent-text',
-      'Accent sur fond blanc',
+      'Accent sur le fond des cartes',
       'Liens, étoiles et mises en avant',
       accent,
-      WHITE,
+      surface,
       'accent',
     ),
     pair(
@@ -156,7 +156,7 @@ export function contrastChecks(colors: ThemeColors) {
       'Texte secondaire',
       'Descriptions et légendes',
       muted,
-      WHITE,
+      surface,
       'muted',
     ),
   ];

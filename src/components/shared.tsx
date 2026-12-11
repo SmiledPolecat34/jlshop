@@ -60,10 +60,21 @@ export function theme(config: StoreConfig, dark = false) {
       .filter(([key]) => !key.startsWith('--assistant') && key !== '--display' && key !== '--radius')
       .map(([key, value]) => ['--lt-' + key.slice(2), value]),
   );
+  // Fonds du thème clair : posés seulement s'ils ont été changés.
+  const paper =
+    config.pageColor.toLowerCase() === '#ffffff'
+      ? '#f5f6f9'
+      : `color-mix(in srgb, ${config.pageColor} 96%, #101a32)`;
+  const backgrounds: Record<string, string> = {};
+  if (config.surfaceColor.toLowerCase() !== '#ffffff')
+    backgrounds['--surface'] = config.surfaceColor;
+  if (config.pageColor.toLowerCase() !== '#ffffff') backgrounds['--paper'] = paper;
   return {
     ...base,
     ...light,
-    ...(dark ? darkVars(config) : {}),
+    '--lt-surface': config.surfaceColor,
+    '--lt-paper': paper,
+    ...(dark ? darkVars(config) : backgrounds),
   } as CSSProperties;
 }
 

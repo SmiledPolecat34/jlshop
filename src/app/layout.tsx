@@ -48,6 +48,8 @@ import './spacing.css';
 import './pin.css';
 import './consent.css';
 import './admin.css';
+import './color-field.css';
+import './admin-dashboard.css';
 import './dark-mode.css';
 
 export const metadata: Metadata = {

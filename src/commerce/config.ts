@@ -106,6 +106,9 @@ export const configSchema = z.object({
   darkModeEnabled: z.boolean().default(true),
   /** Thème de départ avant le choix du visiteur ; « system » suit son appareil. */
   darkModeDefault: z.enum(darkModeDefaults).default('system'),
+  /** Fonds du thème clair : la page, puis les cartes, menus et fenêtres. */
+  pageColor: color.default('#ffffff'),
+  surfaceColor: color.default('#ffffff'),
   /** Une couleur modifiée dans un mode (clair ou sombre) est reportée dans l'autre. */
   linkColors: z.boolean().default(true),
   /** Couleurs du mode sombre ; vide = calcul automatique à partir du thème clair. */
@@ -184,6 +187,8 @@ export const defaultConfig: StoreConfig = configSchema.parse({
   assistantBackground: '',
   darkModeEnabled: true,
   darkModeDefault: 'system',
+  pageColor: '#ffffff',
+  surfaceColor: '#ffffff',
   linkColors: true,
   darkPalette: emptyDarkPalette(),
   navigation: [

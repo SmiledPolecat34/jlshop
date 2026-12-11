@@ -36,6 +36,8 @@ import { pickThemeColors, type ThemeColors } from '@/commerce/contrast';
 import { failing, type ContrastPair } from './contrast-scan';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
+import { ColorField } from './color-field';
+import { darkBackground, lightBackground, readableOn } from '@/commerce/color-bounds';
 import { ContrastReport, keyLabels } from './contrast-report';
 import { DarkContrast } from './dark-contrast';
 import { ProductPicker } from './product-picker';
@@ -125,6 +127,8 @@ const savedAtOnce = [
   'muted',
   'onPrimary',
   'onAccent',
+  'pageColor',
+  'surfaceColor',
   'darkPalette',
   'linkColors',
   'darkModeEnabled',
@@ -143,8 +147,8 @@ const colorFields = [
   ['background', 'Fond de la page'],
   ['surface', 'Cartes, menus et fenêtres'],
 ] as const;
-/** En mode clair, ces deux fonds sont fixes. */
-const lightBackgrounds = { background: '#e8eaf0', surface: '#ffffff' };
+/** Réglage clair des deux fonds, propres à chaque mode. */
+const lightBackgroundKeys = { background: 'pageColor', surface: 'surfaceColor' } as const;
 
 function layoutChanges(config: StoreConfig, id: string) {
   const chosen = layouts.find((entry) => entry.id === id)!;
@@ -586,42 +590,46 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </button>
             <p className="muted">
               {draft.linkColors
-                ? 'Liées : une couleur modifiée dans un mode est reportée dans l’autre.'
+                ? 'Liées : une couleur modifiée dans un mode est reportée dans l’autre. Les deux fonds se règlent toujours mode par mode.'
                 : 'Distinctes : chaque mode garde ses propres couleurs.'}
             </p>
             <div className="two-fields">
               {colorFields.map(([key, label]) => {
                 const shared = isSharedColor(key);
-                const fixed = editing === 'light' && !shared;
-                const value =
-                  editing === 'dark'
-                    ? draft.darkPalette[key] || autoDark[key]
-                    : shared
-                      ? draft[key]
-                      : lightBackgrounds[key];
+                const lightKey = shared ? key : lightBackgroundKeys[key];
+                const dark = editing === 'dark';
+                const value = dark ? draft.darkPalette[key] || autoDark[key] : draft[lightKey];
+                const bound = !shared
+                  ? dark
+                    ? darkBackground
+                    : lightBackground
+                  : key === 'text' || key === 'muted'
+                    ? readableOn(
+                        dark
+                          ? [
+                              draft.darkPalette.background || autoDark.background,
+                              draft.darkPalette.surface || autoDark.surface,
+                            ]
+                          : [draft.pageColor, draft.surfaceColor],
+                      )
+                    : undefined;
                 return (
                   <div className="color-field" key={key}>
-                    <label>
-                      {label}
-                      <input
-                        type="color"
-                        disabled={fixed}
-                        value={value}
-                        onChange={(event) => {
-                          const hex = event.target.value;
-                          if (editing === 'light') {
-                            if (shared) change(key, hex);
-                          } else if (shared && draft.linkColors) {
-                            change(key, throughFilter(hex));
-                          } else {
-                            change('darkPalette', { ...draft.darkPalette, [key]: hex });
-                          }
-                        }}
-                      />
-                    </label>
-                    {fixed ? (
-                      <small className="muted">Fixe en mode clair</small>
-                    ) : editing === 'dark' && draft.darkPalette[key] ? (
+                    <ColorField
+                      label={label}
+                      value={value}
+                      bound={bound}
+                      onChange={(hex) => {
+                        if (editing === 'light') {
+                          change(lightKey, hex);
+                        } else if (shared && draft.linkColors) {
+                          change(key, throughFilter(hex));
+                        } else {
+                          change('darkPalette', { ...draft.darkPalette, [key]: hex });
+                        }
+                      }}
+                    />
+                    {editing === 'dark' && draft.darkPalette[key] ? (
                       <button
                         type="button"
                         className="text-link"
@@ -641,6 +649,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             {editing === 'light' ? (
               <ContrastReport
                 colors={draft}
+                surface={draft.surfaceColor}
                 previewIssues={previewIssues.light}
                 onChange={(key, hex) => change(key, hex)}
                 onAutoFix={autoFix}
@@ -794,13 +803,12 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                   ['assistantBackground', 'Couleur de fond de la conversation', tintOf(draft.accent)],
                 ] as const
               ).map(([key, label, fallback]) => (
-                <label key={key}>
-                  {label}
-                  <input
-                    type="color"
+                <div className="color-field" key={key}>
+                  <ColorField
+                    label={label}
                     disabled={!draft.assistantEnabled}
                     value={draft[key] || fallback}
-                    onChange={(event) => change(key, event.target.value)}
+                    onChange={(hex) => change(key, hex)}
                   />
                   {draft[key] ? (
                     <button
@@ -813,7 +821,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                   ) : (
                     <small className="muted">Suit les couleurs du thème</small>
                   )}
-                </label>
+                </div>
               ))}
             </div>
             <p className="muted">

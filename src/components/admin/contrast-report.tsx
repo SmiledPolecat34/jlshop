@@ -8,6 +8,7 @@ import {
   type ContrastLevel,
   type ThemeColors,
 } from '@/commerce/contrast';
+import { ColorField } from './color-field';
 
 const levelText: Record<ContrastLevel, string> = {
   AAA: 'AAA',
@@ -29,30 +30,27 @@ function ColorBlock({
   label,
   value,
   editable,
+  elsewhere,
   onChange,
 }: {
   label: string;
   value: string;
   editable?: boolean;
+  /** Couleur réglée dans le bloc « Couleurs » : ni modifiable ici, ni fixe. */
+  elsewhere?: boolean;
   onChange?: (hex: string) => void;
 }) {
+  if (editable)
+    return (
+      <div className="contrast-block">
+        <ColorField label={label} value={value} onChange={(hex) => onChange?.(hex)} />
+      </div>
+    );
   return (
-    <label className={'contrast-block' + (editable ? '' : ' is-fixed')}>
+    <div className={'contrast-block' + (elsewhere ? '' : ' is-fixed')}>
       <span>{label}</span>
-      {editable ? (
-        <input
-          type="color"
-          value={value}
-          onChange={(event) => onChange?.(event.target.value)}
-        />
-      ) : (
-        <span
-          className="contrast-fixed"
-          style={{ background: value }}
-          title="Valeur fixe"
-        />
-      )}
-    </label>
+      <span className="contrast-fixed" style={{ background: value }} title={elsewhere ? 'Réglé par « Cartes, menus et fenêtres »' : 'Valeur fixe'} />
+    </div>
   );
 }
 
@@ -65,6 +63,7 @@ function ColorBlock({
  */
 export function ContrastReport({
   colors,
+  surface,
   previewIssues = 0,
   onChange,
   onAutoFix,
@@ -73,6 +72,8 @@ export function ContrastReport({
   fixNote = '',
 }: {
   colors: ThemeColors;
+  /** Fond des cartes du thème clair, sur lequel les textes sont contrôlés. */
+  surface?: string;
   /** Textes non conformes réellement repérés dans l'aperçu (thème clair). */
   previewIssues?: number;
   onChange: (key: keyof ThemeColors, hex: string) => void;
@@ -86,7 +87,7 @@ export function ContrastReport({
   fixNote?: string;
 }) {
   const config = useShop((state) => state.config);
-  const checks = contrastChecks(colors);
+  const checks = contrastChecks(colors, surface);
   const failing = checks.filter((check) => !check.passes);
   const ok = failing.length === 0 && previewIssues === 0;
   return (
@@ -162,6 +163,7 @@ export function ContrastReport({
               />
               <ColorBlock
                 label="Fond"
+                elsewhere={!check.backgroundKey && check.background === surface}
                 value={check.background}
                 editable={!!check.backgroundKey}
                 onChange={(hex) =>

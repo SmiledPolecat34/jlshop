@@ -31,8 +31,14 @@ test('les avis avancent dans le sens du pointeur placé au bord', async ({ page 
   const rail = page.getByRole('region', { name: 'Avis des supporters' });
   await rail.scrollIntoViewIfNeeded();
   const box = (await rail.boundingBox())!;
-  await page.mouse.move(box.x + box.width - 10, box.y + box.height / 2);
-  await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).toBeGreaterThan(50);
+  // La page doit être hydratée pour suivre la souris : on la rebouge jusque-là.
+  let nudge = 0;
+  await expect
+    .poll(async () => {
+      await page.mouse.move(box.x + box.width - 10 - (nudge++ % 2), box.y + box.height / 2);
+      return rail.evaluate((element) => element.scrollLeft);
+    })
+    .toBeGreaterThan(50);
   const before = await rail.evaluate((element) => element.scrollLeft);
   await page.mouse.move(box.x + 10, box.y + box.height / 2);
   await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).toBeLessThan(before);

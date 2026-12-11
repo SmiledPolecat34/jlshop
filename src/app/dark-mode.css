@@ -54,8 +54,8 @@ html[data-theme='dark'] :is(.hero, .collection-card) {
   --accent-soft: var(--lt-accent-soft);
   --accent-line: var(--lt-accent-line);
   --hover: var(--lt-hover);
-  --surface: #fff;
-  --paper: #f5f6f9;
+  --surface: var(--lt-surface, #fff);
+  --paper: var(--lt-paper, #f5f6f9);
   color: var(--lt-ink);
 }
 

@@ -164,7 +164,6 @@
   font-weight: 700;
   color: #596071;
 }
-.contrast-block input[type='color'],
 .contrast-fixed {
   display: block;
   width: 100%;
@@ -174,10 +173,6 @@
   border-radius: 8px;
   background: #fff;
   cursor: pointer;
-}
-.contrast-block input[type='color']:hover {
-  border-color: #283e91;
-  box-shadow: 0 0 0 3px #e7ebfa;
 }
 .contrast-fixed {
   cursor: not-allowed;

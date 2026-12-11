@@ -25,7 +25,7 @@ html {
 body {
   margin: 0;
   color: #10162b;
-  background: var(--surface, #fff);
+  background: var(--page, var(--surface, #fff));
   font:
     16px/1.5 'Inter Variable',
     sans-serif;

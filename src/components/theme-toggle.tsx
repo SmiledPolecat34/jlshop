@@ -47,13 +47,17 @@ export function useScheme(config: StoreConfig): Scheme {
   return resolveScheme(config, choice, systemDark);
 }
 
-/** Pose (ou retire) le thème sombre sur le `<html>` d'un document. */
+/** Pose le thème (sombre ou clair) sur le `<html>` d'un document. */
 export function applyScheme(root: HTMLElement, config: StoreConfig, scheme: Scheme) {
   const page = scheme === 'dark' ? darkVars(config)['--dark-page'] : undefined;
   if (scheme === 'dark') root.setAttribute('data-theme', 'dark');
   else root.removeAttribute('data-theme');
   if (page) root.style.setProperty('--dark-page', page);
   else root.style.removeProperty('--dark-page');
+  // Fond de page du thème clair, s'il a été changé.
+  if (scheme === 'light' && config.pageColor.toLowerCase() !== '#ffffff')
+    root.style.setProperty('--page', config.pageColor);
+  else root.style.removeProperty('--page');
 }
 
 /**
@@ -71,7 +75,11 @@ export function useApplyScheme(
     const root = scope.current?.ownerDocument.documentElement;
     if (!root) return;
     applyScheme(root, config, scheme);
-    return () => applyScheme(root, config, 'light');
+    // En quittant la boutique, rien de son thème ne reste sur la page.
+    return () => {
+      applyScheme(root, config, 'light');
+      root.style.removeProperty('--page');
+    };
   }, [config, scheme, scope]);
 }
 
