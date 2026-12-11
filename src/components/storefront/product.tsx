@@ -16,6 +16,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { emptyFlockDraft, useShop } from '@/commerce/store';
+import { savingLabel } from '@/commerce/discount';
 import { motion, useReducedMotion } from 'motion/react';
 import { euros, type Product } from '@/commerce/data';
 import { relatedProducts } from '@/commerce/catalog-query';
@@ -295,7 +296,9 @@ export function ProductPage({
               )}
             </p>
             {saving > 0 ? (
-              <span className="price-saving">−{euros(saving)}</span>
+              <span className="price-saving">
+                {savingLabel(product.price, product.previousPrice!, product.discountKind)}
+              </span>
             ) : (
               product.badge && (
                 <span className="price-saving">{product.badge}</span>

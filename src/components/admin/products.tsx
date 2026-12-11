@@ -36,7 +36,7 @@ export function Products({ config }: { config: StoreConfig }) {
       Object.fromEntries(
         filtered.map((item) => [
           item.id,
-          { previousPrice: previousPriceFor(item.price, kind, value) },
+          { previousPrice: previousPriceFor(item.price, kind, value), discountKind: kind },
         ]),
       ),
     );
@@ -121,6 +121,7 @@ export function Products({ config }: { config: StoreConfig }) {
             product.name,
             product.price,
             product.previousPrice,
+            product.discountKind,
             product.supplier,
             Boolean(product.soldOut),
           ])}
@@ -135,6 +136,7 @@ export function Products({ config }: { config: StoreConfig }) {
               [selected]: {
                 name,
                 price,
+                discountKind: data.get('discountKind') === 'percent' ? 'percent' : 'amount',
                 previousPrice: previousPriceFor(
                   price,
                   data.get('discountKind') === 'percent' ? 'percent' : 'amount',
@@ -175,6 +177,7 @@ export function Products({ config }: { config: StoreConfig }) {
           <PriceFields
             price={product.price}
             previousPrice={product.previousPrice}
+            discountKind={product.discountKind}
             promotions={config.features.promotions}
             count={filtered.length}
             onApplyAll={discountAll}

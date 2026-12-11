@@ -4,27 +4,38 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { euros } from '@/commerce/data';
-import { previousPriceFor, type DiscountKind } from '@/commerce/discount';
+import { previousPriceFor, savingLabel, type DiscountKind } from '@/commerce/discount';
 
 const toNumber = (value: string) => Number(value.replace(',', '.')) || 0;
 
 export function PriceFields({
   price: savedPrice,
   previousPrice,
+  discountKind,
   promotions,
   count,
   onApplyAll,
 }: {
   price: number;
   previousPrice?: number;
+  discountKind?: DiscountKind;
   promotions: boolean;
   count: number;
   onApplyAll: (kind: DiscountKind, value: number) => void;
 }) {
   const [price, setPrice] = useState(String(savedPrice));
-  const [kind, setKind] = useState<DiscountKind>('amount');
-  const [value, setValue] = useState(
-    previousPrice ? String(Math.round((previousPrice - savedPrice) * 100) / 100) : '',
+  /** Valeur à saisir pour retrouver un prix barré donné. */
+  const valueFor = (base: number, was: number, unit: DiscountKind) =>
+    was > base
+      ? String(
+          unit === 'amount'
+            ? Math.round((was - base) * 100) / 100
+            : Math.round((1 - base / was) * 1000) / 10,
+        )
+      : '';
+  const [kind, setKind] = useState<DiscountKind>(discountKind ?? 'amount');
+  const [value, setValue] = useState(() =>
+    valueFor(savedPrice, previousPrice ?? 0, discountKind ?? 'amount'),
   );
   const [confirming, setConfirming] = useState(false);
   const current = toNumber(price);
@@ -63,13 +74,15 @@ export function PriceFields({
             />
           </label>
           <label>
-            Unité
+            Affichée en
             <select
               name="discountKind"
               value={kind}
               onChange={(event) => {
-                setKind(event.target.value as DiscountKind);
-                setValue('');
+                const next = event.target.value as DiscountKind;
+                // La réduction reste la même, seule son écriture change.
+                setValue(valueFor(current, previous, next));
+                setKind(next);
                 setConfirming(false);
               }}
             >
@@ -82,7 +95,7 @@ export function PriceFields({
           {previous ? (
             <>
               <strong>{euros(current)}</strong> <del>{euros(previous)}</del>{' '}
-              <span>−{euros(previous - current)}</span>
+              <span>{savingLabel(current, previous, kind)}</span>
             </>
           ) : (
             'Aucune réduction : seul le prix est affiché.'

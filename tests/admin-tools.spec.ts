@@ -94,3 +94,17 @@ test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ pa
   await expect(page.locator('.price-main')).toContainText('30');
   await expect(page.locator('.product-price-panel del')).toHaveCount(0);
 });
+
+test('la fiche produit affiche la réduction dans l’unité choisie', async ({ page }) => {
+  await page.goto('/admin/produits');
+  const unit = page.getByLabel('Affichée en');
+  await expect(async () => {
+    await page.getByLabel('Montant de la réduction').fill('10');
+    await unit.selectOption('percent');
+    await page.getByRole('button', { name: 'Enregistrer le produit' }).click();
+    await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
+  }).toPass();
+  await expect(unit).toHaveValue('percent');
+  await page.goto('/produit/psg-domicile');
+  await expect(page.locator('.price-saving')).toHaveText(/^−\d+ %$/);
+});

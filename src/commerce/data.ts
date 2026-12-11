@@ -10,6 +10,8 @@ export type Product = {
   collection: string;
   price: number;
   previousPrice?: number;
+  /** Unité dans laquelle la réduction est affichée sur la fiche. */
+  discountKind?: 'amount' | 'percent';
   image?: string;
   gallery?: string[];
   sourceUrl?: string;
