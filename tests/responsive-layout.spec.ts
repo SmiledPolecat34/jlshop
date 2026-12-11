@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('les actions de configuration suivent les modifications et le zoom reste centré', async ({ page }) => {
-  await page.goto('/admin/settings/storefront');
+  await page.goto('/admin/settings/storefront?onglet=identite');
   const save = page.getByRole('button', { name: 'Enregistrer la configuration', exact: true });
   await expect(save).toHaveCount(0);
   await page.getByLabel('Nom de la boutique', { exact: true }).fill('Boutique test');

@@ -23,7 +23,7 @@ for (const width of [390, 768, 1024]) {
 }
 
 test('les libellés accessibles personnalisés sont conservés et utilisés', async ({ page }) => {
-  await page.goto('/admin/settings/storefront');
+  await page.goto('/admin/settings/storefront?onglet=fonctionnalites');
   const settings = page.locator('.cms-accessibility');
   await settings.locator('summary').click();
   await expect(settings.getByLabel('Bouton de recherche', { exact: true })).toHaveValue('Rechercher');
@@ -48,7 +48,7 @@ test('la recherche de produits facilite leur sélection', async ({ page }) => {
 });
 
 test('les typographies ajoutées sont disponibles dans l’aperçu et après enregistrement', async ({ page }) => {
-  await page.goto('/admin/settings/storefront');
+  await page.goto('/admin/settings/storefront?onglet=identite');
   const font = page.getByRole('combobox', { name: 'Typographie', exact: true });
   await font.selectOption('DM Sans Variable');
   const preview = page.frameLocator('iframe[title="Aperçu ordinateur"]');

@@ -679,6 +679,43 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           </article>
           </div>
           <div className="stack settings-tab" data-tab="presets" hidden={tab !== 'presets'}>
+          <article className="panel stack cms-theme">
+            <h2>Thème de la boutique</h2>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.darkModeEnabled}
+                onChange={(event) =>
+                  change('darkModeEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher le bouton lune / soleil dans l’en-tête
+            </label>
+            <label>
+              Thème à la première visite
+              <select
+                value={draft.darkModeDefault}
+                disabled={!draft.darkModeEnabled}
+                onChange={(event) =>
+                  change(
+                    'darkModeDefault',
+                    event.target.value as StoreConfig['darkModeDefault'],
+                  )
+                }
+              >
+                {darkModeDefaults.map((value) => (
+                  <option key={value} value={value}>
+                    {darkModeDefaultLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">
+              Le choix du visiteur est conservé sur son appareil et prime sur ce
+              réglage. Les photos, le hero et les cartes de collection gardent
+              leurs couleurs d’origine.
+            </p>
+          </article>
           <PresetsPanel draft={draft} onApplyPalette={applyPalette} notify={setMessage} />
           <article className="panel stack cms-colors">
             <h2>Couleurs et thème</h2>
@@ -793,40 +830,6 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 fixNote={fixNote}
               />
             )}
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={draft.darkModeEnabled}
-                onChange={(event) =>
-                  change('darkModeEnabled', event.target.checked)
-                }
-              />{' '}
-              Afficher le bouton lune / soleil dans l’en-tête
-            </label>
-            <label>
-              Thème à la première visite
-              <select
-                value={draft.darkModeDefault}
-                disabled={!draft.darkModeEnabled}
-                onChange={(event) =>
-                  change(
-                    'darkModeDefault',
-                    event.target.value as StoreConfig['darkModeDefault'],
-                  )
-                }
-              >
-                {darkModeDefaults.map((value) => (
-                  <option key={value} value={value}>
-                    {darkModeDefaultLabels[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="muted">
-              Le choix du visiteur est conservé sur son appareil et prime sur ce
-              réglage. Les photos, le hero et les cartes de collection gardent
-              leurs couleurs d’origine.
-            </p>
           </article>
           </div>
           <div className="stack settings-tab" data-tab="identite" hidden={tab !== 'identite'}>

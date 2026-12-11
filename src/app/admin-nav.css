@@ -1,0 +1,106 @@
+/* Menu de l'administration : en-tête, rubriques et apparence. */
+.admin .admin-sidebar {
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgb(61 135 179 / 32%), transparent 70%),
+    linear-gradient(180deg, #121b33, #0b1222);
+}
+.admin .admin-brand {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.admin-theme {
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+}
+.admin-theme button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #bfcbe4;
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.admin-theme button[aria-pressed='true'] {
+  background: #fff;
+  color: #101a32;
+}
+.admin-theme button:focus-visible {
+  outline: 2px solid #7fb6dc;
+  outline-offset: 2px;
+}
+.admin-nav-title {
+  margin: 8px 12px 0;
+  color: #7d8db0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.admin .admin-sidebar nav a {
+  position: relative;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.admin .admin-sidebar nav a[aria-current='page'] {
+  background: linear-gradient(90deg, #2d729b, #283e91);
+  box-shadow: 0 8px 20px rgb(10 18 40 / 45%);
+}
+.admin .admin-sidebar nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: 22% auto 22% -6px;
+  width: 3px;
+  border-radius: 99px;
+  background: #fff;
+}
+
+/* Écran peu haut : les titres de rubrique laissent la place aux liens. */
+@media (max-height: 820px) {
+  .admin-nav-title {
+    display: none;
+  }
+}
+@media (max-width: 1050px), (max-height: 500px) {
+  .admin-nav-title {
+    display: none;
+  }
+  .admin .admin-brand {
+    row-gap: 0;
+  }
+  .admin-theme {
+    flex: none;
+    margin-left: auto;
+  }
+  .admin-theme span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .admin-theme button {
+    min-width: 38px;
+  }
+  .admin .admin-menu-toggle {
+    margin-left: 0;
+  }
+}
+@media (max-width: 460px) {
+  .admin-badge {
+    display: none;
+  }
+}

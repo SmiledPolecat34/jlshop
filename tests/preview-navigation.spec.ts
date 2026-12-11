@@ -34,7 +34,7 @@ test('la correction automatique règle tous les contrastes, clair et sombre', as
   page,
 }) => {
   test.setTimeout(90_000);
-  await page.goto('/admin/settings/storefront');
+  await page.goto('/admin/settings/storefront?onglet=presets');
   await expect(
     page.frameLocator('iframe[title^="Aperçu"]').locator('.storefront').first(),
   ).toBeAttached({ timeout: 30_000 });

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab } from './tabs';
 
-const admin = '/admin/settings/storefront';
+const admin = '/admin/settings/storefront?onglet=presets';
 const accent = (page: Page) => page.getByLabel('Couleur d’accent', { exact: true });
 /** Ouvre la configuration et attend que la page réagisse (aperçu dessiné). */
 async function openSettings(page: Page) {
@@ -36,6 +37,7 @@ test('le thème jour / nuit choisi par le visiteur survit au verrouillage', asyn
 
 test('un réglage pas encore enregistré survit au rechargement', async ({ page }) => {
   await openSettings(page);
+  await openTab(page, 'Identité');
   await page.getByLabel('Nom de la boutique', { exact: true }).fill('Brouillon conservé');
   await page.reload();
   await expect(page.getByLabel('Nom de la boutique', { exact: true })).toHaveValue('Brouillon conservé');

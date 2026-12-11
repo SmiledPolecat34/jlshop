@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openTab } from './tabs';
 import { defaultConfig } from '../src/commerce/config';
 import { demoOrders, euros, products } from '../src/commerce/data';
 
@@ -9,18 +10,17 @@ test('les dispositions et presets personnalisés sont appliqués puis conservés
   const presets = page.locator('.cms-presets');
   const primary = page.getByLabel('Couleur principale', { exact: true });
   await expect(async () => {
-    await presets.getByRole('radio', { name: 'Collections en avant' }).check();
-    await presets.getByRole('button', { name: 'Appliquer la disposition' }).click();
+    await page.getByRole('radio', { name: 'Collections en avant' }).check({ timeout: 2000 });
+    await page.getByRole('button', { name: 'Appliquer la disposition' }).click();
     await expect(page.locator('.config-section').nth(1).getByRole('checkbox', { name: 'Collections', exact: true })).toBeChecked({ timeout: 1000 });
   }).toPass();
   await expect(primary).toHaveValue(defaultConfig.primary);
-  await presets.getByRole('button', { name: 'Presets', exact: true }).click();
+  await openTab(page, 'Presets');
   await primary.fill('#223344');
   await presets.getByLabel('Nom du preset').fill('Campagne été');
   await presets.getByRole('button', { name: 'Enregistrer ce preset' }).click();
   await primary.fill('#334455');
   await page.reload();
-  await presets.getByRole('button', { name: 'Presets', exact: true }).click();
   await presets.getByRole('button', { name: /^JL Goldo/ }).click();
   await expect(primary).toHaveValue('#1c1917');
   await presets.getByRole('button', { name: /^Campagne été/ }).click();
@@ -67,7 +67,7 @@ test('le CMS affiche les modifications dans les aperçus ordinateur et mobile', 
 });
 
 test('le CMS enregistre les produits et les liens choisis', async ({ page }) => {
-  await page.goto('/admin/settings/storefront');
+  await page.goto('/admin/settings/storefront?onglet=fonctionnalites');
   await page.getByLabel('Produits par page du catalogue').fill('6');
   const collectionSettings = page.locator('.cms-related').first();
   await collectionSettings.locator('summary').click();
@@ -75,6 +75,7 @@ test('le CMS enregistre les produits et les liens choisis', async ({ page }) => 
   await collectionSettings.getByLabel('Nombre affiché pour cette page').fill('2');
   await collectionSettings.getByLabel('Rechercher un produit').fill('France Domicile 2026');
   await collectionSettings.getByLabel('Maillot France Domicile 2026', { exact: true }).check();
+  await openTab(page, 'Dispositions');
   const bestsellers = page.locator('.config-section').filter({
     has: page.getByLabel('Meilleures ventes', { exact: true }),
   });
@@ -88,6 +89,7 @@ test('le CMS enregistre les produits et les liens choisis', async ({ page }) => 
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Configuration enregistrée' })).toBeVisible();
   await page.reload();
+  await openTab(page, 'Fonctionnalités');
   await expect(page.getByLabel('Produits par page du catalogue')).toHaveValue('6');
   await page.goto('/catalogue');
   await expect(page.locator('.product-card')).toHaveCount(6);

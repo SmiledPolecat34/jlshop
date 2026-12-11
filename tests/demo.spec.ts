@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openTab } from './tabs';
 
 test('recherche, panier, commande, fournisseur et suivi après import PDF', async ({
   page,
@@ -105,8 +106,11 @@ test('catalogue assisté par lots et configuration persistante', async ({
     /^data:image\/webp/,
   );
   await page.goto('/admin/settings/storefront');
+  await openTab(page, 'Identité');
   await page.getByLabel('Nom de la boutique').fill('JL FOOT');
+  await openTab(page, 'Presets');
   await page.getByLabel('Couleur d’accent', { exact: true }).fill('#f5da48');
+  await openTab(page, 'Fonctionnalités');
   await page.getByRole('checkbox', { name: 'Favoris', exact: true }).uncheck();
   await page
     .getByRole('button', { name: 'Enregistrer la configuration' })

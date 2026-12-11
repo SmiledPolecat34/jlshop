@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, Fragment } from 'react';
 import Link from 'next/link';
 import {
   BarChart3,
@@ -28,20 +28,29 @@ import { Shipping } from './admin/shipping';
 import { CatalogAssistant } from './admin/catalog-assistant';
 import { SettingsPage } from './admin/settings';
 import { Messages } from './admin/messages';
+import { AdminThemeSwitch } from './admin/theme-switch';
 import { Stats } from './admin/stats';
 import { LockButton } from '../components/lock-button';
 
-const links = [
-  ['/admin', 'Tableau de bord', LayoutDashboard, 'adminDashboard'],
-  ['/admin/commandes', 'Commandes', ClipboardList, 'adminOrders'],
-  ['/admin/produits', 'Produits', Boxes, 'adminProducts'],
-  ['/admin/fournisseurs', 'Fournisseurs', Users, 'adminSuppliers'],
-  ['/admin/expeditions', 'Expéditions', Truck, 'adminShipping'],
-  ['/admin/stats', 'Statistiques', BarChart3, 'adminStats'],
-  ['/admin/messages', 'Messages', MessageSquare, 'adminMessages'],
-  ['/admin/catalog-assistant', 'Assistant catalogue', Images, 'adminAssistant'],
-  ['/admin/settings/storefront', 'Configuration boutique', Settings, 'adminSettings'],
-  ['/', 'Voir la boutique', HomeIcon, 'adminStore'],
+const groups = [
+  ['Pilotage', [
+    ['/admin', 'Tableau de bord', LayoutDashboard, 'adminDashboard'],
+    ['/admin/stats', 'Statistiques', BarChart3, 'adminStats'],
+  ]],
+  ['Ventes', [
+    ['/admin/commandes', 'Commandes', ClipboardList, 'adminOrders'],
+    ['/admin/expeditions', 'Expéditions', Truck, 'adminShipping'],
+    ['/admin/messages', 'Messages', MessageSquare, 'adminMessages'],
+  ]],
+  ['Catalogue', [
+    ['/admin/produits', 'Produits', Boxes, 'adminProducts'],
+    ['/admin/fournisseurs', 'Fournisseurs', Users, 'adminSuppliers'],
+    ['/admin/catalog-assistant', 'Assistant catalogue', Images, 'adminAssistant'],
+  ]],
+  ['Boutique', [
+    ['/admin/settings/storefront', 'Configuration boutique', Settings, 'adminSettings'],
+    ['/', 'Voir la boutique', HomeIcon, 'adminStore'],
+  ]],
 ] as const;
 
 export function Admin({ path }: { path: string }) {
@@ -73,6 +82,7 @@ export function Admin({ path }: { path: string }) {
         <div className="admin-brand">
           <Logo config={defaultConfig} />
           <span className="admin-badge">Admin</span>
+          <AdminThemeSwitch />
           <button
             type="button"
             className="admin-menu-toggle"
@@ -86,24 +96,29 @@ export function Admin({ path }: { path: string }) {
           </button>
         </div>
         <nav id="admin-navigation" aria-label={accessibleLabel(config, 'adminNavigation')} data-open={menuOpen}>
-          {links.map(([href, label, Icon, ariaKey]) => (
-              <Link
-                key={href}
-                href={href}
-                aria-label={accessibleLabel(config, ariaKey)}
-                aria-current={href === '/' + path ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                <Icon size={17} />
-                {label}
-                {href === '/admin/messages' && unreadMessages > 0 && (
-                  <span className="messages-count">
-                    {unreadMessages}
-                    <span className="visually-hidden"> non lu(s)</span>
-                  </span>
-                )}
-              </Link>
-            ))}
+          {groups.map(([group, links]) => (
+            <Fragment key={group}>
+              <p className="admin-nav-title" aria-hidden="true">{group}</p>
+              {links.map(([href, label, Icon, ariaKey]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-label={accessibleLabel(config, ariaKey)}
+                  aria-current={href === '/' + path ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Icon size={17} />
+                  {label}
+                  {href === '/admin/messages' && unreadMessages > 0 && (
+                    <span className="messages-count">
+                      {unreadMessages}
+                      <span className="visually-hidden"> non lu(s)</span>
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </Fragment>
+          ))}
         </nav>
       </aside>
       <main className="admin-main" data-admin-page={path}>

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab } from './tabs';
 
-const admin = '/admin/settings/storefront';
+const admin = '/admin/settings/storefront?onglet=presets';
 const shop = (page: Page) =>
   page.frameLocator('iframe[title="Aperçu ordinateur"]').locator('.storefront').first();
 const modes = (page: Page) => page.getByRole('group', { name: 'Mode dont régler les couleurs' });
@@ -65,9 +66,11 @@ test('après des changements, l’aperçu montre les mêmes couleurs qu’une pa
   await open(page);
   await mode(page, 'Sombre').click();
   await accent(page).fill('#88cc99');
+  await openTab(page, 'Dispositions');
   await page.getByRole('radio', { name: 'Collections en avant' }).check();
   await page.getByRole('button', { name: 'Appliquer la disposition' }).click();
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
+  await openTab(page, 'Presets');
   await mode(page, 'Clair').click();
   await mode(page, 'Sombre').click();
   await page.waitForTimeout(1200);

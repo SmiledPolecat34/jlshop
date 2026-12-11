@@ -50,6 +50,7 @@ import './consent.css';
 import './admin.css';
 import './color-field.css';
 import './admin-dashboard.css';
+import './admin-nav.css';
 import './dark-mode.css';
 
 export const metadata: Metadata = {
@@ -63,7 +64,8 @@ export const metadata: Metadata = {
 // Même logique que `resolveScheme` (src/commerce/color-scheme.ts), sans React.
 const themeScript = `(function(){try{
 var p=location.pathname;
-if(p.indexOf('/admin')===0||p.indexOf('/pin')===0)return;
+if(p.indexOf('/pin')===0)return;
+if(p.indexOf('/admin')===0){if(localStorage.getItem('jlshop-admin-theme')==='dark')document.documentElement.dataset.theme='dark';return;}
 var saved=JSON.parse(localStorage.getItem('jlshop-demo-v1')||'null');
 var cfg=(saved&&saved.state&&saved.state.config)||{};
 if(cfg.darkModeEnabled===false)return;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab } from './tabs';
 
 const accent = (page: Page) => page.getByLabel('Couleur d’accent', { exact: true });
 const palette = (page: Page, name: string) =>
@@ -6,12 +7,7 @@ const palette = (page: Page, name: string) =>
 
 async function openPresets(page: Page) {
   await page.goto('/admin/settings/storefront');
-  const tab = page.getByRole('button', { name: 'Presets', exact: true });
-  await expect(tab).toBeVisible({ timeout: 60_000 });
-  await expect(async () => {
-    await tab.click();
-    await expect(tab).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
-  }).toPass();
+  await openTab(page, 'Presets');
 }
 
 test('un preset JL s’applique en un clic, retient les changements et se rétablit', async ({ page }) => {
@@ -86,4 +82,19 @@ test('un nouveau preset ne modifie pas le précédent', async ({ page }) => {
   await expect(accent(page)).toHaveValue('#855309');
   await palette(page, 'Violet').click();
   await expect(accent(page)).toHaveValue('#5b2380');
+});
+
+test('je sélectionne plusieurs palettes pour les dupliquer, puis les supprimer', async ({ page }) => {
+  await openPresets(page);
+  const selection = page.getByRole('group', { name: 'Actions sur la sélection' });
+  await page.getByRole('checkbox', { name: 'Sélectionner JL Goldo' }).check();
+  await page.getByRole('checkbox', { name: 'Sélectionner JL Verdo' }).check();
+  await expect(selection).toContainText('2 palettes sélectionnées');
+  await selection.getByRole('button', { name: 'Dupliquer' }).click();
+  await expect(palette(page, 'JL Goldo \\(copie\\)')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Sélectionner JL Goldo (copie)' }).check();
+  await page.getByRole('checkbox', { name: 'Sélectionner JL Verdo (copie)' }).check();
+  await selection.getByRole('button', { name: 'Supprimer la sélection' }).click();
+  await selection.getByRole('button', { name: 'Confirmer la suppression' }).click();
+  await expect(page.getByRole('button', { name: /\(copie\)/ })).toHaveCount(0);
 });

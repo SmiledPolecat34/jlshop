@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+import { toCsv } from '../src/commerce/csv';
+
+test('l’export tableur neutralise les formules et garde la virgule décimale', () => {
+  expect(toCsv([['=2+2', 'Léa "L"', 30.99]])).toBe('"\'=2+2";"Léa ""L""";"30,99"');
+});
+
+test('commandes : filtre par statut, changement groupé et export', async ({ page }) => {
+  await page.goto('/admin/commandes');
+  const filters = page.getByRole('group', { name: 'Filtrer par statut' });
+  const rows = page.locator('.order-row');
+  await expect(async () => {
+    await filters.getByRole('button', { name: /^À transmettre/ }).click();
+    await expect(rows).toHaveCount(2, { timeout: 1000 });
+  }).toPass();
+  await rows.nth(0).getByRole('checkbox').check();
+  await rows.nth(1).getByRole('checkbox').check();
+  await page.getByLabel('Passer la sélection au statut').selectOption('Expédiée');
+  await expect(rows).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter en CSV' }).click();
+  expect((await download).suggestedFilename()).toBe('commandes-jlshop.csv');
+});
+
+test('un produit en rupture ne peut plus être ajouté au panier', async ({ page }) => {
+  await page.goto('/admin/produits');
+  const soldOut = page.getByRole('checkbox', { name: 'En rupture de stock' });
+  const filter = page.getByRole('group', { name: 'Filtrer le catalogue' }).getByRole('button', { name: /^En rupture/ });
+  await expect(async () => {
+    await soldOut.check();
+    await page.getByRole('button', { name: 'Enregistrer le produit' }).click();
+    await expect(filter).toContainText('1', { timeout: 1000 });
+  }).toPass();
+  await page.goto('/produit/psg-domicile');
+  await expect(page.getByRole('button', { name: 'En rupture de stock' })).toBeDisabled();
+});
+
+test('expéditions : la file prépare le formulaire', async ({ page }) => {
+  await page.goto('/admin/expeditions');
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Préparer JL-1001' }).click();
+    await expect(page.getByLabel('Référence commande')).toHaveValue('JL-1001', { timeout: 1000 });
+  }).toPass();
+  await expect(page.getByLabel('Nom du destinataire')).toHaveValue('Camille Martin');
+  await expect(page.getByLabel('Commande à associer')).toHaveValue('JL-1001');
+});
+
+test('messages : je garde mes réponses rapides', async ({ page }) => {
+  await page.goto('/admin/messages');
+  const reply = page.getByRole('textbox', { name: /^Répondre à/ });
+  await expect(reply).toBeVisible({ timeout: 30_000 });
+  await page.getByText('Mes réponses rapides').click();
+  await reply.fill('Votre maillot arrive jeudi.');
+  await page.getByRole('button', { name: 'Garder comme réponse rapide' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Votre maillot arrive jeudi.', exact: true })).toBeVisible();
+});
+
+test('le mode sombre de l’administration est conservé et ne touche pas la boutique', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/admin');
+  const dark = page.getByRole('group', { name: 'Apparence de l’administration' }).getByRole('button', { name: 'Sombre' });
+  await expect(async () => {
+    await dark.click();
+    await expect(dark).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+  }).toPass();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+});

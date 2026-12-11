@@ -7,8 +7,8 @@
  * restent les mêmes grâce à la rotation de teinte), puis remet à l'endroit ce
  * qui ne doit pas changer : photos, vidéos, logo.
  *
- * `data-theme="dark"` n'est posé que par la boutique (jamais par
- * l'administration) et seulement si le mode sombre est activé dans la config.
+ * `data-theme="dark"` est posé par la boutique (si le mode sombre est activé
+ * dans la config) ou par le sélecteur propre à l'administration.
  */
 
 html[data-theme='dark'] {
@@ -83,6 +83,25 @@ html[data-theme='dark'] .shop-dialog.search::backdrop {
 /* Voile du menu mobile : un simple bloc de la page, noir une fois inversé. */
 html[data-theme='dark'] .mobile-backdrop {
   background: rgb(255 255 255 / 0.55);
+}
+
+/*
+ * Administration en sombre : le menu, les bandeaux et la palette sont déjà
+ * dessinés pour leur fond, ils sont donc remis à l'endroit en entier.
+ */
+html[data-theme='dark'] :is(.admin-sidebar, .dash-hero, .color-popover, .mini-preview) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='dark']
+  :is(.admin-sidebar, .dash-hero, .color-popover, .mini-preview)
+  :is(img, .brand-mark, [style*='background']) {
+  filter: none;
+}
+
+/* Les échantillons de couleur montrent la vraie couleur. */
+html[data-theme='dark'] .admin-main :is(.color-styles-swatches, .color-control [style*='background']) {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 /* Bouton lune / soleil de l'en-tête. */

@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react';
 import { Blocks, LayoutPanelTop, Palette, Store } from 'lucide-react';
 
 const tabs = [
-  ['dispositions', 'Dispositions', LayoutPanelTop],
-  ['presets', 'Presets', Palette],
   ['identite', 'Identité', Store],
   ['fonctionnalites', 'Fonctionnalités', Blocks],
+  ['dispositions', 'Dispositions', LayoutPanelTop],
+  ['presets', 'Presets', Palette],
 ] as const;
 
 export type SettingsTab = (typeof tabs)[number][0];
