@@ -72,6 +72,7 @@ test('effacer les données locales conserve les réglages de la boutique', async
 test('un preset enregistré survit aux rechargements et se réimporte', async ({ page }) => {
   await openSettings(page);
   await accent(page).fill('#aa2255');
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByLabel('Nom du preset').fill('Collection été');
   await page.getByRole('button', { name: 'Enregistrer ce preset' }).click();
   const presetNames = () =>
@@ -81,11 +82,13 @@ test('un preset enregistré survit aux rechargements et se réimporte', async ({
   for (const route of ['/', '/produit/france-domicile', '/chat', admin]) await page.goto(route);
   expect(await presetNames()).toEqual(['Collection été']);
 
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exporter les presets' }).click();
   const file = await (await download).path();
   await page.evaluate(() => localStorage.clear());
   await openSettings(page);
+  await page.getByRole('button', { name: 'Presets', exact: true }).click();
   await page.getByLabel('Importer des presets').setInputFiles(file);
   await expect(page.getByText('Presets importés.')).toBeVisible();
   expect(await presetNames()).toEqual(['Collection été']);

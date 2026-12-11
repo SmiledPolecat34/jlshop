@@ -226,6 +226,8 @@ function ClearLocalData() {
                       state: {
                         config: saved.state.config,
                         presets: saved.state.presets,
+                        activePresetId: saved.state.activePresetId,
+                        customLayouts: saved.state.customLayouts,
                       },
                     }),
                   );

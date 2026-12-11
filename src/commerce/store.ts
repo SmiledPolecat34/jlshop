@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { colorStyles, syncActivePreset } from './color-styles';
+import { describeLayout, type Layout } from './layouts';
 import { sharedColorKeys } from './dark-palette';
 import type { FlockSize } from './flocking';
 import {
@@ -76,6 +78,13 @@ type State = {
   presets: Array<{ id: string; name: string; config: StoreConfig }>;
   savePreset: (name: string, config: StoreConfig) => void;
   removePreset: (id: string) => void;
+  /** Preset dans lequel chaque changement de couleur est enregistré. */
+  activePresetId: string;
+  /** Dispositions créées dans l'administration. */
+  customLayouts: Layout[];
+  saveLayout: (layout: Omit<Layout, 'id' | 'description'>) => string;
+  removeLayout: (id: string) => void;
+  setActivePreset: (id: string) => void;
   flockDrafts: Partial<Record<string, FlockDraft>>;
   saveFlockDraft: (id: string, patch: Partial<FlockDraft>) => void;
   favorites: string[];
@@ -202,22 +211,53 @@ export const useShop = create<State>()(
       },
       cart: [],
       presets: [],
+      activePresetId: '',
+      customLayouts: [],
+      // Un nom déjà pris met à jour la disposition.
+      saveLayout: ({ label, hero, order }) => {
+        const name = label.trim();
+        let id = '';
+        set(({ customLayouts }) => {
+          const known = customLayouts.find((entry) => entry.label === name);
+          id = known?.id ?? crypto.randomUUID();
+          const saved = { id, label: name, hero, order, description: describeLayout(order, hero) };
+          return {
+            customLayouts: known
+              ? customLayouts.map((entry) => (entry === known ? saved : entry))
+              : [...customLayouts, saved],
+          };
+        });
+        return id;
+      },
+      removeLayout: (id) =>
+        set(({ customLayouts }) => ({
+          customLayouts: customLayouts.filter((entry) => entry.id !== id),
+        })),
+      setActivePreset: (activePresetId) => set({ activePresetId }),
       // Un nom déjà pris met à jour le preset au lieu d'en créer un doublon.
       savePreset: (name, config) =>
         set(({ presets }) => {
           const label = name.trim();
           const saved = configuration.validate(config);
           const known = presets.find((preset) => preset.name === label);
+          const id =
+            known?.id ??
+            colorStyles.find((style) => style.name === label)?.id ??
+            crypto.randomUUID();
           return {
+            activePresetId: id,
             presets: known
               ? presets.map((preset) =>
                   preset === known ? { ...preset, config: saved } : preset,
                 )
-              : [...presets, { id: crypto.randomUUID(), name: label, config: saved }],
+              : [...presets, { id, name: label, config: saved }],
           };
         }),
       removePreset: (id) =>
-        set(({ presets }) => ({ presets: presets.filter((preset) => preset.id !== id) })),
+        set(({ presets, activePresetId }) => ({
+          presets: presets.filter((preset) => preset.id !== id),
+          activePresetId: activePresetId === id ? '' : activePresetId,
+        })),
       flockDrafts: {},
       saveFlockDraft: (id, patch) =>
         set(({ flockDrafts }) => ({
@@ -336,7 +376,14 @@ export const useShop = create<State>()(
             ),
           },
         })),
-      saveConfig: (config) => set({ config: configuration.validate(config) }),
+      saveConfig: (config) =>
+        set(({ presets, activePresetId }) => {
+          const saved = configuration.validate(config);
+          return {
+            config: saved,
+            presets: syncActivePreset(presets, activePresetId, saved),
+          };
+        }),
       settingsDraft: {},
       editSettings: (update) =>
         set(({ settingsDraft }) => ({ settingsDraft: update(settingsDraft) })),

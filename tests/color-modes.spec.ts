@@ -65,8 +65,7 @@ test('après des changements, l’aperçu montre les mêmes couleurs qu’une pa
   await open(page);
   await mode(page, 'Sombre').click();
   await accent(page).fill('#88cc99');
-  const disposition = page.getByLabel('Disposition de départ');
-  await disposition.selectOption({ index: 1 });
+  await page.getByRole('radio', { name: 'Collections en avant' }).check();
   await page.getByRole('button', { name: 'Appliquer la disposition' }).click();
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await mode(page, 'Clair').click();

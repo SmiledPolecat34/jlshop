@@ -348,6 +348,209 @@
   font-weight: 800;
 }
 
+/* Styles prêts à l'emploi : un aperçu des couleurs et leur nom. */
+.color-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.color-styles button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfe5ee;
+  border-radius: 14px;
+  background: #fff;
+  color: #101a32;
+  text-align: left;
+  cursor: pointer;
+}
+.color-styles button:hover {
+  border-color: #8fa3c4;
+}
+.color-styles button[aria-pressed='true'] {
+  border-color: #101a32;
+  box-shadow: inset 0 0 0 1px #101a32;
+}
+.color-styles button:focus-visible {
+  outline: 2px solid #327aa7;
+  outline-offset: 2px;
+}
+.color-styles-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 26px;
+  margin-bottom: 4px;
+  border: 1px solid #dfe5ee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.color-styles strong {
+  font-size: 0.86rem;
+}
+.color-styles small {
+  color: #5b6b82;
+  font-size: 0.74rem;
+}
+
+/* Dispositions : une carte par choix, avec le plan de la page. */
+.layout-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layout-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfe5ee;
+  border-radius: 14px;
+  background: #fff;
+  color: #101a32;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+.layout-card:hover {
+  border-color: #8fa3c4;
+}
+.layout-card:has(input:checked) {
+  border-color: #101a32;
+  box-shadow: inset 0 0 0 1px #101a32;
+}
+.layout-card:has(input:focus-visible) {
+  outline: 2px solid #327aa7;
+  outline-offset: 2px;
+}
+.layout-card input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.layout-wire {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-height: 190px;
+  margin-bottom: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #f1f4f9;
+}
+.layout-wire span {
+  display: grid;
+  place-items: center;
+  height: 21px;
+  border-radius: 5px;
+  background: #fff;
+  color: #54647c;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.layout-wire .wire-hero {
+  height: 46px;
+  background: #101a32;
+  color: #fff;
+}
+.layout-wire .wire-hero.is-short {
+  height: 28px;
+}
+.layout-wire .wire-bestsellers,
+.layout-wire .wire-new {
+  background: #dbe7f6;
+  color: #1d3f6e;
+}
+.layout-wire .wire-collections {
+  background: #e7ebfa;
+  color: #283e91;
+}
+.layout-card strong {
+  font-size: 0.84rem;
+  line-height: 1.25;
+}
+.layout-card small {
+  color: #5b6b82;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-card {
+    transition: none;
+  }
+}
+
+.color-styles button.color-styles-new {
+  place-items: center;
+  align-content: center;
+  border-style: dashed;
+  text-align: center;
+}
+
+/* Composition d'une disposition personnelle. */
+.layout-builder {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px dashed #8fa3c4;
+  border-radius: 14px;
+}
+.layout-builder ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-builder li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #f1f4f9;
+}
+.cms-presets .layout-builder label.layout-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+}
+.cms-presets .layout-builder label.layout-check input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 0;
+}
+.layout-builder li button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #dfe5ee;
+  border-radius: 10px;
+  background: #fff;
+  color: #101a32;
+  cursor: pointer;
+}
+.layout-builder li button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 /* Un seul bloc de couleurs : choix du mode dont on règle les valeurs. */
 .mode-switch {
   display: grid;

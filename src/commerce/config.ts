@@ -54,7 +54,7 @@ export const typographies = [
   'Archivo Black',
   'Inter Variable',
 ] as const;
-function emptyDarkPalette() {
+export function emptyDarkPalette() {
   return Object.fromEntries(darkPaletteKeys.map((key) => [key, ''])) as Record<DarkPaletteKey, string>;
 }
 export const darkModeDefaults = ['system', 'light', 'dark'] as const;

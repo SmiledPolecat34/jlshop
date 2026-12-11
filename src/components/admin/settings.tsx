@@ -1,6 +1,9 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { Palette } from '@/commerce/color-styles';
+import { layoutChanges, type Layout } from '@/commerce/layouts';
+import { PresetsPanel } from './presets-panel';
 import {
   ArrowUpDown,
   ChevronDown,
@@ -89,36 +92,6 @@ const sectionLabels: Record<StoreConfig['sections'][number]['type'], string> = {
   faq: 'Questions fréquentes',
 };
 
-const layouts: Array<{
-  id: string;
-  label: string;
-  primary: string;
-  accent: string;
-  order: StoreConfig['sections'][number]['type'][];
-}> = [
-  {
-    id: 'classique',
-    label: 'Classique JLSHOP',
-    primary: '#0a0f1a',
-    accent: '#3d7fad',
-    order: ['hero', 'bestsellers', 'collections', 'new', 'benefits', 'reviews', 'faq'],
-  },
-  {
-    id: 'collections',
-    label: 'Collections en avant',
-    primary: '#101a32',
-    accent: '#2775a8',
-    order: ['hero', 'collections', 'new', 'bestsellers', 'benefits', 'reviews', 'faq'],
-  },
-  {
-    id: 'nouveautes',
-    label: 'Nouveautés en avant',
-    primary: '#151515',
-    accent: '#a43e3e',
-    order: ['hero', 'new', 'bestsellers', 'collections', 'reviews', 'benefits', 'faq'],
-  },
-];
-
 /** Réglages enregistrés dès leur modification, sans passer par « Enregistrer ». */
 const savedAtOnce = [
   'primary',
@@ -150,41 +123,10 @@ const colorFields = [
 /** Réglage clair des deux fonds, propres à chaque mode. */
 const lightBackgroundKeys = { background: 'pageColor', surface: 'surfaceColor' } as const;
 
-function layoutChanges(config: StoreConfig, id: string) {
-  const chosen = layouts.find((entry) => entry.id === id)!;
-  return {
-    // Couleurs liées : le mode sombre suit la nouvelle disposition.
-    ...(config.linkColors && {
-      darkPalette: followLight(config.darkPalette, ['primary', 'accent']),
-    }),
-    primary: chosen.primary,
-    accent: chosen.accent,
-    sections: [...config.sections]
-      .sort((a, b) => chosen.order.indexOf(a.type) - chosen.order.indexOf(b.type))
-      .map((section, position) => ({ ...section, position })),
-  };
-}
-
-type StorePreset = { name: string; config: StoreConfig };
-
-function downloadPresets(presets: StorePreset[]) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(presets.map(({ name, config }) => ({ name, config })), null, 2)], {
-      type: 'application/json',
-    }),
-  );
-  link.download = 'presets-jlshop.json';
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
 export function SettingsPage({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.saveConfig);
+  const setActivePreset = useShop((state) => state.setActivePreset);
   const overrides = useShop((state) => state.overrides);
-  const presets = useShop((state) => state.presets);
-  const savePreset = useShop((state) => state.savePreset);
-  const removePreset = useShop((state) => state.removePreset);
   const edits = useShop((state) => state.settingsDraft);
   const setEdits = useShop((state) => state.editSettings);
   const [previewIssues, setPreviewIssues] = useState({ light: 0, dark: 0 });
@@ -200,15 +142,18 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   } | null>(null);
   const [fixNote, setFixNote] = useState('');
   const [message, setMessage] = useState('');
+  // La notification se ferme seule.
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(''), 3000);
+    return () => clearTimeout(timer);
+  }, [message]);
   // Mode dont on règle les couleurs ; l'aperçu affiche le même.
   const [mode, setMode] = useState<Scheme>('light');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
   const [editingCollection, setEditingCollection] = useState('');
-  const [layout, setLayout] = useState(layouts[0].id);
-  const [previewLayout, setPreviewLayout] = useState<string | null>(null);
-  const [presetName, setPresetName] = useState('');
-  const [selectedPreset, setSelectedPreset] = useState('');
+  const [previewLayout, setPreviewLayout] = useState<Layout | null>(null);
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const autoDark = useMemo(() => autoDarkColors(draft), [draft]);
   const editing: Scheme = draft.darkModeEnabled ? mode : 'light';
@@ -338,6 +283,16 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
     setFixBackup(null);
     setFixNote('');
   }
+  /** Applique une palette d'un coup ; le preset donné devient le preset actif. */
+  function applyPalette(presetId: string, palette: Palette, text: string) {
+    setActivePreset(presetId);
+    save({ ...useShop.getState().config, ...palette });
+    setEdits((previous) =>
+      Object.fromEntries(Object.entries(previous).filter(([name]) => !(name in palette))),
+    );
+    setPreviewLayout(null);
+    setMessage(text);
+  }
   function toggleLink() {
     const current = useShop.getState().config;
     const linkColors = !current.linkColors;
@@ -369,20 +324,6 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       'sections',
       next.map((section, position) => ({ ...section, position })),
     );
-  }
-  async function importPresets(file: File) {
-    try {
-      const entries: unknown = JSON.parse(await file.text());
-      if (!Array.isArray(entries) || !entries.length) throw new Error('vide');
-      for (const { name, config: saved } of entries as StorePreset[]) {
-        // Un preset déjà présent n'est pas ajouté une seconde fois.
-        if (!useShop.getState().presets.some((preset) => preset.name === name.trim()))
-          savePreset(name, saved);
-      }
-      setMessage('Presets importés.');
-    } catch {
-      setMessage('Ce fichier ne contient pas de presets valides.');
-    }
   }
   function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -444,91 +385,20 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       </Heading>
       <div className="settings-layout">
         <form ref={form} className="stack" onSubmit={saveSettings}>
-          <article className="panel stack cms-presets">
-            <h2>Dispositions et presets</h2>
-            <p className="muted">Choisis une base pour l’ordre des sections et les couleurs, ou retrouve tes réglages sauvegardés.</p>
-            <label>
-              Disposition de départ
-              <select value={layout} onChange={(event) => {
-                setLayout(event.target.value);
-                setPreviewLayout(event.target.value);
-                setMessage('');
-              }}>
-                {layouts.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
-              </select>
-            </label>
-            {previewLayout && <p className="muted">Aperçu temporaire : cliquez sur « Appliquer la disposition » pour conserver ce choix dans le brouillon.</p>}
-            <button type="button" className="button outline" onClick={() => {
+          <PresetsPanel
+            draft={draft}
+            onPreviewLayout={(layout) => {
+              setPreviewLayout(layout);
+              setMessage('');
+            }}
+            onApplyLayout={(layout) => {
               setEdits((previous) => ({ ...previous, ...layoutChanges(draft, layout) }));
               setPreviewLayout(null);
               setMessage('Disposition appliquée à l’aperçu. Enregistre pour publier dans la maquette.');
-            }}>Appliquer la disposition</button>
-            <label>
-              Nom du preset
-              <input value={presetName} maxLength={60} placeholder="Ex. Collection été" onChange={(event) => setPresetName(event.target.value)} />
-            </label>
-            <button type="button" className="button outline" onClick={() => {
-              if (!presetName.trim()) {
-                setMessage('Saisis un nom pour le preset.');
-                return;
-              }
-              try {
-                savePreset(presetName, draft);
-                setPresetName('');
-                setMessage('Preset enregistré sur cet appareil.');
-              } catch {
-                setMessage('Vérifie les champs de la configuration avant d’enregistrer le preset.');
-              }
-            }}>Enregistrer ce preset</button>
-            <div className="admin-actions">
-              <button type="button" className="button outline" disabled={!presets.length} onClick={() => downloadPresets(presets)}>
-                Exporter les presets
-              </button>
-              <label className="button outline">
-                Importer des presets
-                <input
-                  type="file"
-                  accept="application/json,.json"
-                  className="visually-hidden"
-                  onChange={(event) => {
-                    const input = event.target;
-                    const file = input.files?.[0];
-                    if (file) void importPresets(file);
-                    input.value = '';
-                  }}
-                />
-              </label>
-            </div>
-            <p className="muted">
-              Les presets sont conservés dans ce navigateur. Exporte-les pour les
-              retrouver sur un autre appareil ou une autre adresse du site.
-            </p>
-            {presets.length > 0 && (
-              <>
-                <label>
-                  Preset enregistré
-                  <select value={selectedPreset} onChange={(event) => setSelectedPreset(event.target.value)}>
-                    <option value="">Choisir un preset</option>
-                    {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
-                  </select>
-                </label>
-                <div className="admin-actions">
-                  <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
-                    const preset = presets.find((entry) => entry.id === selectedPreset);
-                    if (!preset) return;
-                    setEdits(() => structuredClone(preset.config));
-                    setPreviewLayout(null);
-                    setMessage('Preset appliqué à l’aperçu. Enregistre pour publier dans la maquette.');
-                  }}>Appliquer le preset</button>
-                  <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
-                    removePreset(selectedPreset);
-                    setSelectedPreset('');
-                    setMessage('Preset supprimé.');
-                  }}>Supprimer le preset</button>
-                </div>
-              </>
-            )}
-          </article>
+            }}
+            onApplyPalette={applyPalette}
+            notify={setMessage}
+          />
           <article className="panel stack cms-identity">
             <h2>Identité visuelle</h2>
             <label>
@@ -1194,6 +1064,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 </button>
               )}
               <button type="button" className="button outline" aria-label="Réinitialiser la configuration" onClick={() => {
+                // Le preset actif garde ses couleurs.
+                setActivePreset('');
                 save(defaultConfig);
                 setEdits(() => ({}));
                 setPreviewLayout(null);

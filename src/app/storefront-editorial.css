@@ -193,12 +193,13 @@
   padding-left: clamp(25px, 5vw, 72px);
 }
 
+/* Le fond des photos reprend la teinte d'accent du style choisi. */
 .storefront .hero-visual {
-  background: #e8ecf4;
+  background: color-mix(in srgb, var(--accent) 8%, #f1f2f5);
 }
 
 .storefront .hero-visual-text {
-  color: #d6deed;
+  color: color-mix(in srgb, var(--accent) 18%, #eceef2);
 }
 
 @media (min-width: 761px) {
