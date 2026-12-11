@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { euros } from '@/commerce/data';
-import { previousPriceFor, savingLabel, type DiscountKind } from '@/commerce/discount';
+import { applyDiscount, savingLabel, type DiscountKind } from '@/commerce/discount';
 
 const toNumber = (value: string) => Number(value.replace(',', '.')) || 0;
 
@@ -23,23 +23,24 @@ export function PriceFields({
   count: number;
   onApplyAll: (kind: DiscountKind, value: number) => void;
 }) {
-  const [price, setPrice] = useState(String(savedPrice));
-  /** Valeur à saisir pour retrouver un prix barré donné. */
-  const valueFor = (base: number, was: number, unit: DiscountKind) =>
-    was > base
+  const reduced = previousPrice && previousPrice > savedPrice ? previousPrice : 0;
+  const [price, setPrice] = useState(String(reduced || savedPrice));
+  /** Valeur à saisir pour passer du prix de départ au prix payé. */
+  const valueFor = (base: number, paid: number, unit: DiscountKind) =>
+    base > paid
       ? String(
           unit === 'amount'
-            ? Math.round((was - base) * 100) / 100
-            : Math.round((1 - base / was) * 1000) / 10,
+            ? Math.round((base - paid) * 100) / 100
+            : Math.round((1 - paid / base) * 10000) / 100,
         )
       : '';
   const [kind, setKind] = useState<DiscountKind>(discountKind ?? 'amount');
   const [value, setValue] = useState(() =>
-    valueFor(savedPrice, previousPrice ?? 0, discountKind ?? 'amount'),
+    valueFor(reduced, savedPrice, discountKind ?? 'amount'),
   );
   const [confirming, setConfirming] = useState(false);
-  const current = toNumber(price);
-  const previous = previousPriceFor(current, kind, toNumber(value));
+  const base = toNumber(price);
+  const result = applyDiscount(base, kind, toNumber(value));
   return (
     <>
       <label>
@@ -64,7 +65,7 @@ export function PriceFields({
               type="number"
               step=".01"
               min="0"
-              max={kind === 'percent' ? 95 : undefined}
+              max={kind === 'percent' ? 95 : Math.max(0, Math.round((base - 0.01) * 100) / 100)}
               value={value}
               placeholder="Aucune"
               onChange={(event) => {
@@ -81,7 +82,7 @@ export function PriceFields({
               onChange={(event) => {
                 const next = event.target.value as DiscountKind;
                 // La réduction reste la même, seule son écriture change.
-                setValue(valueFor(current, previous, next));
+                setValue(valueFor(base, result.price, next));
                 setKind(next);
                 setConfirming(false);
               }}
@@ -92,10 +93,10 @@ export function PriceFields({
           </label>
         </div>
         <p className="discount-preview" aria-live="polite">
-          {previous ? (
+          {result.previousPrice ? (
             <>
-              <strong>{euros(current)}</strong> <del>{euros(previous)}</del>{' '}
-              <span>{savingLabel(current, previous, kind)}</span>
+              Prix payé : <strong>{euros(result.price)}</strong> <del>{euros(base)}</del>{' '}
+              <span>{savingLabel(result.price, base, kind)}</span>
             </>
           ) : (
             'Aucune réduction : seul le prix est affiché.'
@@ -121,7 +122,7 @@ export function PriceFields({
         >
           {confirming
             ? `Confirmer pour ${count} produit(s)`
-            : previous
+            : result.previousPrice
               ? `Appliquer aux ${count} produits affichés`
               : `Retirer des ${count} produits affichés`}
         </button>

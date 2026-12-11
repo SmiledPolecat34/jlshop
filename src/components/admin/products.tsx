@@ -9,7 +9,7 @@ import { Download } from 'lucide-react';
 import { downloadCsv } from '@/commerce/csv';
 import { FilterChips, Heading } from './heading';
 import { PriceFields } from './price-fields';
-import { previousPriceFor, type DiscountKind } from '@/commerce/discount';
+import { applyDiscount, type DiscountKind } from '@/commerce/discount';
 import type { StoreConfig } from '@/commerce/config';
 import { normalizeSearch } from '@/commerce/catalog-query';
 
@@ -36,7 +36,10 @@ export function Products({ config }: { config: StoreConfig }) {
       Object.fromEntries(
         filtered.map((item) => [
           item.id,
-          { previousPrice: previousPriceFor(item.price, kind, value), discountKind: kind },
+          {
+            ...applyDiscount(item.previousPrice ?? item.price, kind, value),
+            discountKind: kind,
+          },
         ]),
       ),
     );
@@ -131,17 +134,13 @@ export function Products({ config }: { config: StoreConfig }) {
             const data = new FormData(event.currentTarget);
             const name = String(data.get('name')).trim();
             if (!name) return;
-            const price = Number(String(data.get('price')).replace(',', '.'));
+            const kind = data.get('discountKind') === 'percent' ? 'percent' : 'amount';
+            const decimal = (field: string) => Number(String(data.get(field)).replace(',', '.'));
             save({
               [selected]: {
                 name,
-                price,
-                discountKind: data.get('discountKind') === 'percent' ? 'percent' : 'amount',
-                previousPrice: previousPriceFor(
-                  price,
-                  data.get('discountKind') === 'percent' ? 'percent' : 'amount',
-                  Number(String(data.get('discount')).replace(',', '.')),
-                ),
+                ...applyDiscount(decimal('price'), kind, decimal('discount')),
+                discountKind: kind,
                 soldOut: data.get('soldOut') === 'on',
                 ...(config.features.suppliers
                   ? { supplier: String(data.get('supplier') ?? '') }

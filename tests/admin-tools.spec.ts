@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { toCsv } from '../src/commerce/csv';
+import { applyDiscount } from '../src/commerce/discount';
 
 test('l’export tableur neutralise les formules et garde la virgule décimale', () => {
   expect(toCsv([['=2+2', 'Léa "L"', 30.99]])).toBe('"\'=2+2";"Léa ""L""";"30,99"');
@@ -81,7 +82,8 @@ test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ pa
   }).toPass();
   await page.goto('/produit/psg-domicile');
   await expect(page.locator('.price-saving')).toHaveText(/10,00/);
-  await expect(page.locator('.product-price-panel del')).toHaveText(/40,99/);
+  await expect(page.locator('.price-main')).toContainText('80');
+  await expect(page.locator('.product-price-panel del')).toHaveText(/90,99/);
 
   await page.goto('/admin/produits');
   await expect(discount).toHaveValue('10');
@@ -91,7 +93,7 @@ test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ pa
     await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
   }).toPass();
   await page.goto('/produit/psg-domicile');
-  await expect(page.locator('.price-main')).toContainText('30');
+  await expect(page.locator('.price-main')).toContainText('90');
   await expect(page.locator('.product-price-panel del')).toHaveCount(0);
 });
 
@@ -107,4 +109,10 @@ test('la fiche produit affiche la réduction dans l’unité choisie', async ({ 
   await expect(unit).toHaveValue('percent');
   await page.goto('/produit/psg-domicile');
   await expect(page.locator('.price-saving')).toHaveText(/^−\d+ %$/);
+});
+
+test('la réduction se déduit du prix saisi', () => {
+  expect(applyDiscount(30.99, 'percent', 75)).toEqual({ price: 7.75, previousPrice: 30.99 });
+  expect(applyDiscount(90.99, 'amount', 60)).toEqual({ price: 30.99, previousPrice: 90.99 });
+  expect(applyDiscount(30.99, 'amount', 0)).toEqual({ price: 30.99, previousPrice: 0 });
 });
