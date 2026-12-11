@@ -56,13 +56,7 @@ export const emptyFlockDraft: FlockDraft = {
   underNumberText: '',
 };
 
-export type CmsLogKind = 'enabled' | 'disabled' | 'request' | 'manifest' | 'settings';
-export type CmsLogEntry = { id: string; at: string; kind: CmsLogKind; note: string };
-
 type State = {
-  /** Retours de l'espace agence : activations, demandes du client, exports. */
-  cmsLog: CmsLogEntry[];
-  logCms: (kind: CmsLogKind, note: string) => void;
   chats: ChatThread[];
   /** Conversation du visiteur courant (côté boutique). */
   chatThread: string | null;
@@ -103,6 +97,11 @@ type State = {
   updateOrders: (ids: string[], update: (order: Order) => Order) => void;
   updateProducts: (changes: State['overrides']) => void;
   saveConfig: (config: StoreConfig) => void;
+  /** Réglages modifiés mais pas encore enregistrés : survivent au rechargement. */
+  settingsDraft: Partial<StoreConfig>;
+  editSettings: (
+    update: (draft: Partial<StoreConfig>) => Partial<StoreConfig>,
+  ) => void;
   saveSupplier: (
     id: string | undefined,
     input: SupplierInput,
@@ -226,19 +225,6 @@ export const useShop = create<State>()(
       overrides: {},
       suppliers,
       config: defaultConfig,
-      cmsLog: [],
-      logCms: (kind, note) =>
-        set((state) => ({
-          cmsLog: [
-            {
-              id: 'cms-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-              at: new Date().toISOString(),
-              kind,
-              note,
-            },
-            ...state.cmsLog,
-          ].slice(0, 50),
-        })),
       accounts: [],
       session: null,
       register: (account) => {
@@ -344,6 +330,9 @@ export const useShop = create<State>()(
           },
         })),
       saveConfig: (config) => set({ config: configuration.validate(config) }),
+      settingsDraft: {},
+      editSettings: (update) =>
+        set(({ settingsDraft }) => ({ settingsDraft: update(settingsDraft) })),
       saveSupplier: (id, input, productIds) =>
         set((state) => {
           const next = mockSuppliers.save(state.suppliers, id, input);

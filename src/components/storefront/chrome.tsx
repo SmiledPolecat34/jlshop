@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -337,6 +338,29 @@ export function Header({
     };
   }, [previewWindow]);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const leagueNav = useRef<HTMLElement>(null);
+  // Panneaux des championnats : décalés vers la gauche quand ils dépasseraient à
+  // droite. Même masqués, ils créeraient sinon un défilement horizontal.
+  useLayoutEffect(() => {
+    const nav = leagueNav.current;
+    if (!nav) return;
+    const root = nav.ownerDocument.documentElement;
+    const panels = [...nav.querySelectorAll<HTMLElement>('.league-panel')];
+    const fit = () => {
+      for (const panel of panels) {
+        const left = panel.parentElement!.getBoundingClientRect().left - 6;
+        const over = left + panel.offsetWidth - (root.clientWidth - 12);
+        panel.style.setProperty(
+          '--panel-shift',
+          -Math.max(0, Math.ceil(over)) + 'px',
+        );
+      }
+    };
+    const observer = new ResizeObserver(fit);
+    for (const element of [root, nav, ...panels]) observer.observe(element);
+    fit();
+    return () => observer.disconnect();
+  });
   const query = useNavigation().search;
   const faqAvailable = config.sections.some(
     (section) => section.type === 'faq' && section.enabled,
@@ -692,7 +716,11 @@ export function Header({
       {(path === '' || path === 'catalogue') &&
         config.features.leagueNav &&
         !!config.quickNavigation.length && (
-          <nav className="league-nav wrap" aria-label={subNav.label}>
+          <nav
+            ref={leagueNav}
+            className="league-nav wrap"
+            aria-label={subNav.label}
+          >
             {subNav.entries.map((entry) => (
               <div className="league-item" key={entry.href}>
                 <Link

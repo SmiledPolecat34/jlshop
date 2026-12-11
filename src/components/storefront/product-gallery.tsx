@@ -7,6 +7,7 @@ import type { Product } from '@/commerce/data';
 import type { FlockSize } from '@/commerce/flocking';
 import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
+import { backPhotoIndex, backPrinting } from '@/commerce/back-printing';
 import { ProductImage, resized } from '../shared';
 import { FavoriteButton } from './catalog';
 import { FlockOverlay } from './flock-preview';
@@ -57,17 +58,19 @@ export function ProductGallery({
       ? [product.image]
       : [];
   const visible = preview ?? selected;
+  const back = backPhotoIndex(photos);
   const [seenToken, setSeenToken] = useState<number | null>(null);
   if (flock && flock.token !== seenToken) {
     setSeenToken(flock.token);
-    if (photos.length > 1) {
-      setSelected(1);
+    if (back >= 0) {
+      setSelected(back);
       setPreview(null);
       setZoomed(false);
       setPan(center);
     }
   }
-  const flockShown = !!flock && photos.length > 1 && visible === 1;
+  const place = backPrinting(photos[visible] ?? '');
+  const flockShown = !!flock && !!place;
 
   function showPhoto(target: number) {
     setSelected((target + photos.length) % photos.length);
@@ -157,7 +160,7 @@ export function ProductGallery({
             />
             {flock && flockShown && (
               <FlockOverlay
-                src={photos[1]}
+                src={photos[visible]}
                 name={flock.name}
                 number={flock.number}
                 size={flock.size}
@@ -244,6 +247,15 @@ export function ProductGallery({
       {flockShown && (
         <p className="photo-note">
           Aperçu indicatif du flocage sur la photo du dos.
+          {place.hasWordmark &&
+            flock.name &&
+            ' L’inscription déjà présente masque le nom ; il sera bien floqué.'}
+        </p>
+      )}
+      {flock && back < 0 && (
+        <p className="photo-note">
+          Pas d’aperçu du flocage sur les photos de ce modèle ; il sera bien
+          ajouté à ta commande.
         </p>
       )}
       {product.imageIllustrative && (

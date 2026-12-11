@@ -22,7 +22,6 @@ test('l’administration reste claire et pilote le mode sombre', async ({ page }
   await page
     .getByLabel('Afficher le bouton lune / soleil dans l’en-tête')
     .uncheck();
-  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await page.goto('/');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
   await expect(
@@ -33,7 +32,6 @@ test('l’administration reste claire et pilote le mode sombre', async ({ page }
 test('le thème par défaut « sombre » s’applique sans choix du visiteur', async ({ page }) => {
   await page.goto('/admin/settings/storefront');
   await page.getByLabel('Thème à la première visite').selectOption('dark');
-  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

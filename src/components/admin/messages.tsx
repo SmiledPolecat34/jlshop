@@ -6,11 +6,10 @@ import { useShop } from '@/commerce/store';
 import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { quickReplies } from '@/commerce/chat';
-import { ChatTime, useChatSync, useShopHydrated } from '../storefront/chat';
+import { ChatTime, useShopHydrated } from '../storefront/chat';
 import { Heading } from './heading';
 
 export function Messages({ config }: { config: StoreConfig }) {
-  useChatSync();
   const hydrated = useShopHydrated();
   const chats = useShop((state) => state.chats);
   const orders = useShop((state) => state.orders);

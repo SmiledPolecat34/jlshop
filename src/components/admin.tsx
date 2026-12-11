@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Home as HomeIcon,
   Images,
-  KeyRound,
   LayoutDashboard,
   Menu,
   MessageSquare,
@@ -19,7 +18,6 @@ import {
 } from 'lucide-react';
 import { useShop } from '@/commerce/store';
 import { defaultConfig } from '@/commerce/config';
-import { adminModules } from '@/commerce/cms-manifest';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { Logo, useLocalShop } from './shared';
 import { Dashboard } from './admin/dashboard';
@@ -31,7 +29,6 @@ import { CatalogAssistant } from './admin/catalog-assistant';
 import { SettingsPage } from './admin/settings';
 import { Messages } from './admin/messages';
 import { Stats } from './admin/stats';
-import { CmsAccess, CmsLocked } from './admin/cms-access';
 import { LockButton } from '../components/lock-button';
 
 const links = [
@@ -44,7 +41,6 @@ const links = [
   ['/admin/messages', 'Messages', MessageSquare, 'adminMessages'],
   ['/admin/catalog-assistant', 'Assistant catalogue', Images, 'adminAssistant'],
   ['/admin/settings/storefront', 'Configuration boutique', Settings, 'adminSettings'],
-  ['/admin/acces-cms', 'Accès CMS', KeyRound, 'adminCms'],
   ['/', 'Voir la boutique', HomeIcon, 'adminStore'],
 ] as const;
 
@@ -65,13 +61,7 @@ export function Admin({ path }: { path: string }) {
     'admin/messages': <Messages config={config} />,
     'admin/catalog-assistant': <CatalogAssistant config={config} />,
     'admin/settings/storefront': <SettingsPage config={config} />,
-    'admin/acces-cms': <CmsAccess config={config} />,
   };
-  // L'agence peut couper le CMS : seule la page d'accès reste ouverte.
-  const locked = !config.cms.clientAccess && path !== 'admin/acces-cms';
-  const modules = adminModules(config);
-  const excluded = modules.some((module) => module.path === path && !module.enabled);
-  const included = (href: string) => !modules.some((module) => '/' + module.path === href && !module.enabled);
   return (
     <div className="admin">
       <aside className="admin-sidebar" onKeyDown={(event) => {
@@ -96,9 +86,7 @@ export function Admin({ path }: { path: string }) {
           </button>
         </div>
         <nav id="admin-navigation" aria-label={accessibleLabel(config, 'adminNavigation')} data-open={menuOpen}>
-          {links
-            .filter(([href]) => included(href))
-            .map(([href, label, Icon, ariaKey]) => (
+          {links.map(([href, label, Icon, ariaKey]) => (
               <Link
                 key={href}
                 href={href}
@@ -119,13 +107,7 @@ export function Admin({ path }: { path: string }) {
         </nav>
       </aside>
       <main className="admin-main" data-admin-page={path}>
-        <div className="admin-page">{locked ? <CmsLocked /> : excluded ? (
-          <section className="panel stack">
-            <h1>Page non incluse dans le CMS</h1>
-            <p>Cette page a été désactivée dans les accès du client.</p>
-            <Link href="/admin/acces-cms" className="button outline">Gérer les pages du CMS</Link>
-          </section>
-        ) : pages[path]}</div>
+        <div className="admin-page">{pages[path]}</div>
         <footer className="admin-footer">
           <span className="admin-credit">
             <i aria-hidden="true" />
@@ -136,9 +118,9 @@ export function Admin({ path }: { path: string }) {
           </span>
           <nav aria-label="Liens utiles">
             <Link href="/">Voir la boutique</Link>
-            {included('/admin/messages') && <Link href="/admin/messages">Messages</Link>}
-            {included('/admin/stats') && <Link href="/admin/stats">Statistiques</Link>}
-            {included('/admin/settings/storefront') && <Link href="/admin/settings/storefront">Configuration</Link>}
+            <Link href="/admin/messages">Messages</Link>
+            <Link href="/admin/stats">Statistiques</Link>
+            <Link href="/admin/settings/storefront">Configuration</Link>
             <LockButton />
           </nav>
           <span>

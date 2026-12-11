@@ -214,7 +214,21 @@ function ClearLocalData() {
             className="button dark"
             onClick={() => {
               try {
-                localStorage.removeItem('jlshop-demo-v1');
+                // Les réglages de la boutique (couleurs, presets) sont conservés.
+                const saved = JSON.parse(
+                  localStorage.getItem('jlshop-demo-v1') ?? 'null',
+                );
+                if (saved?.state)
+                  localStorage.setItem(
+                    'jlshop-demo-v1',
+                    JSON.stringify({
+                      version: saved.version,
+                      state: {
+                        config: saved.state.config,
+                        presets: saved.state.presets,
+                      },
+                    }),
+                  );
               } catch {
                 /* Stockage indisponible : rien à effacer. */
               }

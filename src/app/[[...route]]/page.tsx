@@ -36,7 +36,6 @@ const adminPages = [
   'admin/messages',
   'admin/stats',
   'admin/settings/storefront',
-  'admin/acces-cms',
 ];
 
 // Toutes les pages sont connues d'avance : elles sont générées au build.

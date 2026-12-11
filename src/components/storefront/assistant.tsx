@@ -70,8 +70,8 @@ export function Assistant({
     if (open) input.current?.focus({ preventScroll: true });
   }, [open]);
   // Arrivé au pied de page, le bouton se bloque entre le bandeau « Une
-  // question ? » et le bouton OK de la newsletter, à égale distance des deux,
-  // au lieu de recouvrir les mentions du bas de page.
+  // question ? » et ce qui se trouve dessous (titre de la newsletter, liens),
+  // au lieu de recouvrir les textes du bas de page.
   useEffect(() => {
     const button = launcher.current;
     const view = button?.ownerDocument.defaultView;
@@ -80,18 +80,23 @@ export function Assistant({
     let frame = 0;
     const update = () => {
       frame = 0;
-      const ok = doc.querySelector('.footer-news button');
-      if (!ok) return setLift(0);
+      const own = button.getBoundingClientRect();
+      // Haut du premier bloc du pied de page situé sous le bouton.
+      const tops = [...doc.querySelectorAll('.footer-grid > *')]
+        .map((block) => block.getBoundingClientRect())
+        .filter((box) => box.right > own.left && box.left < own.right)
+        .map((box) => box.top);
+      if (!tops.length) return setLift(0);
       const band = doc.querySelector('.footer-reassure');
       const height = button.offsetHeight;
       const viewport = view.innerHeight;
-      const okTop = ok.getBoundingClientRect().top;
+      const belowTop = Math.min(...tops);
       const bandBottom = band ? band.getBoundingClientRect().bottom : -Infinity;
-      const space = okTop - bandBottom;
-      // Distances égales au-dessus (bandeau) et au-dessous (OK) quand la place le permet.
+      const space = belowTop - bandBottom;
+      // Distances égales au-dessus et au-dessous quand la place le permet.
       const gap = space > height + 8 ? (space - height) / 2 : 4;
       const natural = viewport - 18;
-      const target = okTop - gap;
+      const target = belowTop - gap;
       const next = natural > target ? natural - target : 0;
       setLift(Math.round(Math.min(next, viewport - height - 24)));
     };

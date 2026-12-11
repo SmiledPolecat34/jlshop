@@ -1,45 +1,82 @@
-/** Repères relatifs à la photo entière (0–1), indépendants du zoom et de l’écran.
- * Associer les réglages à la photo évite de les appliquer à une image remplacée.
- * Déclarer printedNumber pour une photo avec numéro, printedName pour un nom.
+import { backPhotos } from './back-printing-data';
+
+/**
+ * Zone de flocage d'une photo de dos, en pixels de la photo : indépendante du
+ * zoom et de l'écran. Les repères sont associés à la photo (et non au produit)
+ * pour ne jamais les appliquer à une image remplacée.
+ *
+ * Seules les photos d'un dos vierge ont des repères. Les vues de face, les
+ * maillots déjà floqués (y compris les montages avant / arrière) et toute photo
+ * inconnue n'en ont pas : aucun aperçu n'y est dessiné. Une nouvelle photo de
+ * dos doit donc être ajoutée à `back-printing-data.ts`.
  */
 export type BackPrinting = {
-  printedName?: boolean;
-  printedNumber?: boolean;
+  width: number;
+  height: number;
+  /** Centre horizontal du dos (le torse, sans les manches ni le short). */
   x: number;
-  nameY: number;
-  numberY: number;
-  belowY: number;
-  textSize: number;
-  numberSize: number;
-  textWidth: number;
+  top: number;
+  bottom: number;
+  torso: number;
+  /** Fond foncé : le flocage est dessiné en blanc. */
+  dark: boolean;
+  /** Une inscription occupe déjà la place du nom : seul le reste est simulé. */
+  hasWordmark: boolean;
 };
 
-export const backPrintingByPhoto: Record<string, BackPrinting> = {
-  // Entraînement : le mot FRANCE est déjà présent, le short reste hors du calque.
-  '/images/wix-catalog/c2f3862cddb043a2183b32d9.webp': {
-    printedName: true,
-    x: 0.335, nameY: 0.15, numberY: 0.34, belowY: 0.49,
-    textSize: 0.038, numberSize: 0.23, textWidth: 0.3,
-  },
-  '/images/wix-catalog/eb4ead6e8d62e95214157923.webp': {
-    x: 0.5, nameY: 0.235, numberY: 0.405, belowY: 0.55,
-    textSize: 0.045, numberSize: 0.27, textWidth: 0.38,
-  },
-  '/images/wix-catalog/4f4d8201d509ee9e98d77a73.webp': {
-    x: 0.34, nameY: 0.345, numberY: 0.48, belowY: 0.60,
-    textSize: 0.032, numberSize: 0.19, textWidth: 0.26,
-  },
-  '/images/wix-catalog/3aea9e5602f061bf1924a29a.webp': {
-    x: 0.5, nameY: 0.30, numberY: 0.46, belowY: 0.60,
-    textSize: 0.042, numberSize: 0.25, textWidth: 0.36,
-  },
-  '/images/wix-catalog/b890125850e61feab7104a74.webp': {
-    x: 0.5, nameY: 0.31, numberY: 0.46, belowY: 0.59,
-    textSize: 0.036, numberSize: 0.22, textWidth: 0.31,
-  },
-  '/images/wix-catalog/f9e7e7ab41596a9c6748fefb.webp': {
-    printedName: true,
-    x: 0.5, nameY: 0.23, numberY: 0.44, belowY: 0.59,
-    textSize: 0.042, numberSize: 0.26, textWidth: 0.38,
-  },
-};
+const photoId = /^\/images\/wix-catalog\/([0-9a-f]+)\.webp$/;
+
+export function backPrinting(src: string): BackPrinting | null {
+  const id = photoId.exec(src)?.[1];
+  const values = id ? backPhotos[id] : undefined;
+  if (!values) return null;
+  const [width, height, x, top, bottom, torso, flags] = values;
+  return {
+    width,
+    height,
+    x,
+    top,
+    bottom,
+    torso,
+    dark: (flags & 1) !== 0,
+    hasWordmark: (flags & 2) !== 0,
+  };
+}
+
+/** Première photo de la galerie sur laquelle le flocage peut être simulé. */
+export function backPhotoIndex(photos: readonly string[]) {
+  return photos.findIndex((photo) => backPrinting(photo));
+}
+
+type Layout = { name: string; number: string; below: string; scale: number };
+
+/** Tailles et positions des trois lignes du flocage sur une photo. */
+export function flockLayout(
+  place: BackPrinting,
+  { name, number, below, scale }: Layout,
+) {
+  const height = place.bottom - place.top;
+  const longest = Math.max(4, name.length, below.length);
+  // Le texte le plus long tient dans le dos, même en grande taille (× 1,2).
+  const textSize =
+    Math.min(height * 0.066, (place.torso * 0.92) / (longest * 0.62 * 1.2)) *
+    scale;
+  const numberSize =
+    Math.min(
+      height * 0.25,
+      (place.torso * 0.9) / Math.max(1.4, number.length * 0.55),
+    ) * scale;
+  // Même écart entre le bas du nom et le haut du numéro, puis entre le bas du
+  // numéro et le haut du texte (hauteur des majuscules ≈ 0,7 × la taille).
+  const gap = height * 0.045;
+  const nameY = place.top + height * 0.21;
+  // Sous une inscription déjà imprimée, le numéro descend pour ne pas la couvrir.
+  const numberY =
+    nameY +
+    (textSize * 0.7) / 2 +
+    gap +
+    (numberSize * 0.7) / 2 +
+    (place.hasWordmark ? height * 0.06 : 0);
+  const belowY = numberY + (numberSize * 0.7) / 2 + gap + (textSize * 0.7) / 2;
+  return { x: place.x, nameY, numberY, belowY, textSize, numberSize };
+}

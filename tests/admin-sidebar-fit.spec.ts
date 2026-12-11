@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 for (const height of [550, 600, 768, 900, 1080]) {
   test(`tous les liens du menu tiennent sans défilement à ${height} px de haut`, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height });
-    await page.goto('/admin/acces-cms');
+    await page.goto('/admin');
     const sidebar = page.locator('.admin-sidebar');
     await expect(sidebar.getByRole('link', { name: 'Voir la boutique', exact: true })).toBeVisible();
     const dimensions = await sidebar.evaluate((element) => ({
@@ -28,7 +28,7 @@ for (const height of [550, 600, 768, 900, 1080]) {
 
 test('un écran très bas utilise le menu compact', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 480 });
-  await page.goto('/admin/acces-cms');
+  await page.goto('/admin');
   const toggle = page.locator('.admin-menu-toggle');
   await expect(toggle).toBeVisible();
   await toggle.click();

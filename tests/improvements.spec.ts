@@ -368,7 +368,7 @@ test('le catalogue complet utilise des photos locales chargées', async ({
       (await cards.getByText('Photo indisponible', { exact: true }).count()),
   ).toBe(await cards.count());
   expect(
-    await cards.locator('img[src^="/images/wix-catalog/"]').count(),
+    await cards.locator('img[src*="wix-catalog"]').count(),
   ).toBeGreaterThan(0);
   const dimensions = await images.evaluateAll(async (elements) =>
     Promise.all(
@@ -389,7 +389,8 @@ test('le catalogue complet utilise des photos locales chargées', async ({
       ([width, height, src]) =>
         Number(width) > 0 &&
         Number(height) > 0 &&
-        String(src).startsWith('/images/'),
+        // Les cartes passent par l'optimiseur de Next : le chemin local est en paramètre.
+        decodeURIComponent(String(src)).includes('/images/'),
     ),
   ).toBe(true);
 });
@@ -428,7 +429,7 @@ test('la collection Nations affiche des drapeaux ronds et filtre les produits', 
   );
   await expect(page.locator('.product-card img').first()).toHaveAttribute(
     'src',
-    /^\/images\/(wix-catalog|jlshop)\//,
+    /images(\/|%2F)(wix-catalog|jlshop)(\/|%2F)/,
   );
   await page
     .locator('.country-teams')

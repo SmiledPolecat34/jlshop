@@ -26,29 +26,6 @@ test('les actions de configuration suivent les modifications et le zoom reste ce
   await expect(page.getByLabel('Nom de la boutique', { exact: true })).toHaveValue('Boutique test');
 });
 
-test('la sélection des pages CMS persiste, filtre le menu et bloque les liens directs', async ({ page }) => {
-  await page.goto('/admin/acces-cms');
-  const messages = page.getByRole('checkbox', { name: 'Messages', exact: true });
-  await expect(messages).toBeChecked();
-  await messages.uncheck();
-  await expect(page.locator('#admin-navigation').getByRole('link', { name: 'Messages', exact: true })).toHaveCount(0);
-  await page.reload();
-  await expect(messages).not.toBeChecked();
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Télécharger le manifeste' }).click();
-  const download = await downloadPromise;
-  const stream = (await download.createReadStream())!;
-  const chunks = [];
-  for await (const chunk of stream) chunks.push(chunk);
-  const manifest = JSON.parse(Buffer.concat(chunks).toString());
-  expect(manifest.adminPages.some((entry: { path: string }) => entry.path === '/admin/messages')).toBe(false);
-  await page.goto('/admin/messages');
-  await expect(page.getByRole('heading', { name: 'Page non incluse dans le CMS' })).toBeVisible();
-  await page.getByRole('link', { name: 'Gérer les pages du CMS' }).click();
-  await messages.check();
-  await expect(page.locator('#admin-navigation').getByRole('link', { name: 'Messages', exact: true })).toBeVisible();
-});
-
 test('le point vert pulse et respecte la réduction des animations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/chat');
@@ -86,11 +63,6 @@ for (const viewport of [
     }
     await panel.scrollIntoViewIfNeeded();
     await panel.screenshot({ path: `test-results/preview-${viewport.width}.png` });
-
-    await page.goto('/admin/acces-cms');
-    await expect(page.getByRole('heading', { name: 'Accès CMS', exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: `test-results/cms-${viewport.width}.png`, fullPage: true });
 
     await page.goto('/produit/psg-domicile');
     const image = page.locator('.detail-image');

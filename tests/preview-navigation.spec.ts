@@ -35,6 +35,9 @@ test('la correction automatique règle tous les contrastes, clair et sombre', as
 }) => {
   test.setTimeout(90_000);
   await page.goto('/admin/settings/storefront');
+  await expect(
+    page.frameLocator('iframe[title^="Aperçu"]').locator('.storefront'),
+  ).toBeAttached();
   // Un accent jaune vif : illisible en texte comme en fond de bouton.
   await page.getByLabel('Couleur d’accent', { exact: true }).first().fill('#ffd400');
   await expect(page.locator('.contrast-summary').first()).toContainText('Non conforme');

@@ -30,6 +30,7 @@ html[data-theme='dark'] video,
 html[data-theme='dark'] canvas,
 html[data-theme='dark'] iframe,
 html[data-theme='dark'] .brand-mark,
+html[data-theme='dark'] .flock-overlay,
 html[data-theme='dark'] [style*='background-image'] {
   filter: invert(1) hue-rotate(180deg);
 }

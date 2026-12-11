@@ -1250,8 +1250,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   paint-order: stroke;
-  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
-  stroke-width: 1px;
+  stroke-linejoin: round;
 }
 
 @media (min-width: 901px) and (max-height: 850px) {

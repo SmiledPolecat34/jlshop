@@ -1600,7 +1600,7 @@
   .shop-header .league-panel {
     position: absolute;
     top: calc(100% + 12px);
-    left: -6px;
+    left: calc(-6px + var(--panel-shift, 0px));
     z-index: 6;
     display: block;
     width: max-content;

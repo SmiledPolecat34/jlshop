@@ -102,6 +102,22 @@ const layouts: Array<{
   },
 ];
 
+/** Réglages enregistrés dès leur modification, sans passer par « Enregistrer ». */
+const savedAtOnce = [
+  'primary',
+  'accent',
+  'text',
+  'muted',
+  'onPrimary',
+  'onAccent',
+  'darkPalette',
+  'darkModeEnabled',
+  'darkModeDefault',
+  'assistantColor',
+  'assistantBubble',
+  'assistantBackground',
+] as const satisfies readonly (keyof StoreConfig)[];
+
 function layoutChanges(config: StoreConfig, id: string) {
   const chosen = layouts.find((entry) => entry.id === id)!;
   return {
@@ -119,7 +135,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const presets = useShop((state) => state.presets);
   const savePreset = useShop((state) => state.savePreset);
   const removePreset = useShop((state) => state.removePreset);
-  const [edits, setEdits] = useState<Partial<StoreConfig>>({});
+  const edits = useShop((state) => state.settingsDraft);
+  const setEdits = useShop((state) => state.editSettings);
   const [previewIssues, setPreviewIssues] = useState({ light: 0, dark: 0 });
   type Measure = () => Promise<{ light: ContrastPair[]; dark: ContrastPair[] }>;
   const measure = useRef<Measure | null>(null);
@@ -147,11 +164,24 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
     : draft, [draft, previewLayout]);
   const form = useRef<HTMLFormElement>(null);
   const dirty = Object.entries(edits).some(([key, value]) =>
-    key !== 'cms' && JSON.stringify(value) !== JSON.stringify(config[key as keyof StoreConfig]),
+    JSON.stringify(value) !== JSON.stringify(config[key as keyof StoreConfig]),
+  );
+  const customColors = savedAtOnce.some(
+    (key) => JSON.stringify(config[key]) !== JSON.stringify(defaultConfig[key]),
   );
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
     if (key === 'primary' || key === 'accent' || key === 'sections') setPreviewLayout(null);
+    // Couleurs et thème : enregistrés tout de suite, rien à perdre si la page se
+    // recharge ou si le site se verrouille.
+    if ((savedAtOnce as readonly string[]).includes(key)) {
+      save({ ...useShop.getState().config, [key]: value });
+      setEdits((previous) =>
+        Object.fromEntries(Object.entries(previous).filter(([name]) => name !== key)),
+      );
+      setMessage('Couleurs et thème enregistrés.');
+      return;
+    }
     setEdits((previous) => ({ ...previous, [key]: value }));
     setMessage('');
   }
@@ -249,9 +279,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      // L'accès CMS est géré à part : un brouillon ou un preset ne doit pas l'écraser.
-      save({ ...draft, cms: useShop.getState().config.cms });
-      setEdits({});
+      save(draft);
+      setEdits(() => ({}));
       setPreviewLayout(null);
       setMessage('Configuration enregistrée.');
     } catch {
@@ -356,7 +385,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                   <button type="button" className="button outline" disabled={!selectedPreset} onClick={() => {
                     const preset = presets.find((entry) => entry.id === selectedPreset);
                     if (!preset) return;
-                    setEdits(structuredClone(preset.config));
+                    setEdits(() => structuredClone(preset.config));
                     setPreviewLayout(null);
                     setMessage('Preset appliqué à l’aperçu. Enregistre pour publier dans la maquette.');
                   }}>Appliquer le preset</button>
@@ -991,14 +1020,16 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
           items={items}
           onIssues={setPreviewIssues}
           onMeasure={onMeasure}
-          actions={dirty ? (
+          actions={dirty || customColors ? (
             <>
-              <button type="button" className="button dark" aria-label="Enregistrer la configuration" onClick={() => form.current?.requestSubmit()}>
-                Enregistrer
-              </button>
+              {dirty && (
+                <button type="button" className="button dark" aria-label="Enregistrer la configuration" onClick={() => form.current?.requestSubmit()}>
+                  Enregistrer
+                </button>
+              )}
               <button type="button" className="button outline" aria-label="Réinitialiser la configuration" onClick={() => {
-                save({ ...defaultConfig, cms: useShop.getState().config.cms });
-                setEdits({});
+                save(defaultConfig);
+                setEdits(() => ({}));
                 setPreviewLayout(null);
                 setMessage('Configuration réinitialisée.');
               }}>

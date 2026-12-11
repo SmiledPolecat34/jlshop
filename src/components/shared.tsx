@@ -12,6 +12,13 @@ import { darkVars } from '@/commerce/dark-palette';
 export function useLocalShop() {
   useEffect(() => {
     if (!useShop.persist.hasHydrated()) void useShop.persist.rehydrate();
+    // Un autre onglet a écrit : on relit avant d'écrire, sinon un onglet resté
+    // ouvert réenregistrerait ses anciennes couleurs par-dessus les nouvelles.
+    const sync = (event: StorageEvent) => {
+      if (event.key === 'jlshop-demo-v1') void useShop.persist.rehydrate();
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 }
 

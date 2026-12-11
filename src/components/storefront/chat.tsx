@@ -54,19 +54,7 @@ export function useShopHydrated() {
   );
 }
 
-/** Les conversations restent à jour quand l'admin répond dans un autre onglet. */
-export function useChatSync() {
-  useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (event.key === 'jlshop-demo-v1') void useShop.persist.rehydrate();
-    };
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, []);
-}
-
 export function ChatPage({ config }: { config: StoreConfig }) {
-  useChatSync();
   const account = useShop((state) =>
     state.accounts.find((item) => item.id === state.session),
   );
