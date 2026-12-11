@@ -109,6 +109,8 @@ export const paletteKeys = [
   'assistantColor',
   'assistantBubble',
   'assistantBackground',
+  'darkModeEnabled',
+  'darkModeDefault',
 ] as const satisfies readonly (keyof StoreConfig)[];
 
 export type Palette = Pick<StoreConfig, (typeof paletteKeys)[number]>;
@@ -135,6 +137,8 @@ export const stylePalette = (style: ColorStyle): Palette => ({
   assistantColor: '',
   assistantBubble: '',
   assistantBackground: '',
+  darkModeEnabled: true,
+  darkModeDefault: 'system',
 });
 
 export type Preset = { id: string; name: string; config: StoreConfig };

@@ -551,6 +551,148 @@
   cursor: not-allowed;
 }
 
+/* Outils du quotidien : filtres rapides et actions groupées. */
+.dash-hero .dash-button:not(.is-main) {
+  background: transparent;
+}
+.dash-hero button.dash-button {
+  cursor: pointer;
+}
+.admin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dfe5ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #283e91;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-chips button b {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #eef0f5;
+  color: #101a32;
+  font-size: 0.72rem;
+}
+.admin-chips button[aria-pressed='true'] {
+  border-color: #101a32;
+  background: #101a32;
+  color: #fff;
+}
+.admin-chips button[aria-pressed='true'] b {
+  background: #fff;
+}
+.admin-bulk {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #b7c6e0;
+  border-radius: 14px;
+  background: #f3f6fc;
+}
+.admin-queue {
+  display: grid;
+  gap: 6px;
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.admin-queue li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border: 1px solid #e6ecf2;
+  border-radius: 11px;
+  background: #fbfcfe;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.sold-out-tag {
+  color: #a32d2d;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+/* Configuration : un onglet par famille de réglages. */
+.settings-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  background: #e8ecf3;
+}
+.settings-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #283e91;
+  font-weight: 750;
+  cursor: pointer;
+}
+.settings-tabs button[aria-pressed='true'] {
+  background: #101a32;
+  color: #fff;
+}
+.settings-tabs button:focus-visible {
+  outline: 2px solid #327aa7;
+  outline-offset: 2px;
+}
+.settings-layout .settings-tab[hidden] {
+  display: none;
+}
+
+/* Sélection de plusieurs palettes. */
+.palette-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.palette-card input[type='checkbox'] {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+.palette-card button small {
+  padding-right: 26px;
+}
+.palette-actions {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #b7c6e0;
+  border-radius: 14px;
+  background: #f3f6fc;
+}
+
 /* Un seul bloc de couleurs : choix du mode dont on règle les valeurs. */
 .mode-switch {
   display: grid;

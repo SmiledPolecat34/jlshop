@@ -14,6 +14,7 @@ import {
 import { catalog, useShop } from '@/commerce/store';
 import { euros, total, type OrderStatus } from '@/commerce/data';
 import { dashboardSummary } from '@/commerce/dashboard';
+import { Heading } from './heading';
 
 const statusTone: Record<OrderStatus, string> = {
   'À transmettre': 'todo',
@@ -72,22 +73,24 @@ export function Dashboard() {
 
   return (
     <div className="dash">
-      <header className="dash-hero">
-        <div>
-          <p>Activité de la boutique de démonstration</p>
-          <h1>Tableau de bord</h1>
-        </div>
-        <div className="dash-actions">
-          <Link className="dash-button is-main" href="/admin/commandes">
-            <ClipboardList size={17} aria-hidden="true" />
-            Gérer les commandes
-          </Link>
-          <Link className="dash-button" href="/">
-            <Store size={17} aria-hidden="true" />
-            Ouvrir la boutique
-          </Link>
-        </div>
-      </header>
+      <Heading
+        title="Tableau de bord"
+        eyebrow="Vue d’ensemble"
+        actions={
+          <>
+            <Link className="dash-button is-main" href="/admin/commandes">
+              <ClipboardList size={17} aria-hidden="true" />
+              Gérer les commandes
+            </Link>
+            <Link className="dash-button" href="/">
+              <Store size={17} aria-hidden="true" />
+              Ouvrir la boutique
+            </Link>
+          </>
+        }
+      >
+        Activité de la boutique de démonstration
+      </Heading>
 
       <ul className="dash-indicators" aria-label="Indicateurs">
         {indicators.map(({ label, value, icon: Icon, note }) => (

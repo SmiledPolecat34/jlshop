@@ -84,6 +84,10 @@ type State = {
   customLayouts: Layout[];
   saveLayout: (layout: Omit<Layout, 'id' | 'description'>) => string;
   removeLayout: (id: string) => void;
+  /** Réponses rapides ajoutées par la boutique. */
+  replies: string[];
+  addReply: (text: string) => void;
+  removeReply: (text: string) => void;
   setActivePreset: (id: string) => void;
   flockDrafts: Partial<Record<string, FlockDraft>>;
   saveFlockDraft: (id: string, patch: Partial<FlockDraft>) => void;
@@ -213,6 +217,14 @@ export const useShop = create<State>()(
       presets: [],
       activePresetId: '',
       customLayouts: [],
+      replies: [],
+      addReply: (text) =>
+        set(({ replies }) => {
+          const reply = text.trim().slice(0, 500);
+          return { replies: !reply || replies.includes(reply) ? replies : [...replies, reply] };
+        }),
+      removeReply: (text) =>
+        set(({ replies }) => ({ replies: replies.filter((reply) => reply !== text) })),
       // Un nom déjà pris met à jour la disposition.
       saveLayout: ({ label, hero, order }) => {
         const name = label.trim();

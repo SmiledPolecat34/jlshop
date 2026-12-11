@@ -123,7 +123,14 @@ export function CatalogAssistant({ config }: { config: StoreConfig }) {
 
   return (
     <>
-      <Heading title="Assistant catalogue">
+      <Heading
+        eyebrow="Catalogue"
+        metrics={[
+          { label: 'Photos disponibles', value: catalogPhotos.length },
+          { label: 'Sélectionnées', value: selected.length },
+          { label: 'Traitées', value: finished.length },
+        ]}
+        title="Assistant catalogue">
         Rechercher, comparer et préparer les photos de démonstration.
       </Heading>
       {config.features.assistant ? (

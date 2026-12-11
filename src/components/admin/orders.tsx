@@ -8,7 +8,9 @@ import { euros, orderStatuses, total, type OrderStatus } from '@/commerce/data';
 import { mockOrders } from '@/commerce/services';
 import { ShipmentTracking } from '../shipment-tracking';
 import { Button } from '../ui/button';
-import { Heading } from './heading';
+import { Download } from 'lucide-react';
+import { downloadCsv } from '@/commerce/csv';
+import { FilterChips, Heading } from './heading';
 import { accessibleLabel } from '@/commerce/accessibility';
 
 export function Orders({ config }: { config: StoreConfig }) {
@@ -25,9 +27,13 @@ export function Orders({ config }: { config: StoreConfig }) {
   }>();
   const [status, setStatus] = useState('');
   const [filter, setFilter] = useState('');
+  const [only, setOnly] = useState<'' | OrderStatus>('');
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get('id');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const asked = orderStatuses.find((item) => item === params.get('statut'));
     if (id) queueMicrotask(() => setActive(id));
+    if (asked) queueMicrotask(() => setOnly(asked));
   }, []);
   const order = orders.find((item) => item.id === active) ?? orders[0];
   const group = selected.length
@@ -47,6 +53,31 @@ export function Orders({ config }: { config: StoreConfig }) {
     : (supplierIds[0] ?? '');
   const selectedSupplier = suppliers.find((item) => item.id === chosen);
 
+  const needle = filter.trim().toLowerCase();
+  const shown = orders.filter(
+    (item) =>
+      (!only || item.status === only) &&
+      (item.id + ' ' + item.customer + ' ' + item.email + ' ' + item.status)
+        .toLowerCase()
+        .includes(needle),
+  );
+  function exportOrders() {
+    // La sélection prime sur le filtre.
+    const rows = selected.length ? orders.filter((item) => selected.includes(item.id)) : shown;
+    downloadCsv('commandes-jlshop.csv', [
+      ['Référence', 'Date', 'Client', 'E-mail', 'Statut', 'Articles', 'Total (€)', 'Suivi'],
+      ...rows.map((item) => [
+        item.id,
+        new Date(item.date).toLocaleDateString('fr-FR'),
+        item.customer,
+        item.email,
+        item.status,
+        item.lines.map((line) => line.quantity + ' × ' + line.name + ' (' + line.size + ')').join(', '),
+        total(item.lines),
+        item.tracking ?? '',
+      ]),
+    ]);
+  }
   function prepare() {
     const relevant = group.filter((item) =>
       item.lines.some((line) => line.supplier === chosen),
@@ -72,49 +103,94 @@ export function Orders({ config }: { config: StoreConfig }) {
   }
   return (
     <>
-      <Heading title="Commandes">
+      <Heading
+        title="Commandes"
+        eyebrow="Ventes"
+        metrics={[
+          { label: 'À transmettre', value: orders.filter((item) => item.status === 'À transmettre').length },
+          { label: 'À vérifier', value: orders.filter((item) => item.status === 'À vérifier').length },
+          { label: 'Chiffre total', value: euros(orders.reduce((sum, item) => sum + total(item.lines), 0)) },
+        ]}
+        actions={
+          <button type="button" className="dash-button is-main" onClick={exportOrders}>
+            <Download size={17} aria-hidden="true" />
+            Exporter en CSV
+          </button>
+        }
+      >
         Suivi des commandes fictives et préparation fournisseur.
       </Heading>
       <div className="order-layout">
         <div className="panel stack">
+          <FilterChips
+            label="Filtrer par statut"
+            value={only}
+            onChange={setOnly}
+            options={[
+              { value: '', label: 'Toutes', count: orders.length },
+              ...orderStatuses.map((item) => ({
+                value: item,
+                label: item,
+                count: orders.filter((order) => order.status === item).length,
+              })),
+            ]}
+          />
           <label>
             Filtrer les commandes
             <input
               type="search"
               value={filter}
-              placeholder="Référence, nom ou statut"
+              placeholder="Référence, nom, e-mail ou statut"
               onChange={(event) => setFilter(event.target.value)}
             />
           </label>
+          {selected.length > 0 && (
+            <div className="admin-bulk" role="group" aria-label="Actions sur la sélection">
+              <strong>{selected.length} commande(s) sélectionnée(s)</strong>
+              <label>
+                Passer la sélection au statut
+                <select
+                  value=""
+                  onChange={(event) => {
+                    const next = event.target.value as OrderStatus;
+                    update(selected, (item) => ({ ...item, status: next }));
+                  }}
+                >
+                  <option value="" disabled>
+                    Choisir un statut
+                  </option>
+                  {orderStatuses.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="text-link" onClick={() => setSelected([])}>
+                Tout désélectionner
+              </button>
+            </div>
+          )}
+          {!shown.length && <p className="muted">Aucune commande ne correspond.</p>}
           <div className="order-list">
-            {orders
-              .filter((item) =>
-                (item.id + ' ' + item.customer + ' ' + item.status)
-                  .toLowerCase()
-                  .includes(filter.toLowerCase()),
-              )
-              .map((item) => (
+            {shown.map((item) => (
                 <div
                   key={item.id}
                   className={
                     'order-row ' + (order?.id === item.id ? 'active' : '')
                   }
                 >
-                  {config.features.whatsapp && config.features.suppliers && (
-                    <input
-                      type="checkbox"
-                      aria-label={accessibleLabel(config, 'orderSelect') + ' ' + item.id}
-                      checked={selected.includes(item.id)}
-                      onChange={(event) => {
-                        setSelected(
-                          event.target.checked
-                            ? [...selected, item.id]
-                            : selected.filter((id) => id !== item.id),
-                        );
-                        setPrepared(undefined);
-                      }}
-                    />
-                  )}
+                  <input
+                    type="checkbox"
+                    aria-label={accessibleLabel(config, 'orderSelect') + ' ' + item.id}
+                    checked={selected.includes(item.id)}
+                    onChange={(event) => {
+                      setSelected(
+                        event.target.checked
+                          ? [...selected, item.id]
+                          : selected.filter((id) => id !== item.id),
+                      );
+                      setPrepared(undefined);
+                    }}
+                  />
                   <button
                     type="button"
                     onClick={() => {

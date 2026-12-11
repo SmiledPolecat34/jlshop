@@ -13,7 +13,7 @@ import { catalogPhotos } from './photos';
 export type ProductOverrides = Record<
   string,
   Partial<
-    Pick<Product, 'image' | 'imageSourceId' | 'price' | 'name' | 'supplier'>
+    Pick<Product, 'image' | 'imageSourceId' | 'price' | 'name' | 'supplier' | 'soldOut'>
   >
 >;
 export type CheckoutDetails = {

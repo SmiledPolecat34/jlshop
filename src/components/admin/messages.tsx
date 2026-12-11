@@ -7,7 +7,7 @@ import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
 import { quickReplies } from '@/commerce/chat';
 import { ChatTime, useShopHydrated } from '../storefront/chat';
-import { Heading } from './heading';
+import { FilterChips, Heading } from './heading';
 
 export function Messages({ config }: { config: StoreConfig }) {
   const hydrated = useShopHydrated();
@@ -18,6 +18,11 @@ export function Messages({ config }: { config: StoreConfig }) {
   const simulate = useShop((state) => state.simulateCustomerMessage);
   const [picked, setPicked] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [only, setOnly] = useState<'' | 'unread' | 'waiting'>('');
+  const [query, setQuery] = useState('');
+  const ownReplies = useShop((state) => state.replies);
+  const addReply = useShop((state) => state.addReply);
+  const removeReply = useShop((state) => state.removeReply);
   const log = useRef<HTMLDivElement>(null);
 
   const threads = [...chats]
@@ -30,6 +35,17 @@ export function Messages({ config }: { config: StoreConfig }) {
   const current =
     threads.find((thread) => thread.id === picked) ?? threads[0] ?? null;
   const unreadTotal = threads.reduce((sum, item) => sum + item.unreadAdmin, 0);
+  const waiting = threads.filter(
+    (thread) => thread.messages[thread.messages.length - 1].author === 'customer',
+  );
+  const unread = threads.filter((thread) => thread.unreadAdmin > 0);
+  const needle = query.trim().toLowerCase();
+  const listed = (only === 'unread' ? unread : only === 'waiting' ? waiting : threads).filter(
+    (thread) =>
+      (thread.customer + ' ' + thread.messages.map((item) => item.text).join(' '))
+        .toLowerCase()
+        .includes(needle),
+  );
   const orderCount = current?.email
     ? orders.filter((order) => order.email === current.email).length
     : 0;
@@ -54,7 +70,15 @@ export function Messages({ config }: { config: StoreConfig }) {
 
   return (
     <>
-      <Heading title="Messages">
+      <Heading
+        title="Messages"
+        eyebrow="Service client"
+        metrics={[
+          { label: 'Conversations', value: threads.length },
+          { label: 'Non lus', value: unreadTotal },
+          { label: 'En attente de réponse', value: waiting.length },
+        ]}
+      >
         Répondre aux clients qui écrivent depuis la boutique (simulation).
       </Heading>
       <div className="messages-layout">
@@ -77,8 +101,28 @@ export function Messages({ config }: { config: StoreConfig }) {
               message
             </button>
           </div>
+          <FilterChips
+            label="Filtrer les conversations"
+            value={only}
+            onChange={setOnly}
+            options={[
+              { value: '', label: 'Toutes', count: threads.length },
+              { value: 'unread', label: 'Non lues', count: unread.length },
+              { value: 'waiting', label: 'Sans réponse', count: waiting.length },
+            ]}
+          />
+          <label className="visually-hidden" htmlFor="thread-search">
+            Rechercher une conversation
+          </label>
+          <input
+            id="thread-search"
+            type="search"
+            value={query}
+            placeholder="Client ou mot du message"
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <ul aria-label={accessibleLabel(config, 'chatThreads')}>
-            {threads.map((thread) => {
+            {listed.map((thread) => {
               const last = thread.messages[thread.messages.length - 1];
               return (
                 <li key={thread.id}>
@@ -179,7 +223,7 @@ export function Messages({ config }: { config: StoreConfig }) {
               <div className="messages-quick-wrap">
                 <span className="messages-quick-label">Réponses rapides</span>
                 <div className="chat-chips messages-quick">
-                  {quickReplies.map((text) => (
+                  {[...quickReplies, ...ownReplies].map((text) => (
                     <button
                       type="button"
                       key={text}
@@ -190,6 +234,28 @@ export function Messages({ config }: { config: StoreConfig }) {
                   ))}
                 </div>
               </div>
+              <details className="cms-related">
+                <summary>Mes réponses rapides ({ownReplies.length})</summary>
+                <ul className="admin-queue">
+                  {ownReplies.map((text) => (
+                    <li key={text}>
+                      <span>{text}</span>
+                      <button type="button" className="text-link" onClick={() => removeReply(text)}>
+                        Retirer <span className="sr-only">{text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="muted">Écris ta réponse ci-dessous, puis garde-la pour la réutiliser.</p>
+                <button
+                  type="button"
+                  className="button outline"
+                  disabled={!draft.trim()}
+                  onClick={() => addReply(draft)}
+                >
+                  Garder comme réponse rapide
+                </button>
+              </details>
               <form className="chat-composer" onSubmit={submit}>
                 <div className="chat-input-row">
                   <label className="visually-hidden" htmlFor="admin-reply">

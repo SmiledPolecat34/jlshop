@@ -19,6 +19,8 @@ export type Product = {
   supplier: string;
   sizes: string[];
   badge?: string;
+  /** En rupture : visible dans la boutique, mais impossible à ajouter au panier. */
+  soldOut?: boolean;
 };
 
 const adult = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];

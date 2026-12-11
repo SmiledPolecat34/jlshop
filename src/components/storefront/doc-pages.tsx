@@ -228,6 +228,7 @@ function ClearLocalData() {
                         presets: saved.state.presets,
                         activePresetId: saved.state.activePresetId,
                         customLayouts: saved.state.customLayouts,
+                        replies: saved.state.replies,
                       },
                     }),
                   );

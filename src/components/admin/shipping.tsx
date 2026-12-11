@@ -12,6 +12,7 @@ import {
   type Shipment,
 } from '@/commerce/shipping';
 import { Heading } from './heading';
+import type { Order } from '@/commerce/data';
 
 const emptyShipment: Shipment = {
   tracking: '',
@@ -59,6 +60,28 @@ export function Shipping({ config }: { config: StoreConfig }) {
     setPicked('');
     setShipped('');
     setMessage('');
+  }
+
+  const waiting = orders.filter((order) => order.status !== 'Expédiée');
+  const sent = orders.filter((order) => order.tracking);
+  function prefill(order: Order) {
+    setDraft({
+      ...emptyShipment,
+      orderId: order.id,
+      recipient: order.customer,
+      postalCode: order.postalCode ?? '',
+    });
+    setPicked(order.id);
+    setShipped('');
+    setMessage('Commande ' + order.id + ' reprise. Ajoute le numéro de suivi.');
+  }
+  async function copyTracking(order: Order) {
+    try {
+      await navigator.clipboard.writeText(order.tracking ?? '');
+      setMessage('Numéro de suivi de ' + order.id + ' copié.');
+    } catch {
+      setMessage('Copie impossible : sélectionne le numéro à la main.');
+    }
   }
 
   async function upload(file?: File) {
@@ -122,7 +145,15 @@ export function Shipping({ config }: { config: StoreConfig }) {
   }
   return (
     <>
-      <Heading title="Expéditions">
+      <Heading
+        title="Expéditions"
+        eyebrow="Logistique"
+        metrics={[
+          { label: 'À expédier', value: waiting.length },
+          { label: 'Expédiées', value: orders.length - waiting.length },
+          { label: 'Avec suivi', value: sent.length },
+        ]}
+      >
         Prévisualiser un bordereau et associer un suivi à une commande.
       </Heading>
       {config.features.tracking ? (
@@ -310,6 +341,39 @@ export function Shipping({ config }: { config: StoreConfig }) {
               </p>
             )}
           </form>
+          <section className="panel stack" aria-labelledby="queue-title">
+            <h2 id="queue-title">File d’expédition</h2>
+            {!waiting.length && <p className="muted">Toutes les commandes sont expédiées.</p>}
+            <ul className="admin-queue" aria-label="Commandes à expédier">
+              {waiting.map((order) => (
+                <li key={order.id}>
+                  <span>
+                    <strong>{order.id}</strong> · {order.status}
+                  </span>
+                  <button type="button" className="text-link" onClick={() => prefill(order)}>
+                    Préparer <span className="sr-only">{order.id}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {sent.length > 0 && (
+            <section className="panel stack" aria-labelledby="sent-title">
+              <h2 id="sent-title">Suivis enregistrés</h2>
+              <ul className="admin-queue">
+                {sent.map((order) => (
+                  <li key={order.id}>
+                    <span>
+                      <strong>{order.id}</strong> · {order.carrier} · {order.tracking}
+                    </span>
+                    <button type="button" className="text-link" onClick={() => void copyTracking(order)}>
+                      Copier <span className="sr-only">le suivi de {order.id}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       ) : (
         <p>La gestion du suivi est désactivée.</p>

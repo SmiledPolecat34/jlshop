@@ -522,8 +522,14 @@ export function ProductPage({
                   setAdded(false);
                 }}
               />
-              <button className="button dark buy-cta" data-ready={!!size}>
-                {size ? (
+              <button
+                className="button dark buy-cta"
+                data-ready={!!size && !product.soldOut}
+                disabled={product.soldOut}
+              >
+                {product.soldOut ? (
+                  'En rupture de stock'
+                ) : size ? (
                   <>
                     <ShoppingBag size={18} /> Ajouter au panier ·{' '}
                     {euros((product.price + extras) * qty)}

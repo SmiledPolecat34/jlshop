@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import type { Palette } from '@/commerce/color-styles';
 import { layoutChanges, type Layout } from '@/commerce/layouts';
 import { PresetsPanel } from './presets-panel';
+import { LayoutsPanel } from './layouts-panel';
+import { SettingsTabs, tabOf, useSettingsTab } from './settings-tabs';
 import {
   ArrowUpDown,
   ChevronDown,
@@ -142,6 +144,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   } | null>(null);
   const [fixNote, setFixNote] = useState('');
   const [message, setMessage] = useState('');
+  const [tab, setTab] = useSettingsTab();
   // La notification se ferme seule.
   useEffect(() => {
     if (!message) return;
@@ -384,8 +387,22 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
         Personnaliser la boutique et prévisualiser les changements.
       </Heading>
       <div className="settings-layout">
-        <form ref={form} className="stack" onSubmit={saveSettings}>
-          <PresetsPanel
+        <form
+          ref={form}
+          className="stack"
+          onSubmit={saveSettings}
+          // Un champ invalide caché dans un autre onglet doit se montrer.
+          onInvalidCapture={(event) => setTab(tabOf(event.target as HTMLElement) ?? tab)}
+        >
+          <SettingsTabs
+            tab={tab}
+            onChange={(next) => {
+              setTab(next);
+              setPreviewLayout(null);
+            }}
+          />
+          <div className="stack settings-tab" data-tab="dispositions" hidden={tab !== 'dispositions'}>
+          <LayoutsPanel
             draft={draft}
             onPreviewLayout={(layout) => {
               setPreviewLayout(layout);
@@ -396,400 +413,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               setPreviewLayout(null);
               setMessage('Disposition appliquée à l’aperçu. Enregistre pour publier dans la maquette.');
             }}
-            onApplyPalette={applyPalette}
             notify={setMessage}
           />
-          <article className="panel stack cms-identity">
-            <h2>Identité visuelle</h2>
-            <label>
-              Nom de la boutique
-              <input
-                value={draft.name}
-                onChange={(event) => change('name', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Logo (chemin ou URL)
-              <input
-                value={draft.logo}
-                onChange={(event) => change('logo', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Favicon (chemin ou URL)
-              <input
-                value={draft.favicon}
-                onChange={(event) => change('favicon', event.target.value)}
-                required
-              />
-            </label>
-            <h3>Couleurs</h3>
-            <div className="mode-switch" role="group" aria-label="Mode dont régler les couleurs">
-              {(
-                [
-                  ['light', 'Clair', Sun],
-                  ['dark', 'Sombre', Moon],
-                ] as const
-              ).map(([value, label, Icon]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={editing === value}
-                  disabled={value === 'dark' && !draft.darkModeEnabled}
-                  onClick={() => setMode(value)}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className={'button link-colors ' + (draft.linkColors ? 'dark' : 'outline')}
-              aria-pressed={draft.linkColors}
-              onClick={toggleLink}
-            >
-              {draft.linkColors ? (
-                <Link2 size={16} aria-hidden="true" />
-              ) : (
-                <Unlink2 size={16} aria-hidden="true" />
-              )}
-              Lier les couleurs clair et sombre
-            </button>
-            <p className="muted">
-              {draft.linkColors
-                ? 'Liées : une couleur modifiée dans un mode est reportée dans l’autre. Les deux fonds se règlent toujours mode par mode.'
-                : 'Distinctes : chaque mode garde ses propres couleurs.'}
-            </p>
-            <div className="two-fields">
-              {colorFields.map(([key, label]) => {
-                const shared = isSharedColor(key);
-                const lightKey = shared ? key : lightBackgroundKeys[key];
-                const dark = editing === 'dark';
-                const value = dark ? draft.darkPalette[key] || autoDark[key] : draft[lightKey];
-                const bound = !shared
-                  ? dark
-                    ? darkBackground
-                    : lightBackground
-                  : key === 'text' || key === 'muted'
-                    ? readableOn(
-                        dark
-                          ? [
-                              draft.darkPalette.background || autoDark.background,
-                              draft.darkPalette.surface || autoDark.surface,
-                            ]
-                          : [draft.pageColor, draft.surfaceColor],
-                      )
-                    : undefined;
-                return (
-                  <div className="color-field" key={key}>
-                    <ColorField
-                      label={label}
-                      value={value}
-                      bound={bound}
-                      onChange={(hex) => {
-                        if (editing === 'light') {
-                          change(lightKey, hex);
-                        } else if (shared && draft.linkColors) {
-                          change(key, throughFilter(hex));
-                        } else {
-                          change('darkPalette', { ...draft.darkPalette, [key]: hex });
-                        }
-                      }}
-                    />
-                    {editing === 'dark' && draft.darkPalette[key] ? (
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() =>
-                          change('darkPalette', { ...draft.darkPalette, [key]: '' })
-                        }
-                      >
-                        Revenir à l’automatique
-                      </button>
-                    ) : editing === 'dark' ? (
-                      <small className="muted">Automatique</small>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-            {editing === 'light' ? (
-              <ContrastReport
-                colors={draft}
-                surface={draft.surfaceColor}
-                previewIssues={previewIssues.light}
-                onChange={(key, hex) => change(key, hex)}
-                onAutoFix={autoFix}
-                busy={fixing}
-                onRestore={fixBackup ? restoreFix : undefined}
-                fixNote={fixNote}
-              />
-            ) : (
-              <DarkContrast
-                config={draft}
-                previewIssues={previewIssues.dark}
-                onAutoFix={autoFix}
-                busy={fixing}
-                onRestore={fixBackup ? restoreFix : undefined}
-                fixNote={fixNote}
-              />
-            )}
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={draft.darkModeEnabled}
-                onChange={(event) =>
-                  change('darkModeEnabled', event.target.checked)
-                }
-              />{' '}
-              Afficher le bouton lune / soleil dans l’en-tête
-            </label>
-            <label>
-              Thème à la première visite
-              <select
-                value={draft.darkModeDefault}
-                disabled={!draft.darkModeEnabled}
-                onChange={(event) =>
-                  change(
-                    'darkModeDefault',
-                    event.target.value as StoreConfig['darkModeDefault'],
-                  )
-                }
-              >
-                {darkModeDefaults.map((value) => (
-                  <option key={value} value={value}>
-                    {darkModeDefaultLabels[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="muted">
-              Le choix du visiteur est conservé sur son appareil et prime sur ce
-              réglage. Les photos, le hero et les cartes de collection gardent
-              leurs couleurs d’origine.
-            </p>
-            <label>
-              Typographie
-              <select
-                value={draft.typography}
-                onChange={(event) =>
-                  change(
-                    'typography',
-                    event.target.value as StoreConfig['typography'],
-                  )
-                }
-              >
-                {typographies.map((font) => (
-                  <option key={font} value={font} style={{ fontFamily: `"${font}", sans-serif` }}>
-                    {font.replace(' Variable', '')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span className="range-label">
-                Arrondi des blocs
-                <output className="range-value">{draft.corners} px</output>
-              </span>
-              <input
-                type="range"
-                min="0"
-                max="24"
-                value={draft.corners}
-                onChange={(event) =>
-                  change('corners', Number(event.target.value))
-                }
-              />
-            </label>
-            <label>
-              Texte de la promotion
-              <input
-                value={draft.promotion}
-                onChange={(event) => change('promotion', event.target.value)}
-              />
-            </label>
-          </article>
-          <article className="panel stack">
-            <h2>Mise en avant d’accueil</h2>
-            <label>
-              Libellé de la collection
-              <input
-                maxLength={48}
-                value={draft.editorial.kicker}
-                onChange={(event) =>
-                  change('editorial', {
-                    ...draft.editorial,
-                    kicker: event.target.value,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Mot en arrière-plan
-              <input
-                maxLength={14}
-                value={draft.editorial.backdrop}
-                onChange={(event) =>
-                  change('editorial', {
-                    ...draft.editorial,
-                    backdrop: event.target.value,
-                  })
-                }
-              />
-            </label>
-            {featuredPickers}
-          </article>
-          <article className="panel stack assistant-settings">
-            <h2>Assistant IA</h2>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={draft.assistantEnabled}
-                onChange={(event) =>
-                  change('assistantEnabled', event.target.checked)
-                }
-              />{' '}
-              Afficher l’assistant sur la boutique
-            </label>
-            <label>
-              Nom de l’assistant
-              <input
-                value={draft.assistantName}
-                maxLength={24}
-                disabled={!draft.assistantEnabled}
-                onChange={(event) =>
-                  change('assistantName', event.target.value)
-                }
-              />
-            </label>
-            <div className="two-fields">
-              {(
-                [
-                  ['assistantColor', 'Couleur du bouton et de l’en-tête', draft.primary],
-                  ['assistantBubble', 'Couleur des bulles du chat', draft.accent],
-                  ['assistantBackground', 'Couleur de fond de la conversation', tintOf(draft.accent)],
-                ] as const
-              ).map(([key, label, fallback]) => (
-                <div className="color-field" key={key}>
-                  <ColorField
-                    label={label}
-                    disabled={!draft.assistantEnabled}
-                    value={draft[key] || fallback}
-                    onChange={(hex) => change(key, hex)}
-                  />
-                  {draft[key] ? (
-                    <button
-                      type="button"
-                      className="text-link"
-                      onClick={() => change(key, '')}
-                    >
-                      Suivre les couleurs du thème
-                    </button>
-                  ) : (
-                    <small className="muted">Suit les couleurs du thème</small>
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="muted">
-              Le texte s’adapte automatiquement (noir ou blanc) pour rester
-              lisible. L’aperçu à droite montre l’assistant en direct.
-            </p>
-          </article>
-          <article className="panel stack">
-            <h2>Fonctionnalités</h2>
-            <label>
-              Produits par page du catalogue
-              <input type="number" min="1" max="100" value={draft.catalogPageSize} onChange={(event) => change('catalogPageSize', Number(event.target.value))} />
-            </label>
-            <details className="cms-related">
-              <summary>Configurer les produits par collection</summary>
-              <label>
-                Page catalogue
-                <select value={editingCollection} onChange={(event) => setEditingCollection(event.target.value)}>
-                  <option value="">Tous les maillots</option>
-                  {[...new Set(items.map((item) => item.collection))].map((collection) => (
-                    <option key={collection} value={collection}>{collection}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Nombre affiché pour cette page
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={draft.catalogSelections[editingCollection]?.pageSize ?? draft.catalogPageSize}
-                  onChange={(event) => change('catalogSelections', {
-                    ...draft.catalogSelections,
-                    [editingCollection]: {
-                      ...draft.catalogSelections[editingCollection],
-                      pageSize: Number(event.target.value),
-                    },
-                  })}
-                />
-              </label>
-              <p className="muted">
-                {draft.catalogSelections[editingCollection]?.productIds
-                  ? 'Sélection personnalisée'
-                  : 'Tous les produits de cette page sont affichés.'}
-              </p>
-              <SectionProducts
-                products={editingCollection === 'Nations'
-                  ? items.filter((item) => item.league === 'Sélections')
-                  : editingCollection
-                    ? items.filter((item) => item.collection === editingCollection)
-                    : items}
-                selected={draft.catalogSelections[editingCollection]?.productIds ?? []}
-                onChange={(productIds) => change('catalogSelections', {
-                  ...draft.catalogSelections,
-                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds },
-                })}
-              />
-              {draft.catalogSelections[editingCollection]?.productIds && (
-                <button type="button" className="button outline" onClick={() => change('catalogSelections', {
-                  ...draft.catalogSelections,
-                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds: undefined },
-                })}>Afficher tous les produits</button>
-              )}
-            </details>
-            <label>
-              Nombre de suggestions sur les fiches produit
-              <input type="number" min="1" max="100" value={draft.relatedProductCount} onChange={(event) => change('relatedProductCount', Number(event.target.value))} />
-            </label>
-            <details className="cms-related">
-              <summary>Choisir les suggestions des fiches produit</summary>
-              <p className="muted">{draft.relatedProductIds ? 'Sélection personnalisée' : 'Suggestions automatiques selon le produit'}</p>
-              <SectionProducts products={items} selected={draft.relatedProductIds ?? []} onChange={(ids) => change('relatedProductIds', ids)} />
-              {draft.relatedProductIds && (
-                <button type="button" className="button outline" onClick={() => change('relatedProductIds', undefined)}>
-                  Utiliser les suggestions automatiques
-                </button>
-              )}
-            </details>
-            <div className="feature-list">
-              {(
-                Object.keys(featureLabels) as Array<keyof typeof featureLabels>
-              ).map((key) => (
-                <label key={key} className="check">
-                  <input
-                    type="checkbox"
-                    checked={draft.features[key]}
-                    onChange={(event) =>
-                      change('features', {
-                        ...draft.features,
-                        [key]: event.target.checked,
-                      })
-                    }
-                  />
-                  {featureLabels[key]}
-                </label>
-              ))}
-            </div>
-          </article>
           <article className="panel stack cms-sections">
             <h2>Sections d’accueil</h2>
             <label>
@@ -948,6 +573,36 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               </div>
             ))}
           </article>
+          <article className="panel stack">
+            <h2>Mise en avant d’accueil</h2>
+            <label>
+              Libellé de la collection
+              <input
+                maxLength={48}
+                value={draft.editorial.kicker}
+                onChange={(event) =>
+                  change('editorial', {
+                    ...draft.editorial,
+                    kicker: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              Mot en arrière-plan
+              <input
+                maxLength={14}
+                value={draft.editorial.backdrop}
+                onChange={(event) =>
+                  change('editorial', {
+                    ...draft.editorial,
+                    backdrop: event.target.value,
+                  })
+                }
+              />
+            </label>
+            {featuredPickers}
+          </article>
           <article className="panel stack cms-page-links">
             <h2>Liens des pages</h2>
             <p className="muted">Ajoute un bouton de redirection à la page choisie.</p>
@@ -1022,6 +677,376 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               </div>
             ))}
           </article>
+          </div>
+          <div className="stack settings-tab" data-tab="presets" hidden={tab !== 'presets'}>
+          <PresetsPanel draft={draft} onApplyPalette={applyPalette} notify={setMessage} />
+          <article className="panel stack cms-colors">
+            <h2>Couleurs et thème</h2>
+            <div className="mode-switch" role="group" aria-label="Mode dont régler les couleurs">
+              {(
+                [
+                  ['light', 'Clair', Sun],
+                  ['dark', 'Sombre', Moon],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={editing === value}
+                  disabled={value === 'dark' && !draft.darkModeEnabled}
+                  onClick={() => setMode(value)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={'button link-colors ' + (draft.linkColors ? 'dark' : 'outline')}
+              aria-pressed={draft.linkColors}
+              onClick={toggleLink}
+            >
+              {draft.linkColors ? (
+                <Link2 size={16} aria-hidden="true" />
+              ) : (
+                <Unlink2 size={16} aria-hidden="true" />
+              )}
+              Lier les couleurs clair et sombre
+            </button>
+            <p className="muted">
+              {draft.linkColors
+                ? 'Liées : une couleur modifiée dans un mode est reportée dans l’autre. Les deux fonds se règlent toujours mode par mode.'
+                : 'Distinctes : chaque mode garde ses propres couleurs.'}
+            </p>
+            <div className="two-fields">
+              {colorFields.map(([key, label]) => {
+                const shared = isSharedColor(key);
+                const lightKey = shared ? key : lightBackgroundKeys[key];
+                const dark = editing === 'dark';
+                const value = dark ? draft.darkPalette[key] || autoDark[key] : draft[lightKey];
+                const bound = !shared
+                  ? dark
+                    ? darkBackground
+                    : lightBackground
+                  : key === 'text' || key === 'muted'
+                    ? readableOn(
+                        dark
+                          ? [
+                              draft.darkPalette.background || autoDark.background,
+                              draft.darkPalette.surface || autoDark.surface,
+                            ]
+                          : [draft.pageColor, draft.surfaceColor],
+                      )
+                    : undefined;
+                return (
+                  <div className="color-field" key={key}>
+                    <ColorField
+                      label={label}
+                      value={value}
+                      bound={bound}
+                      onChange={(hex) => {
+                        if (editing === 'light') {
+                          change(lightKey, hex);
+                        } else if (shared && draft.linkColors) {
+                          change(key, throughFilter(hex));
+                        } else {
+                          change('darkPalette', { ...draft.darkPalette, [key]: hex });
+                        }
+                      }}
+                    />
+                    {editing === 'dark' && draft.darkPalette[key] ? (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() =>
+                          change('darkPalette', { ...draft.darkPalette, [key]: '' })
+                        }
+                      >
+                        Revenir à l’automatique
+                      </button>
+                    ) : editing === 'dark' ? (
+                      <small className="muted">Automatique</small>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            {editing === 'light' ? (
+              <ContrastReport
+                colors={draft}
+                surface={draft.surfaceColor}
+                previewIssues={previewIssues.light}
+                onChange={(key, hex) => change(key, hex)}
+                onAutoFix={autoFix}
+                busy={fixing}
+                onRestore={fixBackup ? restoreFix : undefined}
+                fixNote={fixNote}
+              />
+            ) : (
+              <DarkContrast
+                config={draft}
+                previewIssues={previewIssues.dark}
+                onAutoFix={autoFix}
+                busy={fixing}
+                onRestore={fixBackup ? restoreFix : undefined}
+                fixNote={fixNote}
+              />
+            )}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.darkModeEnabled}
+                onChange={(event) =>
+                  change('darkModeEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher le bouton lune / soleil dans l’en-tête
+            </label>
+            <label>
+              Thème à la première visite
+              <select
+                value={draft.darkModeDefault}
+                disabled={!draft.darkModeEnabled}
+                onChange={(event) =>
+                  change(
+                    'darkModeDefault',
+                    event.target.value as StoreConfig['darkModeDefault'],
+                  )
+                }
+              >
+                {darkModeDefaults.map((value) => (
+                  <option key={value} value={value}>
+                    {darkModeDefaultLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">
+              Le choix du visiteur est conservé sur son appareil et prime sur ce
+              réglage. Les photos, le hero et les cartes de collection gardent
+              leurs couleurs d’origine.
+            </p>
+          </article>
+          </div>
+          <div className="stack settings-tab" data-tab="identite" hidden={tab !== 'identite'}>
+          <article className="panel stack cms-identity">
+            <h2>Identité visuelle</h2>
+            <label>
+              Nom de la boutique
+              <input
+                value={draft.name}
+                onChange={(event) => change('name', event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Logo (chemin ou URL)
+              <input
+                value={draft.logo}
+                onChange={(event) => change('logo', event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Favicon (chemin ou URL)
+              <input
+                value={draft.favicon}
+                onChange={(event) => change('favicon', event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Typographie
+              <select
+                value={draft.typography}
+                onChange={(event) =>
+                  change(
+                    'typography',
+                    event.target.value as StoreConfig['typography'],
+                  )
+                }
+              >
+                {typographies.map((font) => (
+                  <option key={font} value={font} style={{ fontFamily: `"${font}", sans-serif` }}>
+                    {font.replace(' Variable', '')}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="range-label">
+                Arrondi des blocs
+                <output className="range-value">{draft.corners} px</output>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="24"
+                value={draft.corners}
+                onChange={(event) =>
+                  change('corners', Number(event.target.value))
+                }
+              />
+            </label>
+            <label>
+              Texte de la promotion
+              <input
+                value={draft.promotion}
+                onChange={(event) => change('promotion', event.target.value)}
+              />
+            </label>
+          </article>
+          </div>
+          <div className="stack settings-tab" data-tab="fonctionnalites" hidden={tab !== 'fonctionnalites'}>
+          <article className="panel stack">
+            <h2>Fonctionnalités</h2>
+            <label>
+              Produits par page du catalogue
+              <input type="number" min="1" max="100" value={draft.catalogPageSize} onChange={(event) => change('catalogPageSize', Number(event.target.value))} />
+            </label>
+            <details className="cms-related">
+              <summary>Configurer les produits par collection</summary>
+              <label>
+                Page catalogue
+                <select value={editingCollection} onChange={(event) => setEditingCollection(event.target.value)}>
+                  <option value="">Tous les maillots</option>
+                  {[...new Set(items.map((item) => item.collection))].map((collection) => (
+                    <option key={collection} value={collection}>{collection}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Nombre affiché pour cette page
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={draft.catalogSelections[editingCollection]?.pageSize ?? draft.catalogPageSize}
+                  onChange={(event) => change('catalogSelections', {
+                    ...draft.catalogSelections,
+                    [editingCollection]: {
+                      ...draft.catalogSelections[editingCollection],
+                      pageSize: Number(event.target.value),
+                    },
+                  })}
+                />
+              </label>
+              <p className="muted">
+                {draft.catalogSelections[editingCollection]?.productIds
+                  ? 'Sélection personnalisée'
+                  : 'Tous les produits de cette page sont affichés.'}
+              </p>
+              <SectionProducts
+                products={editingCollection === 'Nations'
+                  ? items.filter((item) => item.league === 'Sélections')
+                  : editingCollection
+                    ? items.filter((item) => item.collection === editingCollection)
+                    : items}
+                selected={draft.catalogSelections[editingCollection]?.productIds ?? []}
+                onChange={(productIds) => change('catalogSelections', {
+                  ...draft.catalogSelections,
+                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds },
+                })}
+              />
+              {draft.catalogSelections[editingCollection]?.productIds && (
+                <button type="button" className="button outline" onClick={() => change('catalogSelections', {
+                  ...draft.catalogSelections,
+                  [editingCollection]: { ...draft.catalogSelections[editingCollection], productIds: undefined },
+                })}>Afficher tous les produits</button>
+              )}
+            </details>
+            <label>
+              Nombre de suggestions sur les fiches produit
+              <input type="number" min="1" max="100" value={draft.relatedProductCount} onChange={(event) => change('relatedProductCount', Number(event.target.value))} />
+            </label>
+            <details className="cms-related">
+              <summary>Choisir les suggestions des fiches produit</summary>
+              <p className="muted">{draft.relatedProductIds ? 'Sélection personnalisée' : 'Suggestions automatiques selon le produit'}</p>
+              <SectionProducts products={items} selected={draft.relatedProductIds ?? []} onChange={(ids) => change('relatedProductIds', ids)} />
+              {draft.relatedProductIds && (
+                <button type="button" className="button outline" onClick={() => change('relatedProductIds', undefined)}>
+                  Utiliser les suggestions automatiques
+                </button>
+              )}
+            </details>
+            <div className="feature-list">
+              {(
+                Object.keys(featureLabels) as Array<keyof typeof featureLabels>
+              ).map((key) => (
+                <label key={key} className="check">
+                  <input
+                    type="checkbox"
+                    checked={draft.features[key]}
+                    onChange={(event) =>
+                      change('features', {
+                        ...draft.features,
+                        [key]: event.target.checked,
+                      })
+                    }
+                  />
+                  {featureLabels[key]}
+                </label>
+              ))}
+            </div>
+          </article>
+          <article className="panel stack assistant-settings">
+            <h2>Assistant IA</h2>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.assistantEnabled}
+                onChange={(event) =>
+                  change('assistantEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher l’assistant sur la boutique
+            </label>
+            <label>
+              Nom de l’assistant
+              <input
+                value={draft.assistantName}
+                maxLength={24}
+                disabled={!draft.assistantEnabled}
+                onChange={(event) =>
+                  change('assistantName', event.target.value)
+                }
+              />
+            </label>
+            <div className="two-fields">
+              {(
+                [
+                  ['assistantColor', 'Couleur du bouton et de l’en-tête', draft.primary],
+                  ['assistantBubble', 'Couleur des bulles du chat', draft.accent],
+                  ['assistantBackground', 'Couleur de fond de la conversation', tintOf(draft.accent)],
+                ] as const
+              ).map(([key, label, fallback]) => (
+                <div className="color-field" key={key}>
+                  <ColorField
+                    label={label}
+                    disabled={!draft.assistantEnabled}
+                    value={draft[key] || fallback}
+                    onChange={(hex) => change(key, hex)}
+                  />
+                  {draft[key] ? (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => change(key, '')}
+                    >
+                      Suivre les couleurs du thème
+                    </button>
+                  ) : (
+                    <small className="muted">Suit les couleurs du thème</small>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="muted">
+              Le texte s’adapte automatiquement (noir ou blanc) pour rester
+              lisible. L’aperçu à droite montre l’assistant en direct.
+            </p>
+          </article>
           <article className="panel stack">
             <h2>Libellés d’accessibilité</h2>
             <p className="muted">Ces descriptions sont lues par les lecteurs d’écran. Laisse un champ vide pour utiliser le libellé proposé.</p>
@@ -1048,6 +1073,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
             </div>
             </details>
           </article>
+          </div>
         </form>
         <StorePreview
           config={previewConfig}

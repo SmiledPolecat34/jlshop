@@ -11,10 +11,12 @@
   padding: 0;
   list-style: none;
 }
-.dash a {
+.dash a,
+.dash-hero a {
   text-decoration: none;
 }
-.dash a:focus-visible {
+.dash a:focus-visible,
+.dash-hero a:focus-visible {
   outline: 2px solid #3d8bb8;
   outline-offset: 3px;
 }
@@ -32,7 +34,49 @@
     linear-gradient(120deg, #101a32, #1b2a55);
   color: #fff;
 }
-.dash-hero p {
+.dash-hero {
+  margin-bottom: 20px;
+}
+/* Le tableau de bord espace déjà ses blocs. */
+.dash > .dash-hero {
+  margin-bottom: 0;
+}
+.dash-hero-title {
+  min-width: 0;
+}
+.dash-hero .dash-lead {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  color: #d3dcf0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.dash-hero .dash-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+}
+.dash-metrics div {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 7%);
+}
+.dash-metrics dt {
+  color: #b9c6e4;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.dash-metrics dd {
+  margin: 4px 0 0;
+  font: 800 1.7rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.dash-hero .dash-eyebrow {
   margin: 0 0 6px;
   color: #b9c6e4;
   font-size: 0.76rem;
@@ -52,7 +96,7 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.dash .dash-button {
+.dash-hero .dash-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -65,15 +109,15 @@
   font-weight: 700;
   transition: background-color 0.18s ease;
 }
-.dash .dash-button:hover {
+.dash-hero .dash-button:hover {
   background: rgb(255 255 255 / 14%);
 }
-.dash .dash-button.is-main {
+.dash-hero .dash-button.is-main {
   border-color: #fff;
   background: #fff;
   color: #101a32;
 }
-.dash .dash-button.is-main:hover {
+.dash-hero .dash-button.is-main:hover {
   background: #e7ebfa;
 }
 
@@ -358,7 +402,7 @@
   .dash .dash-indicators {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dash .dash-button {
+  .dash-hero .dash-button {
     flex: 1 1 100%;
     justify-content: center;
   }
@@ -392,7 +436,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dash .dash-button {
+  .dash-hero .dash-button {
     transition: none;
   }
 }

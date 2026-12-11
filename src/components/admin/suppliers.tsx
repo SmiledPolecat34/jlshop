@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { catalog, useShop } from '@/commerce/store';
 import type { Product, Supplier } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
@@ -98,13 +99,29 @@ export function Suppliers({ config }: { config: StoreConfig }) {
   const [editing, setEditing] = useState<string>();
   const [confirm, setConfirm] = useState<string>();
   const [message, setMessage] = useState('');
+  const [query, setQuery] = useState('');
   const suppliers = entries.filter((supplier) => !supplier.archived);
   const supplier = suppliers.find((item) => item.id === editing);
   const products = catalog(overrides);
+  const pending = (id: string) =>
+    orders.filter(
+      (order) => order.status === 'À transmettre' && order.lines.some((line) => line.supplier === id),
+    ).length;
+  const visible = suppliers.filter((entry) =>
+    (entry.name + ' ' + entry.scope).toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   return (
     <>
-      <Heading title="Fournisseurs">
+      <Heading
+        title="Fournisseurs"
+        eyebrow="Approvisionnement"
+        metrics={[
+          { label: 'Actifs', value: suppliers.length },
+          { label: 'Sans numéro WhatsApp', value: suppliers.filter((entry) => !entry.whatsapp).length },
+          { label: 'Produits sans fournisseur', value: products.filter((item) => !item.supplier).length },
+        ]}
+      >
         Répertoire fictif, coordonnées et associations au catalogue.
       </Heading>
       {config.features.suppliers ? (
@@ -123,8 +140,19 @@ export function Suppliers({ config }: { config: StoreConfig }) {
                 Ajouter un fournisseur
               </button>
             </div>
+            {suppliers.length > 1 && (
+              <label>
+                Rechercher un fournisseur
+                <input
+                  type="search"
+                  value={query}
+                  placeholder="Nom ou spécialité"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+            )}
             {!suppliers.length && <p>Aucun fournisseur actif.</p>}
-            {suppliers.map((entry) => (
+            {visible.map((entry) => (
               <article className="supplier-row stack" key={entry.id}>
                 <div className="spread">
                   <div>
@@ -155,6 +183,14 @@ export function Suppliers({ config }: { config: StoreConfig }) {
                   }{' '}
                   commande(s)
                 </p>
+                {pending(entry.id) > 0 && (
+                  <Link
+                    className="text-link"
+                    href={'/admin/commandes?statut=' + encodeURIComponent('À transmettre')}
+                  >
+                    {pending(entry.id)} commande(s) à lui transmettre
+                  </Link>
+                )}
                 {confirm === entry.id ? (
                   <div className="stack">
                     <p className="muted">

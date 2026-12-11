@@ -11,6 +11,7 @@ import {
   type ShopifyAvailability,
   type StatsPeriod,
 } from '@/commerce/stats';
+import { downloadCsv } from '@/commerce/csv';
 import { Heading } from './heading';
 
 const periods: StatsPeriod[] = [7, 30, 90];
@@ -86,7 +87,9 @@ export function Stats() {
   if (!stats)
     return (
       <>
-        <Heading title="Statistiques">Chargement des indicateurs…</Heading>
+        <Heading title="Statistiques" eyebrow="Pilotage">
+          Chargement des indicateurs…
+        </Heading>
       </>
     );
 
@@ -141,7 +144,24 @@ export function Stats() {
 
   return (
     <>
-      <Heading title="Statistiques">
+      <Heading
+        title="Statistiques"
+        eyebrow="Pilotage"
+        actions={
+          <button
+            type="button"
+            className="dash-button is-main"
+            onClick={() =>
+              downloadCsv('statistiques-jlshop-' + period + 'j.csv', [
+                ['Indicateur', 'Valeur', 'Source'],
+                ...kpis.map((kpi) => [kpi.label, kpi.value, kpi.source]),
+              ])
+            }
+          >
+            Exporter en CSV
+          </button>
+        }
+      >
         Ventes et activité de la boutique, prêtes à être alimentées par Shopify.
       </Heading>
       <div className="stats-toolbar">
