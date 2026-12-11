@@ -129,6 +129,20 @@ function layoutChanges(config: StoreConfig, id: string) {
   };
 }
 
+type StorePreset = { name: string; config: StoreConfig };
+
+function downloadPresets(presets: StorePreset[]) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(presets.map(({ name, config }) => ({ name, config })), null, 2)], {
+      type: 'application/json',
+    }),
+  );
+  link.download = 'presets-jlshop.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 export function SettingsPage({ config }: { config: StoreConfig }) {
   const save = useShop((state) => state.saveConfig);
   const overrides = useShop((state) => state.overrides);
@@ -276,6 +290,20 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
       next.map((section, position) => ({ ...section, position })),
     );
   }
+  async function importPresets(file: File) {
+    try {
+      const entries: unknown = JSON.parse(await file.text());
+      if (!Array.isArray(entries) || !entries.length) throw new Error('vide');
+      for (const { name, config: saved } of entries as StorePreset[]) {
+        // Un preset déjà présent n'est pas ajouté une seconde fois.
+        if (!useShop.getState().presets.some((preset) => preset.name === name.trim()))
+          savePreset(name, saved);
+      }
+      setMessage('Presets importés.');
+    } catch {
+      setMessage('Ce fichier ne contient pas de presets valides.');
+    }
+  }
   function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
@@ -372,6 +400,29 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 setMessage('Vérifie les champs de la configuration avant d’enregistrer le preset.');
               }
             }}>Enregistrer ce preset</button>
+            <div className="admin-actions">
+              <button type="button" className="button outline" disabled={!presets.length} onClick={() => downloadPresets(presets)}>
+                Exporter les presets
+              </button>
+              <label className="button outline">
+                Importer des presets
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="visually-hidden"
+                  onChange={(event) => {
+                    const input = event.target;
+                    const file = input.files?.[0];
+                    if (file) void importPresets(file);
+                    input.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <p className="muted">
+              Les presets sont conservés dans ce navigateur. Exporte-les pour les
+              retrouver sur un autre appareil ou une autre adresse du site.
+            </p>
             {presets.length > 0 && (
               <>
                 <label>

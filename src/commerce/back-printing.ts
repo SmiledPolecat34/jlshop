@@ -48,35 +48,67 @@ export function backPhotoIndex(photos: readonly string[]) {
   return photos.findIndex((photo) => backPrinting(photo));
 }
 
+// Mesures de la police du flocage (Barlow Condensed 700), en centièmes de corps.
+const capHeight = 0.71;
+const letterSpacing = 0.04;
+const advances: Record<string, number> = {
+  A: 48, B: 47, C: 46, D: 48, E: 44, F: 42, G: 47, H: 48, I: 23, J: 45, K: 49,
+  L: 43, M: 55, N: 51, O: 47, P: 47, Q: 46, R: 47, S: 44, T: 47, U: 48, V: 49,
+  W: 69, X: 48, Y: 47, Z: 41, '1': 28, '4': 48, '7': 41, ' ': 20, '-': 33,
+  '.': 22, "'": 17,
+};
+
+/** Largeur d'une ligne pour un corps de 1. */
+export function textWidth(text: string) {
+  // Les accents ne changent pas la chasse d'une lettre.
+  return [...text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()].reduce(
+    (total, letter) => total + (advances[letter] ?? 45) / 100 + letterSpacing,
+    0,
+  );
+}
+
+/** Un texte trop long rapetisse au plus à cette part de sa taille normale. */
+export const minTextScale = 0.8;
+
 type Layout = { name: string; number: string; below: string; scale: number };
 
-/** Tailles et positions des trois lignes du flocage sur une photo. */
+/** Tailles et lignes de base des trois lignes du flocage sur une photo. */
 export function flockLayout(
   place: BackPrinting,
   { name, number, below, scale }: Layout,
 ) {
   const height = place.bottom - place.top;
-  const longest = Math.max(4, name.length, below.length);
-  // Le texte le plus long tient dans le dos, même en grande taille (× 1,2).
-  const textSize =
-    Math.min(height * 0.066, (place.torso * 0.92) / (longest * 0.62 * 1.2)) *
-    scale;
+  /** Largeur du dos disponible, à l'écart des empiècements latéraux. */
+  const maxWidth = place.torso * 0.82;
+  const fullSize = Math.min(height * 0.085, place.torso * 0.17) * scale;
+  // Nom et texte du bas ont toujours la même taille : si le plus long dépasse,
+  // les deux diminuent un peu, puis seul le texte trop long est resserré.
+  const widest = Math.max(textWidth(name), textWidth(below));
+  const textSize = Math.max(
+    fullSize * minTextScale,
+    Math.min(fullSize, widest ? maxWidth / widest : fullSize),
+  );
   const numberSize =
-    Math.min(
-      height * 0.25,
-      (place.torso * 0.9) / Math.max(1.4, number.length * 0.55),
-    ) * scale;
-  // Même écart entre le bas du nom et le haut du numéro, puis entre le bas du
-  // numéro et le haut du texte (hauteur des majuscules ≈ 0,7 × la taille).
-  const gap = height * 0.045;
-  const nameY = place.top + height * 0.21;
+    Math.min(height * 0.31, (place.torso * 0.9) / Math.max(1.6, number.length * 0.55)) *
+    scale;
+  // Positions en lignes de base : l'espace entre le nom et le numéro est
+  // exactement celui entre le numéro et le texte du bas.
+  const gap = height * 0.055;
+  const nameY = place.top + height * 0.2 + (fullSize * capHeight) / 2;
   // Sous une inscription déjà imprimée, le numéro descend pour ne pas la couvrir.
   const numberY =
     nameY +
-    (textSize * 0.7) / 2 +
     gap +
-    (numberSize * 0.7) / 2 +
-    (place.hasWordmark ? height * 0.06 : 0);
-  const belowY = numberY + (numberSize * 0.7) / 2 + gap + (textSize * 0.7) / 2;
-  return { x: place.x, nameY, numberY, belowY, textSize, numberSize };
+    numberSize * capHeight +
+    (place.hasWordmark ? height * 0.05 : 0);
+  const belowY = numberY + gap + textSize * capHeight;
+  return { x: place.x, nameY, numberY, belowY, textSize, numberSize, maxWidth };
+}
+
+/**
+ * Un texte qui dépasse encore est resserré en largeur (comme sur un vrai
+ * flocage). Renvoie la largeur imposée, ou rien s'il tient.
+ */
+export function condensedWidth(text: string, size: number, maxWidth: number) {
+  return textWidth(text) * size > maxWidth ? maxWidth : undefined;
 }

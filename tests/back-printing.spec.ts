@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { backPrinting, flockLayout } from '../src/commerce/back-printing';
+import {
+  backPrinting,
+  condensedWidth,
+  flockLayout,
+  minTextScale,
+  textWidth,
+} from '../src/commerce/back-printing';
 import { products as catalogue } from '../src/commerce/data';
 
 const products = [
@@ -51,13 +57,25 @@ test('chaque photo de dos garde le flocage à l’intérieur du maillot', () => 
     .flatMap((photo) => backPrinting(photo) ?? []);
   expect(places.length).toBeGreaterThan(300);
   for (const place of places) {
-    const layout = flockLayout(place, { name: 'MBAPPE-LOTTIN', number: '88', below: 'ALLEZ', scale: 1.2 });
-    // Largeur estimée du texte (police étroite) : elle tient dans le dos.
-    expect(layout.textSize * 13 * 0.62).toBeLessThanOrEqual(place.torso);
-    expect(layout.x - place.torso / 2).toBeGreaterThanOrEqual(0);
-    expect(layout.x + place.torso / 2).toBeLessThanOrEqual(place.width);
-    expect(layout.nameY - layout.textSize / 2).toBeGreaterThan(place.top);
-    expect(layout.belowY + layout.textSize / 2).toBeLessThan(place.bottom);
+    for (const [name, below] of [['MBAPPE', ''], ['MBAPPE-LOTTIN', 'ALLEZ LES BLEUS 2026']]) {
+      const layout = flockLayout(place, { name, number: '88', below, scale: 1.2 });
+      for (const line of [name, below]) {
+        const width =
+          condensedWidth(line, layout.textSize, layout.maxWidth) ??
+          textWidth(line) * layout.textSize;
+        expect(width).toBeLessThan(place.torso);
+      }
+      expect(layout.x - place.torso / 2).toBeGreaterThanOrEqual(0);
+      expect(layout.x + place.torso / 2).toBeLessThanOrEqual(place.width);
+      expect(layout.nameY - layout.textSize * 0.71).toBeGreaterThan(place.top);
+      expect(layout.belowY).toBeLessThan(place.bottom);
+      // Même espace au-dessus et au-dessous du numéro (hors inscription imprimée).
+      if (!place.hasWordmark)
+        expect(layout.numberY - layout.numberSize * 0.71 - layout.nameY).toBeCloseTo(
+          layout.belowY - layout.textSize * 0.71 - layout.numberY,
+          5,
+        );
+    }
   }
 });
 
@@ -74,4 +92,30 @@ test('mode sombre : les couleurs du flocage ne sont pas inversées', async ({ pa
   await page.getByRole('checkbox', { name: /numéro/i }).first().check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('.flock-overlay')).toHaveCSS('filter', /invert/);
+});
+
+test('le texte du bas a la même taille que le nom, sans le réduire beaucoup ni déborder', async ({ page }) => {
+  await page.goto('/produit/france-domicile');
+  const overlay = page.locator('.flock-overlay');
+  const name = overlay.locator('[data-line="name"]');
+  const below = overlay.locator('[data-line="below"]');
+  const size = async () => Number(await name.getAttribute('font-size'));
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Nom', { exact: true }).fill('MBAPPE');
+  await page.getByLabel('Ajouter un numéro').check();
+  await page.getByLabel('Numéro', { exact: true }).fill('7');
+  const full = await size();
+  await page.getByLabel('Ajouter un texte sous le numéro').check();
+  const input = page.getByLabel('Texte sous le numéro', { exact: true });
+  await input.fill('ALLEZ');
+  expect(await size()).toBe(full);
+  await input.fill('ALLEZ LES BLEUS 2026');
+  await expect(below).toHaveText('ALLEZ LES BLEUS 2026');
+  expect(await size()).toBeGreaterThanOrEqual(full * minTextScale - 0.01);
+  await expect(below).toHaveAttribute('font-size', String(await size()));
+  // Rendu réel : le texte reste dans la largeur prévue pour le dos.
+  const src = decodeURIComponent((await page.locator('.gallery-photo img').getAttribute('src'))!);
+  const place = backPrinting(src.match(/\/images\/wix-catalog\/[0-9a-f]+\.webp/)![0])!;
+  const drawn = await below.evaluate((element: SVGTextElement) => element.getBBox().width);
+  expect(drawn).toBeLessThan(place.torso * 0.86);
 });

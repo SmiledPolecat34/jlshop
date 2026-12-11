@@ -2197,3 +2197,12 @@ label {
     animation: none !important;
   }
 }
+
+/* Bouton qui ouvre un sélecteur de fichier : le focus clavier reste visible. */
+label.button {
+  cursor: pointer;
+}
+label.button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

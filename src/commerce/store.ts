@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { FlockSize } from './flocking';
 import {
   defaultConfig,
@@ -374,6 +374,15 @@ export const useShop = create<State>()(
     {
       name: 'jlshop-demo-v1',
       skipHydration: true,
+      // Tant que les données enregistrées n'ont pas été relues, rien n'est écrit :
+      // une écriture trop tôt remplacerait presets et réglages par les défauts.
+      storage: createJSONStorage(() => ({
+        getItem: (key) => localStorage.getItem(key),
+        setItem: (key, value) => {
+          if (useShop.persist.hasHydrated()) localStorage.setItem(key, value);
+        },
+        removeItem: (key) => localStorage.removeItem(key),
+      })),
       merge: (saved, current) => {
         const stored = saved as Partial<State> | undefined;
         let config = current.config;

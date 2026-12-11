@@ -6,8 +6,8 @@ const accent = (page: Page) => page.getByLabel('Couleur d’accent', { exact: tr
 async function openSettings(page: Page) {
   await page.goto(admin);
   await expect(
-    page.frameLocator('iframe[title^="Aperçu"]').locator('.storefront'),
-  ).toBeAttached();
+    page.frameLocator('iframe[title^="Aperçu"]').locator('.storefront').first(),
+  ).toBeAttached({ timeout: 30_000 });
 }
 const stored = (page: Page) =>
   page.evaluate(
@@ -56,8 +56,37 @@ test('un onglet resté ouvert n’écrase pas les couleurs choisies ailleurs', a
 test('effacer les données locales conserve les réglages de la boutique', async ({ page }) => {
   await openSettings(page);
   await accent(page).fill('#aa2255');
-  await page.goto('/cookies');
-  await page.getByRole('button', { name: /Effacer mes données/ }).click();
-  await page.getByRole('button', { name: 'Oui, tout effacer' }).click();
   await expect.poll(async () => (await stored(page))?.accent).toBe('#aa2255');
+  await page.goto('/cookies');
+  const confirm = page.getByRole('button', { name: 'Oui, tout effacer' });
+  // Le premier clic peut précéder l’activation de la page.
+  await expect(async () => {
+    await page.getByRole('button', { name: /Effacer mes données/ }).click({ timeout: 1000 });
+    await expect(confirm).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await confirm.click();
+  await page.waitForLoadState('load');
+  await expect.poll(async () => (await stored(page))?.accent).toBe('#aa2255');
+});
+
+test('un preset enregistré survit aux rechargements et se réimporte', async ({ page }) => {
+  await openSettings(page);
+  await accent(page).fill('#aa2255');
+  await page.getByLabel('Nom du preset').fill('Collection été');
+  await page.getByRole('button', { name: 'Enregistrer ce preset' }).click();
+  const presetNames = () =>
+    page.evaluate(() =>
+      (JSON.parse(localStorage.getItem('jlshop-demo-v1')!).state.presets as { name: string }[]).map((p) => p.name),
+    );
+  for (const route of ['/', '/produit/france-domicile', '/chat', admin]) await page.goto(route);
+  expect(await presetNames()).toEqual(['Collection été']);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter les presets' }).click();
+  const file = await (await download).path();
+  await page.evaluate(() => localStorage.clear());
+  await openSettings(page);
+  await page.getByLabel('Importer des presets').setInputFiles(file);
+  await expect(page.getByText('Presets importés.')).toBeVisible();
+  expect(await presetNames()).toEqual(['Collection été']);
 });

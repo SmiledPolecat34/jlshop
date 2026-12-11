@@ -1,7 +1,11 @@
 'use client';
 
 import { flockSizes, type FlockSize } from '@/commerce/flocking';
-import { backPrinting, flockLayout } from '@/commerce/back-printing';
+import {
+  backPrinting,
+  condensedWidth,
+  flockLayout,
+} from '@/commerce/back-printing';
 
 /**
  * Nom et numéro dessinés sur la photo du dos. Le calque SVG utilise le même
@@ -30,10 +34,13 @@ export function FlockOverlay({
   const place = backPrinting(src);
   if (place?.hasWordmark) name = '';
   if (!place || (!name && !number && !below)) return null;
-  const { x, nameY, numberY, belowY, textSize, numberSize } = flockLayout(
-    place,
-    { name, number, below, scale: flockSizes[size].scale },
-  );
+  const { x, nameY, numberY, belowY, textSize, numberSize, maxWidth } =
+    flockLayout(place, {
+      name,
+      number,
+      below,
+      scale: flockSizes[size].scale,
+    });
   const color = place.dark ? '#ffffff' : '#10162b';
   // Contour opposé : l'inscription reste lisible sur les rayures et empiècements.
   const outline = place.dark ? '#10162b' : '#ffffff';
@@ -59,13 +66,14 @@ export function FlockOverlay({
               x={x}
               y={y}
               fontSize={fontSize}
+              textLength={condensedWidth(text, fontSize, maxWidth)}
+              lengthAdjust="spacingAndGlyphs"
               fill={color}
               stroke={outline}
               strokeOpacity={0.55}
               strokeWidth={fontSize * 0.08}
               opacity={placeholder ? 0.45 : 1}
               textAnchor="middle"
-              dominantBaseline="central"
             >
               {text}
             </text>
