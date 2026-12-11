@@ -133,12 +133,14 @@ test('PSG domicile : le flocage reste centré sur le dos, manches longues compri
   }
 });
 
-test('maillot de trois quarts : le flocage suit l’angle du dos', () => {
+test('maillot de trois quarts : le flocage suit la pente du dos', () => {
   const places = catalogue
     .flatMap((product) => product.gallery ?? [])
     .flatMap((photo) => backPrinting(photo) ?? []);
-  const turned = places.find((place) => place.turned)!;
-  const front = places.find((place) => !place.turned)!;
-  expect(turnTransform(turned, 10, 20)).toBe('translate(10 20) skewY(-4) scale(0.9 1) translate(-10 -20)');
-  expect(turnTransform(front, 10, 20)).toBeUndefined();
+  const turned = places.find((place) => (place.slope ?? 0) > 5)!;
+  const angle = (y: number) => Number(/skewY\((-?[\d.]+)\)/.exec(turnTransform(turned, 0, y)!)![1]);
+  // Elle descend vers la droite, un peu plus en bas qu'en haut.
+  expect(angle(turned.top)).toBeGreaterThan(0);
+  expect(angle(turned.bottom)).toBeGreaterThan(angle(turned.top));
+  expect(turnTransform(places.find((place) => place.slope === undefined)!, 10, 20)).toBeUndefined();
 });

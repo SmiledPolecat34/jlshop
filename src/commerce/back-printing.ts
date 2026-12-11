@@ -22,8 +22,8 @@ export type BackPrinting = {
   dark: boolean;
   /** Une inscription occupe déjà la place du nom : seul le reste est simulé. */
   hasWordmark: boolean;
-  /** Maillot vu de trois quarts, flanc droit visible : le texte suit le dos. */
-  turned: boolean;
+  /** Maillot de trois quarts : pente de son bas en degrés. */
+  slope?: number;
 };
 
 const photoId = /^\/images\/wix-catalog\/([0-9a-f]+)\.webp$/;
@@ -32,7 +32,7 @@ export function backPrinting(src: string): BackPrinting | null {
   const id = photoId.exec(src)?.[1];
   const values = id ? backPhotos[id] : undefined;
   if (!values) return null;
-  const [width, height, x, top, bottom, torso, flags] = values;
+  const [width, height, x, top, bottom, torso, flags, slope] = values;
   return {
     width,
     height,
@@ -42,7 +42,7 @@ export function backPrinting(src: string): BackPrinting | null {
     torso,
     dark: (flags & 1) !== 0,
     hasWordmark: (flags & 2) !== 0,
-    turned: (flags & 4) !== 0,
+    slope,
   };
 }
 
@@ -108,19 +108,19 @@ export function flockLayout(
   return { x: place.x, nameY, numberY, belowY, textSize, numberSize, maxWidth };
 }
 
-/** Inclinaison et resserrement d'une ligne sur un dos de trois quarts. */
-const turnAngle = -4;
+/** Resserrement d'une ligne sur un dos de trois quarts. */
 const turnWidth = 0.9;
 
 /**
- * Perspective d'une ligne centrée en (x, y) : la ligne monte vers le côté le
- * plus proche et se resserre, les verticales restent droites. Le centre de la
- * ligne ne bouge pas.
+ * Perspective d'une ligne centrée en (x, y) : elle prend la pente du maillot,
+ * plus marquée vers le bas, et se resserre. Les verticales restent droites et le
+ * centre de la ligne ne bouge pas.
  */
 export function turnTransform(place: BackPrinting, x: number, y: number) {
-  return place.turned
-    ? `translate(${x} ${y}) skewY(${turnAngle}) scale(${turnWidth} 1) translate(${-x} ${-y})`
-    : undefined;
+  if (place.slope === undefined) return undefined;
+  const depth = Math.min(1, Math.max(0, (y - place.top) / (place.bottom - place.top)));
+  const angle = Math.round(place.slope * (0.4 + 0.6 * depth) * 10) / 10;
+  return `translate(${x} ${y}) skewY(${angle}) scale(${turnWidth} 1) translate(${-x} ${-y})`;
 }
 
 /**
