@@ -22,6 +22,8 @@ export type BackPrinting = {
   dark: boolean;
   /** Une inscription occupe déjà la place du nom : seul le reste est simulé. */
   hasWordmark: boolean;
+  /** Maillot vu de trois quarts, flanc droit visible : le texte suit le dos. */
+  turned: boolean;
 };
 
 const photoId = /^\/images\/wix-catalog\/([0-9a-f]+)\.webp$/;
@@ -40,6 +42,7 @@ export function backPrinting(src: string): BackPrinting | null {
     torso,
     dark: (flags & 1) !== 0,
     hasWordmark: (flags & 2) !== 0,
+    turned: (flags & 4) !== 0,
   };
 }
 
@@ -103,6 +106,21 @@ export function flockLayout(
     (place.hasWordmark ? height * 0.05 : 0);
   const belowY = numberY + gap + textSize * capHeight;
   return { x: place.x, nameY, numberY, belowY, textSize, numberSize, maxWidth };
+}
+
+/** Inclinaison et resserrement d'une ligne sur un dos de trois quarts. */
+const turnAngle = -4;
+const turnWidth = 0.9;
+
+/**
+ * Perspective d'une ligne centrée en (x, y) : la ligne monte vers le côté le
+ * plus proche et se resserre, les verticales restent droites. Le centre de la
+ * ligne ne bouge pas.
+ */
+export function turnTransform(place: BackPrinting, x: number, y: number) {
+  return place.turned
+    ? `translate(${x} ${y}) skewY(${turnAngle}) scale(${turnWidth} 1) translate(${-x} ${-y})`
+    : undefined;
 }
 
 /**

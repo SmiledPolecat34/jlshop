@@ -5,6 +5,7 @@ import {
   backPrinting,
   condensedWidth,
   flockLayout,
+  turnTransform,
 } from '@/commerce/back-printing';
 
 /**
@@ -65,6 +66,7 @@ export function FlockOverlay({
               data-line={line}
               x={x}
               y={y}
+              transform={turnTransform(place, x, y)}
               fontSize={fontSize}
               textLength={condensedWidth(text, fontSize, maxWidth)}
               lengthAdjust="spacingAndGlyphs"

@@ -3,6 +3,7 @@ import {
   backPrinting,
   condensedWidth,
   flockLayout,
+  turnTransform,
   minTextScale,
   textWidth,
 } from '../src/commerce/back-printing';
@@ -130,4 +131,14 @@ test('PSG domicile : le flocage reste centré sur le dos, manches longues compri
     expect(place, id).not.toBeNull();
     expect(Math.abs(place!.x - axis), id).toBeLessThanOrEqual(6);
   }
+});
+
+test('maillot de trois quarts : le flocage suit l’angle du dos', () => {
+  const places = catalogue
+    .flatMap((product) => product.gallery ?? [])
+    .flatMap((photo) => backPrinting(photo) ?? []);
+  const turned = places.find((place) => place.turned)!;
+  const front = places.find((place) => !place.turned)!;
+  expect(turnTransform(turned, 10, 20)).toBe('translate(10 20) skewY(-4) scale(0.9 1) translate(-10 -20)');
+  expect(turnTransform(front, 10, 20)).toBeUndefined();
 });
