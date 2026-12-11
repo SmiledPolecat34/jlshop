@@ -1,13 +1,20 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  ArrowUpDown,
+  ChevronDown,
+  ChevronUp,
+  Link2,
+  Moon,
+  Sun,
+  Unlink2,
+} from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
   darkModeDefaultLabels,
-  darkModeDefaults,
-  darkPaletteKeys,
   darkPaletteLabels,
+  darkModeDefaults,
   type DarkPaletteKey,
   defaultConfig,
   featureLabels,
@@ -15,7 +22,15 @@ import {
   type StoreConfig,
 } from '@/commerce/config';
 import { theme } from '../shared';
-import { autoDarkColors } from '@/commerce/dark-palette';
+import {
+  autoDarkColors,
+  effectiveDark,
+  followLight,
+  isSharedColor,
+  sharedColorKeys,
+  throughFilter,
+} from '@/commerce/dark-palette';
+import type { Scheme } from '@/commerce/color-scheme';
 import { autoFixContrast } from '@/commerce/contrast-autofix';
 import { pickThemeColors, type ThemeColors } from '@/commerce/contrast';
 import { failing, type ContrastPair } from './contrast-scan';
@@ -111,6 +126,7 @@ const savedAtOnce = [
   'onPrimary',
   'onAccent',
   'darkPalette',
+  'linkColors',
   'darkModeEnabled',
   'darkModeDefault',
   'assistantColor',
@@ -118,9 +134,25 @@ const savedAtOnce = [
   'assistantBackground',
 ] as const satisfies readonly (keyof StoreConfig)[];
 
+/** Champs de couleur, communs aux deux modes : seules les valeurs changent. */
+const colorFields = [
+  ['primary', 'Couleur principale'],
+  ['accent', 'Couleur d’accent'],
+  ['text', 'Texte principal'],
+  ['muted', 'Texte secondaire'],
+  ['background', 'Fond de la page'],
+  ['surface', 'Cartes, menus et fenêtres'],
+] as const;
+/** En mode clair, ces deux fonds sont fixes. */
+const lightBackgrounds = { background: '#e8eaf0', surface: '#ffffff' };
+
 function layoutChanges(config: StoreConfig, id: string) {
   const chosen = layouts.find((entry) => entry.id === id)!;
   return {
+    // Couleurs liées : le mode sombre suit la nouvelle disposition.
+    ...(config.linkColors && {
+      darkPalette: followLight(config.darkPalette, ['primary', 'accent']),
+    }),
     primary: chosen.primary,
     accent: chosen.accent,
     sections: [...config.sections]
@@ -164,6 +196,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   } | null>(null);
   const [fixNote, setFixNote] = useState('');
   const [message, setMessage] = useState('');
+  // Mode dont on règle les couleurs ; l'aperçu affiche le même.
+  const [mode, setMode] = useState<Scheme>('light');
   const [sectionType, setSectionType] = useState<StoreConfig['sections'][number]['type']>('hero');
   const [editingPage, setEditingPage] = useState('');
   const [editingCollection, setEditingCollection] = useState('');
@@ -173,6 +207,7 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const [selectedPreset, setSelectedPreset] = useState('');
   const draft = useMemo(() => ({ ...config, ...edits }), [config, edits]);
   const autoDark = useMemo(() => autoDarkColors(draft), [draft]);
+  const editing: Scheme = draft.darkModeEnabled ? mode : 'light';
   const previewConfig = useMemo(() => previewLayout
     ? { ...draft, ...layoutChanges(draft, previewLayout) }
     : draft, [draft, previewLayout]);
@@ -186,6 +221,23 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
   const items = useMemo(() => catalog(overrides), [overrides]);
   function change<K extends keyof StoreConfig>(key: K, value: StoreConfig[K]) {
     if (key === 'primary' || key === 'accent' || key === 'sections') setPreviewLayout(null);
+    if (isSharedColor(key)) {
+      const current = useShop.getState().config;
+      if (current.linkColors) {
+        save({
+          ...current,
+          [key]: value,
+          darkPalette: followLight(current.darkPalette, [key]),
+        });
+        setEdits((previous) =>
+          Object.fromEntries(
+            Object.entries(previous).filter(([name]) => name !== key && name !== 'darkPalette'),
+          ),
+        );
+        setMessage('Couleurs et thème enregistrés.');
+        return;
+      }
+    }
     // Couleurs et thème : enregistrés tout de suite, rien à perdre si la page se
     // recharge ou si le site se verrouille.
     if ((savedAtOnce as readonly string[]).includes(key)) {
@@ -281,6 +333,30 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
     change('darkPalette', fixBackup.darkPalette);
     setFixBackup(null);
     setFixNote('');
+  }
+  function toggleLink() {
+    const current = useShop.getState().config;
+    const linkColors = !current.linkColors;
+    // Délier fige les couleurs sombres affichées ; lier les fait suivre le clair.
+    const shown = effectiveDark(current);
+    const darkPalette = linkColors
+      ? followLight(current.darkPalette)
+      : {
+          ...current.darkPalette,
+          ...Object.fromEntries(sharedColorKeys.map((key) => [key, shown[key]])),
+        };
+    save({ ...current, linkColors, darkPalette });
+    setEdits((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(([name]) => name !== 'darkPalette'),
+      ),
+    );
+    setPreviewLayout(null);
+    setMessage(
+      linkColors
+        ? 'Couleurs liées : le mode sombre suit le mode clair.'
+        : 'Couleurs distinctes : chaque mode garde les siennes.',
+    );
   }
   function move(index: number, offset: number) {
     const next = [...draft.sections];
@@ -475,33 +551,147 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 required
               />
             </label>
-            <div className="two-fields">
-              <label>
-                Couleur principale
-                <input
-                  type="color"
-                  value={draft.primary}
-                  onChange={(event) => change('primary', event.target.value)}
-                />
-              </label>
-              <label>
-                Couleur d’accent
-                <input
-                  type="color"
-                  value={draft.accent}
-                  onChange={(event) => change('accent', event.target.value)}
-                />
-              </label>
+            <h3>Couleurs</h3>
+            <div className="mode-switch" role="group" aria-label="Mode dont régler les couleurs">
+              {(
+                [
+                  ['light', 'Clair', Sun],
+                  ['dark', 'Sombre', Moon],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={editing === value}
+                  disabled={value === 'dark' && !draft.darkModeEnabled}
+                  onClick={() => setMode(value)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
             </div>
-            <ContrastReport
-              colors={draft}
-              previewIssues={previewIssues.light}
-              onChange={(key, hex) => change(key, hex)}
-              onAutoFix={autoFix}
-              busy={fixing}
-              onRestore={fixBackup ? restoreFix : undefined}
-              fixNote={fixNote}
-            />
+            <button
+              type="button"
+              className={'button link-colors ' + (draft.linkColors ? 'dark' : 'outline')}
+              aria-pressed={draft.linkColors}
+              onClick={toggleLink}
+            >
+              {draft.linkColors ? (
+                <Link2 size={16} aria-hidden="true" />
+              ) : (
+                <Unlink2 size={16} aria-hidden="true" />
+              )}
+              Lier les couleurs clair et sombre
+            </button>
+            <p className="muted">
+              {draft.linkColors
+                ? 'Liées : une couleur modifiée dans un mode est reportée dans l’autre.'
+                : 'Distinctes : chaque mode garde ses propres couleurs.'}
+            </p>
+            <div className="two-fields">
+              {colorFields.map(([key, label]) => {
+                const shared = isSharedColor(key);
+                const fixed = editing === 'light' && !shared;
+                const value =
+                  editing === 'dark'
+                    ? draft.darkPalette[key] || autoDark[key]
+                    : shared
+                      ? draft[key]
+                      : lightBackgrounds[key];
+                return (
+                  <div className="color-field" key={key}>
+                    <label>
+                      {label}
+                      <input
+                        type="color"
+                        disabled={fixed}
+                        value={value}
+                        onChange={(event) => {
+                          const hex = event.target.value;
+                          if (editing === 'light') {
+                            if (shared) change(key, hex);
+                          } else if (shared && draft.linkColors) {
+                            change(key, throughFilter(hex));
+                          } else {
+                            change('darkPalette', { ...draft.darkPalette, [key]: hex });
+                          }
+                        }}
+                      />
+                    </label>
+                    {fixed ? (
+                      <small className="muted">Fixe en mode clair</small>
+                    ) : editing === 'dark' && draft.darkPalette[key] ? (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() =>
+                          change('darkPalette', { ...draft.darkPalette, [key]: '' })
+                        }
+                      >
+                        Revenir à l’automatique
+                      </button>
+                    ) : editing === 'dark' ? (
+                      <small className="muted">Automatique</small>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            {editing === 'light' ? (
+              <ContrastReport
+                colors={draft}
+                previewIssues={previewIssues.light}
+                onChange={(key, hex) => change(key, hex)}
+                onAutoFix={autoFix}
+                busy={fixing}
+                onRestore={fixBackup ? restoreFix : undefined}
+                fixNote={fixNote}
+              />
+            ) : (
+              <DarkContrast
+                config={draft}
+                previewIssues={previewIssues.dark}
+                onAutoFix={autoFix}
+                busy={fixing}
+                onRestore={fixBackup ? restoreFix : undefined}
+                fixNote={fixNote}
+              />
+            )}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.darkModeEnabled}
+                onChange={(event) =>
+                  change('darkModeEnabled', event.target.checked)
+                }
+              />{' '}
+              Afficher le bouton lune / soleil dans l’en-tête
+            </label>
+            <label>
+              Thème à la première visite
+              <select
+                value={draft.darkModeDefault}
+                disabled={!draft.darkModeEnabled}
+                onChange={(event) =>
+                  change(
+                    'darkModeDefault',
+                    event.target.value as StoreConfig['darkModeDefault'],
+                  )
+                }
+              >
+                {darkModeDefaults.map((value) => (
+                  <option key={value} value={value}>
+                    {darkModeDefaultLabels[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">
+              Le choix du visiteur est conservé sur son appareil et prime sur ce
+              réglage. Les photos, le hero et les cartes de collection gardent
+              leurs couleurs d’origine.
+            </p>
             <label>
               Typographie
               <select
@@ -572,91 +762,6 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
               />
             </label>
             {featuredPickers}
-          </article>
-          <article className="panel stack assistant-settings dark-mode-settings">
-            <h2>Mode sombre</h2>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={draft.darkModeEnabled}
-                onChange={(event) =>
-                  change('darkModeEnabled', event.target.checked)
-                }
-              />{' '}
-              Afficher le bouton lune / soleil dans l’en-tête
-            </label>
-            <label>
-              Thème à la première visite
-              <select
-                value={draft.darkModeDefault}
-                disabled={!draft.darkModeEnabled}
-                onChange={(event) =>
-                  change(
-                    'darkModeDefault',
-                    event.target.value as StoreConfig['darkModeDefault'],
-                  )
-                }
-              >
-                {darkModeDefaults.map((value) => (
-                  <option key={value} value={value}>
-                    {darkModeDefaultLabels[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="muted">
-              Le choix du visiteur est conservé sur son appareil et prime sur ce
-              réglage. Désactivé, la boutique reste toujours en mode clair.
-            </p>
-            <h3>Couleurs du mode sombre</h3>
-            <p className="muted">
-              Clique sur la lune ou le soleil dans l’aperçu pour voir ces
-              couleurs : ce bouton ne change que le simulateur.
-            </p>
-            <div className="two-fields">
-              {darkPaletteKeys.map((key) => (
-                <label key={key}>
-                  {darkPaletteLabels[key]}
-                  <input
-                    type="color"
-                    disabled={!draft.darkModeEnabled}
-                    value={draft.darkPalette[key] || autoDark[key]}
-                    onChange={(event) =>
-                      change('darkPalette', {
-                        ...draft.darkPalette,
-                        [key]: event.target.value,
-                      })
-                    }
-                  />
-                  {draft.darkPalette[key] ? (
-                    <button
-                      type="button"
-                      className="text-link"
-                      onClick={() =>
-                        change('darkPalette', { ...draft.darkPalette, [key]: '' })
-                      }
-                    >
-                      Revenir à l’automatique
-                    </button>
-                  ) : (
-                    <small className="muted">Automatique</small>
-                  )}
-                </label>
-              ))}
-            </div>
-            <DarkContrast
-              config={draft}
-              previewIssues={previewIssues.dark}
-              onAutoFix={autoFix}
-              busy={fixing}
-              onRestore={fixBackup ? restoreFix : undefined}
-              fixNote={fixNote}
-            />
-            <p className="muted">
-              Les photos, le hero et les cartes de collection gardent leurs
-              couleurs d’origine. Les couleurs laissées en automatique se
-              déduisent du thème clair.
-            </p>
           </article>
           <article className="panel stack assistant-settings">
             <h2>Assistant IA</h2>
@@ -1068,6 +1173,8 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
         </form>
         <StorePreview
           config={previewConfig}
+          scheme={mode}
+          onScheme={setMode}
           items={items}
           onIssues={setPreviewIssues}
           onMeasure={onMeasure}

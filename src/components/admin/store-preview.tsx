@@ -44,8 +44,13 @@ export function StorePreview({
   initialOrientation = 'portrait',
   onClose,
   actions,
+  scheme: shownScheme,
+  onScheme,
 }: {
   config: StoreConfig;
+  /** Thème affiché, quand la page qui contient l'aperçu le pilote. */
+  scheme?: Scheme;
+  onScheme?: (scheme: Scheme) => void;
   items: Product[];
   /** Textes non conformes repérés dans l'aperçu, pour le thème clair et le thème sombre. */
   onIssues?: (counts: { light: number; dark: number }) => void;
@@ -185,7 +190,9 @@ export function StorePreview({
   // Contrastes réels de l'aperçu : on repère les textes illisibles et on les
   // entoure en rouge. Le contrôle est refait à chaque modification de l'aperçu,
   // pour les deux thèmes (clair et sombre).
-  const [previewScheme, setPreviewScheme] = useState<Scheme>('light');
+  const [ownScheme, setOwnScheme] = useState<Scheme>('light');
+  const previewScheme = shownScheme ?? ownScheme;
+  const setPreviewScheme = onScheme ?? setOwnScheme;
   const scheme = config.darkModeEnabled ? previewScheme : 'light';
   useEffect(() => {
     if (!frameDocument?.body) return;
@@ -476,6 +483,8 @@ export function StorePreview({
         >
           {zoomOpen && (
             <StorePreview
+            scheme={previewScheme}
+            onScheme={setPreviewScheme}
               config={config}
               items={items}
               expanded

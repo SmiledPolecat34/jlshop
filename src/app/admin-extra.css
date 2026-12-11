@@ -347,3 +347,44 @@
   border-radius: 6px;
   font-weight: 800;
 }
+
+/* Un seul bloc de couleurs : choix du mode dont on règle les valeurs. */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #eef0f5;
+}
+.mode-switch button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #283e91;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mode-switch button[aria-pressed='true'] {
+  background: #101a32;
+  color: #fff;
+}
+.mode-switch button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.color-field {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  align-content: start;
+}
+.color-field label {
+  justify-self: stretch;
+}

@@ -33,6 +33,21 @@ export function throughFilter(hex: string) {
   );
 }
 
+/** Couleurs présentes dans les deux modes, que l'on peut lier. */
+export const sharedColorKeys = ['primary', 'accent', 'text', 'muted'] as const;
+export type SharedColorKey = (typeof sharedColorKeys)[number];
+export const isSharedColor = (key: string): key is SharedColorKey =>
+  (sharedColorKeys as readonly string[]).includes(key);
+
+/** Remet les couleurs sombres communes en automatique : elles suivent le clair. */
+export const followLight = (
+  palette: StoreConfig['darkPalette'],
+  keys: readonly SharedColorKey[] = sharedColorKeys,
+): StoreConfig['darkPalette'] => ({
+  ...palette,
+  ...Object.fromEntries(keys.map((key) => [key, ''])),
+});
+
 /** Couleur affichée en mode sombre quand le réglage est laissé en automatique. */
 export const autoDarkColors = (config: StoreConfig) => ({
   background: throughFilter('#e8eaf0'),

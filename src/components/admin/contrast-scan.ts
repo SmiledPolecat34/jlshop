@@ -201,6 +201,17 @@ export function collectBothSchemes(
     dark: theme(config, true) as Record<string, string>,
   };
   const names = new Set([...Object.keys(themes.light), ...Object.keys(themes.dark)]);
+  // On rétablit le style exact d'avant la mesure : le recalculer depuis une
+  // configuration périmée laisserait d'anciennes couleurs dans l'aperçu.
+  const kept = [root, ...storefronts].map(
+    (element) => [element, element.getAttribute('style')] as const,
+  );
+  const restore = () => {
+    apply(root, shown);
+    for (const [element, style] of kept)
+      if (style === null) element.removeAttribute('style');
+      else element.setAttribute('style', style);
+  };
   const swap = (scheme: 'light' | 'dark') => {
     apply(root, scheme);
     for (const element of storefronts)
@@ -218,7 +229,7 @@ export function collectBothSchemes(
       : (['light'] as const)) {
       if (scheme !== shown) swap(scheme);
       result[scheme] = collectPairs(doc);
-      if (scheme !== shown) swap(shown);
+      if (scheme !== shown) restore();
     }
     // Recalcule le style avec les transitions coupées : le thème rétabli ne
     // doit pas s'animer depuis l'état de mesure.

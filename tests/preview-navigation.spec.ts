@@ -49,6 +49,8 @@ test('la correction automatique règle tous les contrastes, clair et sombre', as
     .first();
   await expect(note).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.contrast-summary').first()).toContainText('Conforme WCAG AA');
+  const modes = page.getByRole('group', { name: 'Mode dont régler les couleurs' });
+  await modes.getByRole('button', { name: 'Sombre' }).click();
   await expect(page.getByLabel('Contraste du mode sombre (RGAA)')).toContainText(
     'Mode sombre conforme RGAA 3.2',
   );
@@ -57,6 +59,7 @@ test('la correction automatique règle tous les contrastes, clair et sombre', as
   );
 
   // « Revenir » rétablit l'accent d'origine.
+  await modes.getByRole('button', { name: 'Clair' }).click();
   await page.getByRole('button', { name: 'Revenir à mes couleurs d’origine' }).first().click();
   await expect(page.getByLabel('Couleur d’accent', { exact: true }).first()).toHaveValue('#ffd400');
 });

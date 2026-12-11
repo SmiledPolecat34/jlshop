@@ -1,0 +1,79 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const admin = '/admin/settings/storefront';
+const shop = (page: Page) =>
+  page.frameLocator('iframe[title="Aperçu ordinateur"]').locator('.storefront').first();
+const modes = (page: Page) => page.getByRole('group', { name: 'Mode dont régler les couleurs' });
+const link = (page: Page) => page.getByRole('button', { name: 'Lier les couleurs clair et sombre' });
+const accent = (page: Page) => page.getByLabel('Couleur d’accent', { exact: true });
+const mode = (page: Page, name: 'Clair' | 'Sombre') => modes(page).getByRole('button', { name });
+const palette = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('jlshop-demo-v1')!).state.config.darkPalette);
+const shownVars = (page: Page) =>
+  shop(page).evaluate((element: HTMLElement) =>
+    Object.fromEntries(
+      ['--ink', '--accent', '--on-ink', '--accent-on-dark'].map((name) => [name, element.style.getPropertyValue(name)]),
+    ),
+  );
+
+async function open(page: Page) {
+  await page.goto(admin);
+  await expect(shop(page)).toBeAttached({ timeout: 40_000 });
+}
+
+test('un seul bloc de couleurs : le choix Clair / Sombre change les valeurs et l’aperçu', async ({ page }) => {
+  await open(page);
+  await accent(page).fill('#2a7048');
+  await expect(page.getByLabel('Couleur d’accent', { exact: true })).toHaveCount(1);
+  await mode(page, 'Sombre').click();
+  await expect(accent(page)).not.toHaveValue('#2a7048');
+  await expect(page.frameLocator('iframe[title="Aperçu ordinateur"]').locator('html')).toHaveAttribute('data-theme', 'dark');
+  // La lune / soleil de l’aperçu pilote le même choix.
+  await shop(page).locator('.theme-toggle').first().dispatchEvent('click');
+  await expect(mode(page, 'Clair')).toHaveAttribute('aria-pressed', 'true');
+  await expect(accent(page)).toHaveValue('#2a7048');
+});
+
+test('couleurs liées : un changement vaut pour les deux modes', async ({ page }) => {
+  await open(page);
+  await expect(link(page)).toHaveAttribute('aria-pressed', 'true');
+  await mode(page, 'Sombre').click();
+  await accent(page).fill('#88cc99');
+  expect((await palette(page)).accent).toBe('');
+  await mode(page, 'Clair').click();
+  await expect(accent(page)).not.toHaveValue('#3d7fad');
+});
+
+test('couleurs distinctes : chaque mode garde les siennes, et l’aperçu suit', async ({ page }) => {
+  await open(page);
+  await link(page).click();
+  await expect(link(page)).toHaveAttribute('aria-pressed', 'false');
+  await mode(page, 'Sombre').click();
+  await accent(page).fill('#d8b377');
+  await mode(page, 'Clair').click();
+  await accent(page).fill('#2a7048');
+  await mode(page, 'Sombre').click();
+  await expect(accent(page)).toHaveValue('#d8b377');
+  // Relier : le sombre suit de nouveau le clair, y compris dans l’aperçu.
+  const distinct = await shownVars(page);
+  await link(page).click();
+  expect((await palette(page)).accent).toBe('');
+  await expect.poll(() => shownVars(page)).not.toEqual(distinct);
+});
+
+test('après des changements, l’aperçu montre les mêmes couleurs qu’une page rechargée', async ({ page }) => {
+  await open(page);
+  await mode(page, 'Sombre').click();
+  await accent(page).fill('#88cc99');
+  const disposition = page.getByLabel('Disposition de départ');
+  await disposition.selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Appliquer la disposition' }).click();
+  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
+  await mode(page, 'Clair').click();
+  await mode(page, 'Sombre').click();
+  await page.waitForTimeout(1200);
+  const live = await shownVars(page);
+  await open(page);
+  await mode(page, 'Sombre').click();
+  await expect.poll(() => shownVars(page)).toEqual(live);
+});

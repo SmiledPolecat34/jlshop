@@ -2200,6 +2200,9 @@ label {
 
 /* Bouton qui ouvre un sélecteur de fichier : le focus clavier reste visible. */
 label.button {
+  /* Contient le champ de fichier masqué, sinon il élargit la page. */
+  position: relative;
+  overflow: hidden;
   cursor: pointer;
 }
 label.button:focus-within {

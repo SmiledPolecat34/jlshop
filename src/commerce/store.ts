@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { sharedColorKeys } from './dark-palette';
 import type { FlockSize } from './flocking';
 import {
   defaultConfig,
@@ -389,6 +390,13 @@ export const useShop = create<State>()(
         if (stored?.config) {
           try {
             config = configuration.validate(stored.config);
+            // Réglage créé avant le lien clair / sombre : des couleurs sombres
+            // choisies à la main restent distinctes.
+            if (
+              !('linkColors' in stored.config) &&
+              sharedColorKeys.some((key) => config.darkPalette[key])
+            )
+              config = { ...config, linkColors: false };
             // Ancienne palette par défaut : bascule vers noir, blanc et bleu.
             if (
               config.accent === legacyPalette.accent &&

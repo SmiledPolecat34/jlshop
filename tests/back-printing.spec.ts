@@ -119,3 +119,15 @@ test('le texte du bas a la même taille que le nom, sans le réduire beaucoup ni
   const drawn = await below.evaluate((element: SVGTextElement) => element.getBBox().width);
   expect(drawn).toBeLessThan(place.torso * 0.86);
 });
+
+test('PSG domicile : le flocage reste centré sur le dos, manches longues comprises', () => {
+  // Axe du dos relevé à l'œil sur ces deux vues de trois quarts.
+  for (const [id, axis] of [
+    ['617d588d5308717fb664db99', 424],
+    ['9623c46abf8a86477181622f', 423],
+  ] as const) {
+    const place = backPrinting(`/images/wix-catalog/${id}.webp`);
+    expect(place, id).not.toBeNull();
+    expect(Math.abs(place!.x - axis), id).toBeLessThanOrEqual(6);
+  }
+});
