@@ -28,6 +28,7 @@ import {
 import { euros, total, type Order } from '@/commerce/data';
 import type { StoreConfig } from '@/commerce/config';
 import { accessibleLabel } from '@/commerce/accessibility';
+import { LineOptions } from '../order-options';
 
 function useHydrated() {
   return useSyncExternalStore(
@@ -284,7 +285,7 @@ function OrderCard({ order }: { order: Order }) {
         {order.lines.map((line) => (
           <li key={line.key}>
             {line.quantity} × {line.name} · taille {line.size}
-            {line.printing && ' · ' + line.printing}
+            <LineOptions line={line} />
           </li>
         ))}
       </ul>

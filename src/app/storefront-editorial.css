@@ -1756,3 +1756,33 @@
     transform: none !important;
   }
 }
+
+.line-options {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.line-options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 0.8125rem;
+}
+.line-options span {
+  color: var(--muted, #596071);
+}
+.line-options strong {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  letter-spacing: 0.04em;
+}
+.line-options em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+}

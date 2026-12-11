@@ -257,6 +257,8 @@ export const orderStatuses = [
   'Expédiée',
 ] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
+/** Option choisie en plus de l'article (flocage, texte…), avec son supplément. */
+export type LineOption = { label: string; value: string; fee?: number };
 export type CartLine = {
   key: string;
   product: string;
@@ -266,6 +268,7 @@ export type CartLine = {
   quantity: number;
   unitPrice: number;
   printing: string;
+  options?: LineOption[];
 };
 export type OrderShipping = {
   carrier: string;

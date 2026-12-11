@@ -242,6 +242,17 @@ export function ProductPage({
       quantity: qty,
       unitPrice: product.price + extras,
       printing: custom,
+      options: [
+        personalization && withName
+          ? { label: 'Nom floqué', value: String(data.get('name')).trim().toUpperCase(), fee: nameFee }
+          : null,
+        personalization && withNumber
+          ? { label: 'Numéro floqué', value: String(data.get('number')).trim(), fee: numberFee }
+          : null,
+        includesUnderNumber
+          ? { label: 'Texte sous le numéro', value: below, fee: underNumberFee }
+          : null,
+      ].filter((option) => option !== null),
     });
     setAdded(true);
   }

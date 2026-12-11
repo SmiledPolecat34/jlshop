@@ -116,3 +116,27 @@ test('la réduction se déduit du prix saisi', () => {
   expect(applyDiscount(90.99, 'amount', 60)).toEqual({ price: 30.99, previousPrice: 90.99 });
   expect(applyDiscount(30.99, 'amount', 0)).toEqual({ price: 30.99, previousPrice: 0 });
 });
+
+test('le suivi détaille le flocage choisi et son contenu', async ({ page }) => {
+  await page.goto('/produit/france-domicile');
+  await page.getByText('M', { exact: true }).click();
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Nom', { exact: true }).fill('Mbappé');
+  await page.getByLabel('Ajouter un numéro').check();
+  await page.getByLabel('Numéro', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'Ajouter au panier' }).click();
+  await page.getByRole('link', { name: 'Voir le panier' }).click();
+  await page.getByRole('link', { name: 'Passer la commande' }).click();
+  await page.getByLabel('Nom complet').fill('Personne Test');
+  await page.getByLabel('Adresse e-mail', { exact: true }).fill('test@example.test');
+  await page.getByLabel('Adresse', { exact: true }).fill('12 rue du Stade');
+  await page.getByLabel('Code postal', { exact: true }).fill('75011');
+  await page.getByLabel('Ville', { exact: true }).fill('Paris');
+  await page.getByRole('button', { name: 'Confirmer la commande fictive' }).click();
+  const options = page.getByRole('list', { name: 'Options choisies' });
+  await expect(options).toContainText('Nom floqué');
+  await expect(options).toContainText('MBAPPÉ');
+  await expect(options).toContainText('Numéro floqué');
+  await expect(options).toContainText('10');
+  await expect(options).toContainText('+2,50');
+});

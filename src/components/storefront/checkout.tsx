@@ -24,6 +24,7 @@ import { ProductImage } from '../shared';
 import { Crumb } from './chrome';
 import { Quantity } from './product';
 import { ShipmentTracking } from '../shipment-tracking';
+import { LineOptions } from '../order-options';
 
 export function Basket({
   config,
@@ -522,10 +523,8 @@ export function Tracking({ config }: { config: StoreConfig }) {
                         <strong>
                           {line.quantity} × {line.name}
                         </strong>
-                        <p>
-                          Taille {line.size}
-                          {line.printing && ' · Flocage ' + line.printing}
-                        </p>
+                        <p>Taille {line.size}</p>
+                        <LineOptions line={line} />
                       </div>
                       <span className="tracking-line-price">
                         {euros(line.quantity * line.unitPrice)}

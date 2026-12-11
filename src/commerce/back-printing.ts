@@ -24,6 +24,8 @@ export type BackPrinting = {
   hasWordmark: boolean;
   /** Maillot de trois quarts : pente de son bas en degrés. */
   slope?: number;
+  /** Maillot de trois quarts : hauteur de l'aisselle, en part de la hauteur du dos. */
+  armpit?: number;
 };
 
 const photoId = /^\/images\/wix-catalog\/([0-9a-f]+)\.webp$/;
@@ -32,7 +34,7 @@ export function backPrinting(src: string): BackPrinting | null {
   const id = photoId.exec(src)?.[1];
   const values = id ? backPhotos[id] : undefined;
   if (!values) return null;
-  const [width, height, x, top, bottom, torso, flags, slope] = values;
+  const [width, height, x, top, bottom, torso, flags, slope, armpit] = values;
   return {
     width,
     height,
@@ -43,6 +45,7 @@ export function backPrinting(src: string): BackPrinting | null {
     dark: (flags & 1) !== 0,
     hasWordmark: (flags & 2) !== 0,
     slope,
+    armpit,
   };
 }
 
@@ -105,7 +108,20 @@ export function flockLayout(
     numberSize * capHeight +
     (place.hasWordmark ? height * 0.05 : 0);
   const belowY = numberY + gap + textSize * capHeight;
-  return { x: place.x, nameY, numberY, belowY, textSize, numberSize, maxWidth };
+  // Maillot de côté : tout le bloc descend pour centrer le numéro à hauteur d'aisselle.
+  const shift =
+    place.armpit === undefined
+      ? 0
+      : place.top + place.armpit * height - (numberY - (numberSize * capHeight) / 2);
+  return {
+    x: place.x,
+    nameY: nameY + shift,
+    numberY: numberY + shift,
+    belowY: belowY + shift,
+    textSize,
+    numberSize,
+    maxWidth,
+  };
 }
 
 /** Resserrement d'une ligne sur un dos de trois quarts. */

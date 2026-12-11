@@ -7,6 +7,7 @@ import { type StoreConfig } from '@/commerce/config';
 import { euros, orderStatuses, total, type OrderStatus } from '@/commerce/data';
 import { mockOrders } from '@/commerce/services';
 import { ShipmentTracking } from '../shipment-tracking';
+import { LineOptions } from '../order-options';
 import { Button } from '../ui/button';
 import { Download } from 'lucide-react';
 import { downloadCsv } from '@/commerce/csv';
@@ -224,12 +225,12 @@ export function Orders({ config }: { config: StoreConfig }) {
                   </strong>
                   <p className="muted">
                     Taille {line.size}
-                    {line.printing && ' · ' + line.printing}
                     {config.features.suppliers &&
                       ' · ' +
                         (suppliers.find((item) => item.id === line.supplier)
                           ?.name ?? 'Fournisseur non associé')}
                   </p>
+                  <LineOptions line={line} />
                 </div>
               ))}
               <label>
