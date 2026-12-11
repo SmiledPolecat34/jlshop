@@ -202,14 +202,20 @@ export const useShop = create<State>()(
       },
       cart: [],
       presets: [],
+      // Un nom déjà pris met à jour le preset au lieu d'en créer un doublon.
       savePreset: (name, config) =>
-        set(({ presets }) => ({
-          presets: [...presets, {
-            id: crypto.randomUUID(),
-            name: name.trim(),
-            config: configuration.validate(config),
-          }],
-        })),
+        set(({ presets }) => {
+          const label = name.trim();
+          const saved = configuration.validate(config);
+          const known = presets.find((preset) => preset.name === label);
+          return {
+            presets: known
+              ? presets.map((preset) =>
+                  preset === known ? { ...preset, config: saved } : preset,
+                )
+              : [...presets, { id: crypto.randomUUID(), name: label, config: saved }],
+          };
+        }),
       removePreset: (id) =>
         set(({ presets }) => ({ presets: presets.filter((preset) => preset.id !== id) })),
       flockDrafts: {},
