@@ -733,3 +733,27 @@
 .color-field label {
   justify-self: stretch;
 }
+
+.discount-fields {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.discount-fields legend {
+  padding: 0 6px;
+  font-weight: 800;
+}
+.discount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 10px;
+}
+.discount-preview {
+  margin: 0;
+}
+.discount-preview span {
+  font-weight: 800;
+}

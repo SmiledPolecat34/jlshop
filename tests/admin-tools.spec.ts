@@ -7,7 +7,7 @@ test('l’export tableur neutralise les formules et garde la virgule décimale',
 
 test('commandes : filtre par statut, changement groupé et export', async ({ page }) => {
   await page.goto('/admin/commandes');
-  const filters = page.getByRole('group', { name: 'Filtrer par statut' });
+  const filters = page.getByRole('group', { name: 'Filtrer les commandes' });
   const rows = page.locator('.order-row');
   await expect(async () => {
     await filters.getByRole('button', { name: /^À transmettre/ }).click();
@@ -68,4 +68,29 @@ test('le mode sombre de l’administration est conservé et ne touche pas la bou
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.goto('/');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+});
+
+test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ page }) => {
+  await page.goto('/admin/produits');
+  const discount = page.getByLabel('Montant de la réduction');
+  const save = page.getByRole('button', { name: 'Enregistrer le produit' });
+  await expect(async () => {
+    await discount.fill('10');
+    await save.click();
+    await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
+  }).toPass();
+  await page.goto('/produit/psg-domicile');
+  await expect(page.locator('.price-saving')).toHaveText(/10,00/);
+  await expect(page.locator('.product-price-panel del')).toHaveText(/40,99/);
+
+  await page.goto('/admin/produits');
+  await expect(discount).toHaveValue('10');
+  await expect(async () => {
+    await discount.fill('');
+    await save.click();
+    await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
+  }).toPass();
+  await page.goto('/produit/psg-domicile');
+  await expect(page.locator('.price-main')).toContainText('30');
+  await expect(page.locator('.product-price-panel del')).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTab } from './tabs';
 
 const radio = (page: Page, name: string) => page.getByRole('radio', { name });
 const primary = (page: Page) => page.getByLabel('Couleur principale', { exact: true });
@@ -36,7 +37,9 @@ test('les dispositions se prévisualisent sans toucher aux couleurs et ne sont a
 
 test('enregistrer une autre modification ne conserve pas une disposition seulement prévisualisée', async ({ page }) => {
   await open(page);
+  await openTab(page, 'Identité');
   await page.getByLabel('Nom de la boutique', { exact: true }).fill('Boutique personnalisée');
+  await openTab(page, 'Dispositions');
   await radio(page, 'Nouveautés en avant').check();
   await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
   await open(page);

@@ -13,7 +13,7 @@ import { catalogPhotos } from './photos';
 export type ProductOverrides = Record<
   string,
   Partial<
-    Pick<Product, 'image' | 'imageSourceId' | 'price' | 'name' | 'supplier' | 'soldOut'>
+    Pick<Product, 'image' | 'imageSourceId' | 'price' | 'previousPrice' | 'name' | 'supplier' | 'soldOut'>
   >
 >;
 export type CheckoutDetails = {
@@ -61,9 +61,13 @@ function resolveProduct(
   const photo = custom?.image
     ? photosById.get(custom.imageSourceId ?? '')
     : firstPhotoByProduct.get(product.id);
+  // 0 (réduction retirée) ou un prix barré dépassé par le prix : aucune réduction.
+  const price = custom?.price ?? product.price;
+  const previous = custom?.previousPrice ?? product.previousPrice;
   return {
     ...product,
     ...custom,
+    previousPrice: previous && previous > price ? previous : undefined,
     image: custom?.image ?? photo?.image ?? product.image,
     gallery: custom?.image ? undefined : product.gallery,
     imageSourceId: photo?.id,

@@ -123,7 +123,7 @@ export function Orders({ config }: { config: StoreConfig }) {
       <div className="order-layout">
         <div className="panel stack">
           <FilterChips
-            label="Filtrer par statut"
+            label="Filtrer les commandes"
             value={only}
             onChange={setOnly}
             options={[
