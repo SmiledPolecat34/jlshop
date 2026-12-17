@@ -80,7 +80,7 @@ export function Admin({ path }: { path: string }) {
         }
       }}>
         <div className="admin-brand">
-          <Logo config={defaultConfig} />
+          <Logo config={defaultConfig} scheme="dark" />
           <span className="admin-badge">Admin</span>
           <AdminThemeSwitch />
           <button

@@ -22,6 +22,8 @@ import {
   darkModeDefaults,
   type DarkPaletteKey,
   defaultConfig,
+  defaultLogoDark,
+  defaultLogoLight,
   featureLabels,
   typographies,
   type StoreConfig,
@@ -42,6 +44,7 @@ import { failing, type ContrastPair } from './contrast-scan';
 import { Home } from '../storefront/home';
 import { Heading } from './heading';
 import { ColorField } from './color-field';
+import { LogoField } from './logo-field';
 import { darkBackground, lightBackground, readableOn } from '@/commerce/color-bounds';
 import { ContrastReport, keyLabels } from './contrast-report';
 import { DarkContrast } from './dark-contrast';
@@ -843,14 +846,22 @@ export function SettingsPage({ config }: { config: StoreConfig }) {
                 required
               />
             </label>
-            <label>
-              Logo (chemin ou URL)
-              <input
-                value={draft.logo}
-                onChange={(event) => change('logo', event.target.value)}
-                required
-              />
-            </label>
+            <LogoField
+              label="Logo du mode jour"
+              hint="Affiché sur fond clair. Un logo foncé sur fond transparent convient le mieux."
+              value={draft.logo}
+              fallback={defaultLogoLight}
+              background="light"
+              onChange={(value) => change('logo', value)}
+            />
+            <LogoField
+              label="Logo du mode nuit"
+              hint="Affiché en mode sombre. Un logo clair sur fond transparent convient le mieux."
+              value={draft.logoDark}
+              fallback={defaultLogoDark}
+              background="dark"
+              onChange={(value) => change('logoDark', value)}
+            />
             <label>
               Favicon (chemin ou URL)
               <input

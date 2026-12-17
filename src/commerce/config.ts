@@ -74,6 +74,9 @@ export const darkPaletteLabels = {
 export type DarkPaletteKey = keyof typeof darkPaletteLabels;
 export const darkPaletteKeys = Object.keys(darkPaletteLabels) as DarkPaletteKey[];
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
+export const defaultLogoLight = '/images/logo-light.png';
+export const defaultLogoDark = '/images/logo-dark.png';
+export const defaultFavicon = '/images/favicon.png';
 const imageSource = z.string().regex(/^(\/(?!\/)|https?:\/\/|data:image\/).+/i);
 const redirectUrl = z.string().regex(/^(?:\/(?!\/)[^\s]*|#[^\s]+|https?:\/\/[^\s]+)$/i);
 const navItem = z.object({
@@ -83,7 +86,10 @@ const navItem = z.object({
 });
 export const configSchema = z.object({
   name: z.string().trim().min(1),
+  /** Logo du mode jour (fond clair). */
   logo: imageSource,
+  /** Logo du mode nuit (fond sombre). */
+  logoDark: imageSource.default(defaultLogoDark),
   favicon: imageSource,
   primary: color,
   accent: color,
@@ -169,8 +175,9 @@ export type Section = StoreConfig['sections'][number];
 
 export const defaultConfig: StoreConfig = configSchema.parse({
   name: 'JLSHOP',
-  logo: '/images/logo.jpeg',
-  favicon: '/images/logo.jpeg',
+  logo: defaultLogoLight,
+  logoDark: defaultLogoDark,
+  favicon: defaultFavicon,
   primary: '#0a0f1a',
   accent: '#3d7fad',
   text: '#10162b',

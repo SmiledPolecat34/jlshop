@@ -6,7 +6,13 @@ import { GATE_COOKIE, gateBypassed, gateConfig, verifyToken } from '@/lib/pin';
  * par l'écran de saisie du code PIN. Seuls la page /pin, son API et le logo
  * affiché sur cet écran restent ouverts.
  */
-const OPEN_PATHS = new Set(['/pin', '/api/pin', '/images/logo.jpeg', '/favicon.ico']);
+const OPEN_PATHS = new Set([
+  '/pin',
+  '/api/pin',
+  '/images/logo-dark.png',
+  '/images/favicon.png',
+  '/favicon.ico',
+]);
 
 function locked(status: number, body: string, type: string) {
   return new NextResponse(body, {

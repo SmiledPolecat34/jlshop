@@ -78,18 +78,41 @@ export function theme(config: StoreConfig, dark = false) {
   } as CSSProperties;
 }
 
-export function Logo({ config }: { config: StoreConfig }) {
+/**
+ * Logo de la boutique. Les deux versions (jour et nuit) sont dans la page, le
+ * thème sombre choisit celle qui s'affiche. `scheme="dark"` impose la version
+ * nuit sur un fond toujours sombre (menu de l'administration).
+ */
+export function Logo({
+  config,
+  scheme,
+}: {
+  config: StoreConfig;
+  scheme?: 'dark';
+}) {
+  const night = config.logoDark || config.logo;
   return (
     <span className="brand">
-      <span className="brand-mark">
+      <span className={'brand-mark' + (scheme === 'dark' ? ' is-night' : '')}>
+        {scheme !== 'dark' && (
+          <Image
+            src={config.logo}
+            alt=""
+            fill
+            sizes="38px"
+            loading="eager"
+            unoptimized
+            className="logo-light"
+          />
+        )}
         <Image
-          src={config.logo}
+          src={night}
           alt=""
           fill
           sizes="38px"
           loading="eager"
           unoptimized
-          className={config.logo === '/images/logo.jpeg' ? 'jl-original' : ''}
+          className="logo-dark"
         />
       </span>
       <span>{config.name}</span>
