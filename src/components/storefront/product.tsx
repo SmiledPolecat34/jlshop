@@ -412,6 +412,14 @@ export function ProductPage({
                 ))}
               </div>
             </fieldset>
+            {versions && (
+              <p className="fit-hint">
+                <b>
+                  {jerseyVersions.find((item) => item.id === version)?.effect}.
+                </b>{' '}
+                {jerseyVersions.find((item) => item.id === version)?.hint}
+              </p>
+            )}
             {sizeAlert > 0 && (
               <p id="size-error" className="size-error" role="alert">
                 Choisissez votre taille pour ajouter ce maillot au panier.
@@ -431,6 +439,11 @@ export function ProductPage({
             {guide && (
               <SizeDrawer
                 kids={product.category === 'Kits enfant'}
+                version={versions ? version : null}
+                onVersion={(value) => {
+                  setVersion(value);
+                  setAdded(false);
+                }}
                 initialTab={guide}
                 available={product.sizes}
                 close={() => setGuide(null)}

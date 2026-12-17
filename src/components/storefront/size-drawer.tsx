@@ -6,18 +6,23 @@ import { kidsSizeChart, sizeChart } from '@/commerce/store-content';
 import { ShopDialog } from './overlays';
 import { useShop } from '@/commerce/store';
 import { accessibleLabel } from '@/commerce/accessibility';
+import {
+  fitScale,
+  jerseyVersions,
+  type JerseyVersion,
+} from '@/commerce/jersey-versions';
 
 /**
  * Estimation indicative : on retient la plus grande des deux tailles
  * suggérées par la hauteur et par le poids (« en cas de doute, la taille
  * au-dessus »).
  */
-export function adviseSize(height: number, weight: number) {
+export function adviseSize(height: number, weight: number, shift = 0) {
   const byHeight = Math.round((height - 165) / 5);
   const byWeight = weight < 65 ? 0 : Math.floor((weight - 65) / 8) + 1;
   const index = Math.min(
     sizeChart.length - 1,
-    Math.max(0, byHeight, byWeight),
+    Math.max(0, byHeight, byWeight) + shift,
   );
   return sizeChart[index].size;
 }
@@ -88,18 +93,36 @@ const fits = {
   },
 } as const;
 
+/** Effet de la coupe sur une échelle, du plus près du corps au plus ample. */
+function FitScale({ rank }: { rank: number }) {
+  return (
+    <ol className="fit-scale" aria-label="Effet de la coupe">
+      {fitScale.map((label, index) => (
+        <li key={label} aria-current={index === rank ? 'true' : undefined}>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function SizeDrawer({
   kids,
   initialTab,
   available,
   close,
   onPick,
+  version = null,
+  onVersion,
 }: {
   kids: boolean;
   initialTab: 'advisor' | 'table';
   available: string[];
   close: () => void;
   onPick: (size: string) => void;
+  /** Version du maillot (supporter / joueur) quand le produit en propose une. */
+  version?: JerseyVersion | null;
+  onVersion?: (version: JerseyVersion) => void;
 }) {
   const config = useShop((state) => state.config);
   const [tab, setTab] = useState(kids ? 'table' : initialTab);
@@ -107,7 +130,11 @@ export function SizeDrawer({
   const [height, setHeight] = useState(175);
   const [weight, setWeight] = useState(72);
   const [touched, setTouched] = useState(false);
-  const advice = adviseSize(height, weight);
+  const active = version
+    ? (jerseyVersions.find((item) => item.id === version) ?? null)
+    : null;
+  const tight = active ? active.id === 'joueur' : fit === 'fitted';
+  const advice = adviseSize(height, weight, active?.sizeShift ?? 0);
   const usable = available.includes(advice);
 
   return (
@@ -118,6 +145,26 @@ export function SizeDrawer({
       mode="drawer"
       close={close}
     >
+      {!kids && active && (
+        <div className="stack fit-version">
+          <div className="seg small" role="group" aria-label="Version du maillot">
+            {jerseyVersions.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active.id === item.id}
+                onClick={() => onVersion?.(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <FitScale rank={active.scale} />
+          <p className="advisor-note">
+            <b>{active.label} · {active.effect}.</b> {active.effectNote}
+          </p>
+        </div>
+      )}
       {!kids && (
         <div className="seg" role="group" aria-label={accessibleLabel(config, 'sizeMode')}>
           {(
@@ -165,7 +212,19 @@ export function SizeDrawer({
             }}
           />
           <p className="advisor-note">
-            Calculé pour la <b>coupe classique</b>. Estimation indicative.
+            {active ? (
+              <>
+                Calculé pour la <b>version {active.label.toLowerCase()}</b>
+                {active.sizeShift
+                  ? ' : une taille de plus que pour la version supporter, car la coupe est près du corps.'
+                  : '.'}{' '}
+                Estimation indicative.
+              </>
+            ) : (
+              <>
+                Calculé pour la <b>coupe classique</b>. Estimation indicative.
+              </>
+            )}
           </p>
           <div
             className={'advisor-result' + (touched ? ' ready' : '')}
@@ -203,23 +262,30 @@ export function SizeDrawer({
 
       {tab === 'table' && !kids && (
         <>
-          <div className="seg small" role="group" aria-label={accessibleLabel(config, 'sizeFit')}>
-            {(Object.keys(fits) as Array<keyof typeof fits>).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={fit === key}
-                onClick={() => setFit(key)}
-              >
-                {fits[key].label}
-              </button>
-            ))}
-          </div>
-          <p className="advisor-note">{fits[fit].note}</p>
+          {!active && (
+            <>
+              <div className="seg small" role="group" aria-label={accessibleLabel(config, 'sizeFit')}>
+                {(Object.keys(fits) as Array<keyof typeof fits>).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={fit === key}
+                    onClick={() => setFit(key)}
+                  >
+                    {fits[key].label}
+                  </button>
+                ))}
+              </div>
+              <p className="advisor-note">{fits[fit].note}</p>
+            </>
+          )}
           <div className="size-table">
             <table>
               <caption className="sr-only">
-                Tailles adultes, {fits[fit].label.toLowerCase()}
+                Tailles adultes,{' '}
+                {active
+                  ? 'version ' + active.label.toLowerCase()
+                  : fits[fit].label.toLowerCase()}
               </caption>
               <thead>
                 <tr>
@@ -233,7 +299,7 @@ export function SizeDrawer({
                   <tr key={row.size}>
                     <th scope="row">{row.size}</th>
                     <td>{row.height}</td>
-                    <td>{fit === 'classic' ? row.chest : row.fitted} cm</td>
+                    <td>{tight ? row.fitted : row.chest} cm</td>
                   </tr>
                 ))}
               </tbody>
