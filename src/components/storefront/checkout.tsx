@@ -119,6 +119,12 @@ export function Basket({
                     </Link>
                     <p>
                       Taille {line.size}
+                      {line.options?.find((option) => option.label === 'Version')
+                        ? ' · Version ' +
+                          line.options
+                            .find((option) => option.label === 'Version')!
+                            .value.toLowerCase()
+                        : ''}
                       {line.printing ? ' · ' + line.printing : ''}
                     </p>
                     <Quantity

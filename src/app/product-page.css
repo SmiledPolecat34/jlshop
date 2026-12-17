@@ -1270,3 +1270,80 @@
     font-size: 1.3rem;
   }
 }
+
+/* Choix de la version du maillot (supporter / joueur). */
+.product-page .product-options .versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.product-page .product-options .versions label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.product-page .product-options .versions input {
+  position: absolute;
+  opacity: 0;
+}
+
+.product-page .product-options fieldset:has(.versions) {
+  margin-bottom: 18px;
+}
+
+.product-page .product-options .versions span {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.product-page .product-options .versions strong {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.product-page .product-options .versions small {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+
+.product-page .product-options .versions label:hover span {
+  border-color: var(--ink);
+}
+
+.product-page .product-options .versions input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink, #fff);
+}
+
+.product-page .product-options .versions input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .product-page .product-options .versions span {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-page .product-options .versions span {
+    transition: none;
+  }
+}

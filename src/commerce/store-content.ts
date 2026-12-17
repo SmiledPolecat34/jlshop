@@ -175,6 +175,10 @@ export const faqs = [
     'Lave le maillot à l’envers à 30 °C maximum, laisse-le sécher à l’air libre et ne repasse jamais directement sur un flocage.',
   ],
   [
+    'Version supporter ou joueur ?',
+    'Sur les maillots, tu choisis ta version. Supporter : coupe plus ample et écussons brodés. Joueur : coupe plus ajustée, tissu plus léger et respirant, écussons thermocollés. Si tu hésites entre deux tailles, prends la plus grande.',
+  ],
+  [
     'Qualité des produits',
     'Les photos du catalogue sont des visuels de démonstration. Une mention « Photo d’illustration » signale ceux qui peuvent différer du modèle indiqué.',
   ],

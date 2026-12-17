@@ -23,6 +23,12 @@ import { relatedProducts } from '@/commerce/catalog-query';
 import { accessibleLabel } from '@/commerce/accessibility';
 import type { StoreConfig } from '@/commerce/config';
 import { underNumberFee, type FlockSize } from '@/commerce/flocking';
+import {
+  defaultJerseyVersion,
+  hasJerseyVersions,
+  jerseyVersions,
+  type JerseyVersion,
+} from '@/commerce/jersey-versions';
 import { Crumb } from './chrome';
 import { ProductGrid } from './catalog';
 import { ProductGallery } from './product-gallery';
@@ -34,9 +40,9 @@ const numberFee = 2.5;
 
 const accordions = [
   [
-    'Conception & finitions',
-    'Coupe classique, tissu léger et respirant, écusson et couleurs fidèles à l’équipe. Le détail de la fabrication dépend du fournisseur choisi pour la commande.',
-    'Un maillot choisi comme pour la tribune.',
+    'Taille & coupe',
+    'Version supporter : coupe plus ample et écussons brodés. Version joueur : coupe plus ajustée, tissu plus léger et respirant, écussons thermocollés. Entre deux tailles, prends la plus grande.',
+    'Le guide des tailles t’aide à choisir.',
   ],
   [
     'Livraison & retours',
@@ -183,6 +189,7 @@ export function ProductPage({
   const flockSize: FlockSize = 'large';
   const reduceMotion = useReducedMotion();
   const [size, setSize] = useState('');
+  const [version, setVersion] = useState<JerseyVersion>(defaultJerseyVersion);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [guide, setGuide] = useState<'advisor' | 'table' | null>(null);
@@ -193,6 +200,9 @@ export function ProductPage({
   // Les maillots Haïti Collector ont déjà leur dos imprimé : ni nom ni numéro.
   const personalization =
     config.features.personalization && product.collection !== 'Haïti Collector';
+  const versions = hasJerseyVersions(product.category);
+  const versionLabel =
+    jerseyVersions.find((item) => item.id === version)?.label ?? '';
   const hasFlocking = personalization && (withName || withNumber);
   const includesUnderNumber = personalization && withNumber && withUnderNumber;
   const extras =
@@ -234,7 +244,9 @@ export function ProductPage({
       .filter(Boolean)
       .join(' · ');
     add({
-      key: JSON.stringify([product.id, size, custom]),
+      key: JSON.stringify(
+        versions ? [product.id, size, custom, version] : [product.id, size, custom],
+      ),
       product: product.id,
       name: product.name,
       supplier: product.supplier,
@@ -243,6 +255,7 @@ export function ProductPage({
       unitPrice: product.price + extras,
       printing: custom,
       options: [
+        versions ? { label: 'Version', value: versionLabel } : null,
         personalization && withName
           ? { label: 'Nom floqué', value: String(data.get('name')).trim().toUpperCase(), fee: nameFee }
           : null,
@@ -332,7 +345,35 @@ export function ProductPage({
             )}
           </div>
           <form className="stack product-options" onSubmit={submit}>
-            <Step number="01" title="Taille">
+            {versions && (
+              <>
+                <Step number="01" title="Version" />
+                <fieldset>
+                  <legend className="sr-only">Version du maillot</legend>
+                  <div className="versions">
+                    {jerseyVersions.map((item) => (
+                      <label key={item.id}>
+                        <input
+                          type="radio"
+                          name="version"
+                          value={item.id}
+                          checked={version === item.id}
+                          onChange={() => {
+                            setVersion(item.id);
+                            setAdded(false);
+                          }}
+                        />
+                        <span>
+                          <strong>{item.label}</strong>
+                          <small>{item.summary}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
+            <Step number={versions ? '02' : '01'} title="Taille">
               {config.features.sizes && (
                 <button
                   type="button"
@@ -402,7 +443,11 @@ export function ProductPage({
             )}
             {personalization && (
               <>
-                <Step number="02" title="Floquer le maillot" tag="Optionnel" />
+                <Step
+                  number={versions ? '03' : '02'}
+                  title="Floquer le maillot"
+                  tag="Optionnel"
+                />
                 <label className={'check flock-toggle' + (withName ? ' on' : '')}>
                   <input
                     type="checkbox"
@@ -634,7 +679,7 @@ export function ProductPage({
       </div>
       <section className="home-section similar-products">
         <div className="section-title">
-          <h2>Produits similaires</h2>
+          <h2>Ces articles devraient te plaire</h2>
           <Link
             className="text-link"
             href={
