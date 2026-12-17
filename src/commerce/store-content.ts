@@ -183,6 +183,10 @@ export const faqs = [
     'Les photos du catalogue sont des visuels de démonstration. Une mention « Photo d’illustration » signale ceux qui peuvent différer du modèle indiqué.',
   ],
   [
+    'Flocage offert',
+    'Le flocage (nom, numéro, texte sous le numéro) est offert dès 3 maillots dans le même panier. En dessous, le nom et le numéro sont à 2,50 € chacun.',
+  ],
+  [
     'Retours et échanges',
     'Les retours et échanges sont simulés pour la maquette. Les éventuels frais sont indiqués dans le panier. Le flocage nom ou numéro est une option personnalisée ajoutée à la commande.',
   ],

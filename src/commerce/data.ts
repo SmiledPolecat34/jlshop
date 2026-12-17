@@ -269,6 +269,8 @@ export type CartLine = {
   unitPrice: number;
   printing: string;
   options?: LineOption[];
+  /** Supplément de flocage offert (3 maillots ou plus dans le panier). */
+  flockOffered?: boolean;
 };
 export type OrderShipping = {
   carrier: string;

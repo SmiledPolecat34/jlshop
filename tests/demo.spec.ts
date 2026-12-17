@@ -30,7 +30,7 @@ test('recherche, panier, commande, fournisseur et suivi après import PDF', asyn
   await page.getByRole('link', { name: 'Voir le panier' }).click();
   await expect(page).toHaveURL(/\/panier$/);
   await page.reload();
-  await expect(page.getByText('Taille M · DEMO 10')).toBeVisible();
+  await expect(page.getByText('Taille M · Version supporter · DEMO 10')).toBeVisible();
   await page.getByRole('link', { name: 'Passer la commande' }).click();
   await page.getByLabel('Nom complet').fill('Personne Test');
   await page

@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useNavigation } from './navigation';
-import { BadgeCheck, ShoppingBag } from 'lucide-react';
+import { BadgeCheck, Gift, ShoppingBag } from 'lucide-react';
 import { catalog, useShop } from '@/commerce/store';
 import {
   delivery,
@@ -25,6 +25,7 @@ import { Crumb } from './chrome';
 import { Quantity } from './product';
 import { ShipmentTracking } from '../shipment-tracking';
 import { LineOptions } from '../order-options';
+import { flockOfferFrom, jerseyCount, lineFees } from '@/commerce/flock-offer';
 
 export function Basket({
   config,
@@ -46,6 +47,9 @@ export function Basket({
   const [choice, setChoice] = useState(defaultDeliveryOption);
   const [editing, setEditing] = useState(false);
   const subtotal = total(lines);
+  const withFlocking = lines.some((line) => (line.options ?? []).some((option) => option.fee));
+  const flockOffered = lines.some((line) => line.flockOffered);
+  const missingJerseys = Math.max(0, flockOfferFrom - jerseyCount(lines));
   const promotions = config.features.promotions;
   const selected =
     deliveryOptions.find((option) => option.id === choice) ??
@@ -126,6 +130,7 @@ export function Basket({
                             .value.toLowerCase()
                         : ''}
                       {line.printing ? ' · ' + line.printing : ''}
+                      {line.flockOffered && lineFees(line) ? ' · flocage offert' : ''}
                     </p>
                     <Quantity
                       value={line.quantity}
@@ -145,6 +150,23 @@ export function Basket({
           </div>
           <aside className="panel stack checkout-panel">
             <h2>Récapitulatif</h2>
+            {withFlocking && (
+              <p className={'flock-offer' + (flockOffered ? ' on' : '')} role="status">
+                <Gift size={16} aria-hidden="true" />
+                <span>
+                  {flockOffered ? (
+                    <>
+                      <b>Flocage offert</b> : {flockOfferFrom} maillots ou plus.
+                    </>
+                  ) : (
+                    <>
+                      Plus que <b>{missingJerseys} maillot{missingJerseys > 1 ? 's' : ''}</b>{' '}
+                      pour avoir le flocage offert.
+                    </>
+                  )}
+                </span>
+              </p>
+            )}
             <div className="spread">
               <span>Sous-total</span>
               <span>{euros(subtotal)}</span>

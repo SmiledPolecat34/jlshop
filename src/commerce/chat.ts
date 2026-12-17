@@ -138,7 +138,7 @@ export function autoReply(text: string) {
   if (/delai|livraison|expedi/.test(t))
     return 'La livraison standard prend 7 à 14 jours, Colissimo 3 à 5 jours et Chronopost 24 à 48 h. La livraison standard est offerte dès 60 €.';
   if (/flocage|nom|numero|impression/.test(t))
-    return 'Le flocage nom et le flocage numéro sont deux options à 2,50 € chacune, avec un aperçu en direct sur la photo du dos du maillot.';
+    return 'Le flocage nom et le flocage numéro sont deux options à 2,50 € chacune, avec un aperçu en direct sur la photo du dos du maillot. Il est offert dès 3 maillots dans le panier.';
   if (/retour|rembours|echange/.test(t))
     return 'Les retours sont possibles selon les conditions de la page « Livraison et retours ». Un conseiller reviendra vers vous.';
   return 'Merci pour votre message ! Un conseiller de la boutique vous répond dès que possible. (Réponse automatique de démonstration.)';

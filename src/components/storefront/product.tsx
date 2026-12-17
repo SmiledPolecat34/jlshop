@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ChevronRight,
+  Gift,
   Home,
   Minus,
   PackageCheck,
@@ -23,6 +24,7 @@ import { relatedProducts } from '@/commerce/catalog-query';
 import { accessibleLabel } from '@/commerce/accessibility';
 import type { StoreConfig } from '@/commerce/config';
 import { underNumberFee, type FlockSize } from '@/commerce/flocking';
+import { flockOfferFrom, isJersey, jerseyCount } from '@/commerce/flock-offer';
 import {
   defaultJerseyVersion,
   hasJerseyVersions,
@@ -185,6 +187,7 @@ export function ProductPage({
     underNumberText = '',
   } = useShop((state) => state.flockDrafts[product.id] ?? emptyFlockDraft);
   const saveFlockDraft = useShop((state) => state.saveFlockDraft);
+  const cart = useShop((state) => state.cart);
   // Une seule taille de flocage est proposée : la grande.
   const flockSize: FlockSize = 'large';
   const reduceMotion = useReducedMotion();
@@ -209,6 +212,11 @@ export function ProductPage({
     (personalization && withName ? nameFee : 0) +
     (personalization && withNumber ? numberFee : 0) +
     (includesUnderNumber ? underNumberFee : 0);
+  // Flocage offert dès 3 maillots dans le panier, cet article compris.
+  const jerseysAfter =
+    jerseyCount(cart) + (isJersey(product.id) ? qty : 0);
+  const flockFree = isJersey(product.id) && jerseysAfter >= flockOfferFrom;
+  const charged = flockFree ? 0 : extras;
   const [whole, cents] = product.price.toFixed(2).split('.');
   const saving =
     config.features.promotions && product.previousPrice
@@ -461,6 +469,22 @@ export function ProductPage({
                   title="Floquer le maillot"
                   tag="Optionnel"
                 />
+                <p className={'flock-offer' + (flockFree ? ' on' : '')}>
+                  <Gift size={16} aria-hidden="true" />
+                  <span>
+                    {flockFree ? (
+                      <>
+                        <b>Flocage offert</b> : {flockOfferFrom} maillots ou plus
+                        dans ton panier.
+                      </>
+                    ) : (
+                      <>
+                        <b>Flocage offert</b> à partir de {flockOfferFrom} maillots
+                        dans ton panier.
+                      </>
+                    )}
+                  </span>
+                </p>
                 <label className={'check flock-toggle' + (withName ? ' on' : '')}>
                   <input
                     type="checkbox"
@@ -474,7 +498,7 @@ export function ProductPage({
                     }}
                   />{' '}
                   <span>Ajouter un nom</span>
-                  <b>+{euros(nameFee)}</b>
+                  <b>{flockFree ? 'Offert' : '+' + euros(nameFee)}</b>
                 </label>
                 {withName && (
                   <div className="flock-card">
@@ -511,7 +535,7 @@ export function ProductPage({
                     }}
                   />{' '}
                   <span>Ajouter un numéro</span>
-                  <b>+{euros(numberFee)}</b>
+                  <b>{flockFree ? 'Offert' : '+' + euros(numberFee)}</b>
                 </label>
                 {withNumber && (
                   <div className="flock-card">
@@ -552,7 +576,7 @@ export function ProductPage({
                         }}
                       />
                       <span>Ajouter un texte sous le numéro</span>
-                      <b>+{euros(underNumberFee)}</b>
+                      <b>{flockFree ? 'Offert' : '+' + euros(underNumberFee)}</b>
                     </label>
                     {withUnderNumber && (
                       <div className="flock-card">
@@ -604,7 +628,7 @@ export function ProductPage({
                 ) : size ? (
                   <>
                     <ShoppingBag size={18} /> Ajouter au panier ·{' '}
-                    {euros((product.price + extras) * qty)}
+                    {euros((product.price + charged) * qty)}
                   </>
                 ) : (
                   'Choisissez une taille'

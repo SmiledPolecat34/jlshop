@@ -17,7 +17,13 @@ export function LineOptions({ line }: { line: CartLine }) {
         <li key={option.label}>
           <span>{option.label}</span>
           <strong>{option.value || '—'}</strong>
-          {option.fee ? <em>+{euros(option.fee)}</em> : null}
+          {option.fee ? (
+            line.flockOffered ? (
+              <em>offert</em>
+            ) : (
+              <em>+{euros(option.fee)}</em>
+            )
+          ) : null}
         </li>
       ))}
     </ul>

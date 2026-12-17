@@ -1,3 +1,4 @@
+import { applyFlockOffer } from './flock-offer';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { colorStyles, syncActivePreset } from './color-styles';
@@ -330,22 +331,25 @@ export const useShop = create<State>()(
       },
       add: (line) =>
         set(({ cart }) => ({
-          cart: cart.some((item) => item.key === line.key)
-            ? cart.map((item) =>
-                item.key === line.key
-                  ? { ...item, quantity: item.quantity + line.quantity }
-                  : item,
-              )
-            : [...cart, line],
+          cart: applyFlockOffer(
+            cart.some((item) => item.key === line.key)
+              ? cart.map((item) =>
+                  item.key === line.key
+                    ? { ...item, quantity: item.quantity + line.quantity }
+                    : item,
+                )
+              : [...cart, line],
+          ),
         })),
       quantity: (key, value) =>
         set(({ cart }) => ({
-          cart:
+          cart: applyFlockOffer(
             value <= 0
               ? cart.filter((item) => item.key !== key)
               : cart.map((item) =>
                   item.key === key ? { ...item, quantity: value } : item,
                 ),
+          ),
         })),
       favorite: (id) =>
         set(({ favorites }) => ({
@@ -489,7 +493,8 @@ export const useShop = create<State>()(
             );
             return sample ? { ...order, postalCode: sample.postalCode } : order;
           }) ?? current.orders;
-        return { ...current, ...stored, config, orders };
+        const cart = applyFlockOffer(stored?.cart ?? current.cart);
+        return { ...current, ...stored, config, orders, cart };
       },
     },
   ),

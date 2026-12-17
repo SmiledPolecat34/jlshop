@@ -97,7 +97,7 @@ function knowledge(config: StoreConfig): Entry[] {
     {
       id: 'flocage',
       keywords: ['flocage', 'floquer', 'personnalis*', 'prenom', 'nom', 'numero', 'impression', 'dos', 'lettre'],
-      text: `Sur les fiches produit, tu peux ajouter un flocage : le nom (${euros(2.5)}), le numéro (${euros(2.5)}) et un texte sous le numéro (${euros(underNumberFee)}). Ce sont des options séparées, avec un aperçu en direct sur la photo du dos du maillot. Trois tailles de texte : petit, standard et grand.`,
+      text: `Sur les fiches produit, tu peux ajouter un flocage : le nom (${euros(2.5)}), le numéro (${euros(2.5)}) et un texte sous le numéro (${euros(underNumberFee)}). Ce sont des options séparées, avec un aperçu en direct sur la photo du dos du maillot. Trois tailles de texte : petit, standard et grand. Le flocage est offert dès 3 maillots dans le panier.`,
       links: [{ label: 'Voir les maillots', href: '/catalogue' }],
     },
     {

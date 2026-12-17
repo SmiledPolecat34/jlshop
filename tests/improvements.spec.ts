@@ -585,7 +585,7 @@ test('le flocage mémorise les saisies par produit, même quand une option est d
   await page.getByText('M', { exact: true }).click();
   await page.getByRole('button', { name: 'Ajouter au panier' }).click();
   await page.getByRole('link', { name: 'Voir le panier' }).click();
-  await expect(page.getByText('Taille M · 12', { exact: true })).toBeVisible();
+  await expect(page.getByText('Taille M · Version supporter · 12', { exact: true })).toBeVisible();
 });
 
 test('la taille et le texte sous le numéro persistent et le supplément arrive au panier', async ({
@@ -631,7 +631,7 @@ test('la taille et le texte sous le numéro persistent et le supplément arrive 
   await add.click();
   await page.getByRole('link', { name: 'Voir le panier' }).click();
   await expect(
-    page.getByText('Taille M · MARTIN 12 · sous le numéro : ALLEZ LES BLEUS'),
+    page.getByText('Taille M · Version supporter · MARTIN 12 · sous le numéro : ALLEZ LES BLEUS'),
   ).toBeVisible();
 });
 

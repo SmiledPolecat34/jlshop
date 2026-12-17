@@ -1382,3 +1382,25 @@
   color: #3b4453;
   font-size: 0.8125rem;
 }
+
+/* Flocage offert dès 3 maillots. */
+.flock-offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--accent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface, #fff));
+  font-size: 0.8125rem;
+}
+
+.flock-offer svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.flock-offer.on {
+  border-style: solid;
+}

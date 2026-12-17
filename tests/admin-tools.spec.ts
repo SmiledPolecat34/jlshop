@@ -82,8 +82,8 @@ test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ pa
   }).toPass();
   await page.goto('/produit/psg-domicile');
   await expect(page.locator('.price-saving')).toHaveText(/10,00/);
-  await expect(page.locator('.price-main')).toContainText('80');
-  await expect(page.locator('.product-price-panel del')).toHaveText(/90,99/);
+  await expect(page.locator('.price-main')).toContainText('20');
+  await expect(page.locator('.product-price-panel del')).toHaveText(/30,99/);
 
   await page.goto('/admin/produits');
   await expect(discount).toHaveValue('10');
@@ -93,7 +93,7 @@ test('la réduction choisie s’affiche sur la fiche, et se retire', async ({ pa
     await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
   }).toPass();
   await page.goto('/produit/psg-domicile');
-  await expect(page.locator('.price-main')).toContainText('90');
+  await expect(page.locator('.price-main')).toContainText('30');
   await expect(page.locator('.product-price-panel del')).toHaveCount(0);
 });
 
@@ -139,4 +139,27 @@ test('le suivi détaille le flocage choisi et son contenu', async ({ page }) => 
   await expect(options).toContainText('Numéro floqué');
   await expect(options).toContainText('10');
   await expect(options).toContainText('+2,50');
+});
+
+test('aucun ancien prix à 90,99 € n’est barré sur la boutique', async ({ page }) => {
+  await page.goto('/produit/psg-domicile');
+  await expect(page.locator('.product-price-panel del')).toHaveCount(0);
+  await page.goto('/catalogue');
+  await expect(page.locator('del', { hasText: '90,99' })).toHaveCount(0);
+});
+
+test('le flocage est offert dès 3 maillots dans le panier', async ({ page }) => {
+  await page.goto('/produit/france-domicile');
+  await page.getByText('M', { exact: true }).click();
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Nom', { exact: true }).fill('Mbappé');
+  await expect(page.locator('.flock-offer')).toContainText('à partir de 3 maillots');
+  await page.getByRole('button', { name: /Ajouter au panier/ }).click();
+  await page.goto('/panier');
+  await expect(page.locator('.flock-offer')).toContainText('Plus que 2 maillots');
+  const before = await page.locator('.checkout-panel .spread').first().textContent();
+  await page.getByRole('button', { name: 'Augmenter la quantité' }).click().catch(() => {});
+  await page.getByRole('button', { name: 'Augmenter la quantité' }).click().catch(() => {});
+  await expect(page.locator('.flock-offer')).toContainText('Flocage offert');
+  await expect(page.locator('.checkout-panel .spread').first()).not.toHaveText(before ?? '');
 });
