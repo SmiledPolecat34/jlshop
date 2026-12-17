@@ -462,6 +462,11 @@ export const useShop = create<State>()(
               sharedColorKeys.some((key) => config.darkPalette[key])
             )
               config = { ...config, linkColors: false };
+            // Ancien logo (JPEG unique) : remplacé par les deux logos jour / nuit.
+            if (config.logo === '/images/logo.jpeg')
+              config = { ...config, logo: defaultConfig.logo };
+            if (config.favicon === '/images/logo.jpeg')
+              config = { ...config, favicon: defaultConfig.favicon };
             // Ancienne palette par défaut : bascule vers noir, blanc et bleu.
             if (
               config.accent === legacyPalette.accent &&

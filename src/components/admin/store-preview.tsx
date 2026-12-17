@@ -13,7 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Maximize2, X } from 'lucide-react';
 import type { Product } from '@/commerce/data';
-import type { StoreConfig } from '@/commerce/config';
+import { defaultLogoDark, defaultLogoLight, type StoreConfig } from '@/commerce/config';
 import { theme } from '../shared';
 import { StorePage } from '../storefront/page';
 import {
@@ -378,10 +378,12 @@ export function StorePreview({
     go(target.path, query.size ? '?' + query.toString() : '');
   }
 
-  const safeConfig =
-    /^(\/(?!\/)|https?:\/\/|data:image\/)/i.test(config.logo)
-      ? config
-      : { ...config, logo: '/images/logo.jpeg' };
+  const validImage = /^(\/(?!\/)|https?:\/\/|data:image\/)/i;
+  const safeConfig = {
+    ...config,
+    logo: validImage.test(config.logo) ? config.logo : defaultLogoLight,
+    logoDark: validImage.test(config.logoDark) ? config.logoDark : defaultLogoDark,
+  };
 
   return (
     <SchemeOverride.Provider value={{ scheme, set: setPreviewScheme }}>

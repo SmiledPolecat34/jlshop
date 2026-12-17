@@ -208,7 +208,7 @@ export function PinForm({
       <div className="pin-glow" aria-hidden="true" />
       <section className="pin-card" aria-labelledby="pin-title">
         <span className="pin-logo" aria-hidden="true">
-          <Image src="/images/logo.jpeg" alt="" width={56} height={56} priority unoptimized />
+          <Image src="/images/logo-dark.png" alt="" width={56} height={56} priority unoptimized />
         </span>
         <h1 id="pin-title">Code d’accès</h1>
         <p className="pin-lead">

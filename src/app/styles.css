@@ -129,13 +129,20 @@ svg {
   height: 38px;
   border-radius: 7px;
   overflow: hidden;
-  background: #050505;
 }
 .brand-mark img {
   object-fit: contain;
 }
-.brand-mark .jl-original {
-  transform: scale(1.63) translate(-1.5%, -1%);
+/* Jour : logo clair visible ; nuit : seul le logo « nuit » s'affiche. */
+.brand-mark .logo-dark {
+  display: none;
+}
+html[data-theme='dark'] .brand-mark .logo-light {
+  display: none;
+}
+html[data-theme='dark'] .brand-mark .logo-dark,
+.brand-mark.is-night .logo-dark {
+  display: block;
 }
 .shop-nav,
 .header-actions {

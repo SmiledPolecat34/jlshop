@@ -642,3 +642,50 @@
     transition: none;
   }
 }
+
+/* Choix des logos jour / nuit (Réglages › Identité). */
+.logo-field {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line, #d8dee8);
+  border-radius: 8px;
+}
+.logo-field legend {
+  padding-inline: 6px;
+  font-weight: 700;
+}
+.logo-field-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.logo-field-preview {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--line, #d8dee8);
+  border-radius: 8px;
+}
+.logo-field-preview.is-light {
+  background: #fff;
+}
+.logo-field-preview.is-dark {
+  background: #0a0f1a;
+}
+.logo-field-preview img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.logo-field p {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .logo-field-row {
+    grid-template-columns: 1fr;
+  }
+}

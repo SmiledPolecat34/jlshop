@@ -57,7 +57,7 @@ Les drapeaux d’« Explorer par pays » sont fournis par [flag-icons](https://g
 - `src/commerce/config.ts` définit le schéma Zod et la configuration active. `src/commerce/store-content.ts` centralise les mises en avant, collections, liens de championnat et textes d’accueil.
 - `src/commerce/shipping.ts` gère la lecture PDF locale, le rapprochement et les liens transporteurs. `catalog-query.ts`, `photos.ts` et `image-processing.ts` gèrent la recherche, la provenance et le format des photos.
 
-Le logo, les deux photos PSG et les douze visuels de la planche proviennent des fichiers fournis. Les visuels découpés sur fond blanc restent dans `public/images/collection-fournie`. Les photos d’archive restent disponibles dans l’assistant avec leurs licences. [Crédits et licences des photos](docs/photo-sources.md)
+Les deux logos (jour et nuit, modifiables dans Configuration boutique › Identité), les deux photos PSG et les douze visuels de la planche proviennent des fichiers fournis. Les visuels découpés sur fond blanc restent dans `public/images/collection-fournie`. Les photos d’archive restent disponibles dans l’assistant avec leurs licences. [Crédits et licences des photos](docs/photo-sources.md)
 
 L’accueil, le catalogue et une fiche de CentralMaillot ont été comparés sur ordinateur et mobile. La direction graphique de la maquette reste propre à JLSHOP. [CentralMaillot](https://centralmaillot.com/)
 
