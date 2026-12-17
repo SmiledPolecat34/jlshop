@@ -115,7 +115,7 @@ export function Logo({
           className="logo-dark"
         />
       </span>
-      <span>{config.name}</span>
+      <span className="brand-name">{config.name.replace(/^JL\s*/i, '') || config.name}</span>
     </span>
   );
 }

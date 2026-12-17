@@ -118,9 +118,13 @@ svg {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 2px;
   font: 800 1.75rem/0.9 var(--display);
   letter-spacing: -0.02em;
+}
+.brand-name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .brand-mark {
   display: inline-block;
