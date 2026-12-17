@@ -2,7 +2,7 @@ import type { StoreConfig } from './config';
 import type { Product } from './data';
 import { defaultDeliveryOption, deliveryOptions, freeDeliveryFrom } from './delivery-options';
 import { underNumberFee } from './flocking';
-import { faqs } from './store-content';
+import { faqs, flockFaq } from './store-content';
 
 /**
  * Assistant de la boutique. Il répond à partir du contenu réel du site
@@ -97,7 +97,7 @@ function knowledge(config: StoreConfig): Entry[] {
     {
       id: 'flocage',
       keywords: ['flocage', 'floquer', 'personnalis*', 'prenom', 'nom', 'numero', 'impression', 'dos', 'lettre'],
-      text: `Sur les fiches produit, tu peux ajouter un flocage : le nom (${euros(2.5)}), le numéro (${euros(2.5)}) et un texte sous le numéro (${euros(underNumberFee)}). Ce sont des options séparées, avec un aperçu en direct sur la photo du dos du maillot. Trois tailles de texte : petit, standard et grand. Le flocage est offert dès 3 maillots dans le panier.`,
+      text: `Sur les fiches produit, tu peux ajouter un flocage : le nom (${euros(2.5)}), le numéro (${euros(2.5)}) et un texte sous le numéro (${euros(underNumberFee)}). Ce sont des options séparées, avec un aperçu en direct sur la photo du dos du maillot. Trois tailles de texte : petit, standard et grand.${config.features.flockOffer ? ' Le flocage est offert dès 3 maillots dans le panier.' : ''}`,
       links: [{ label: 'Voir les maillots', href: '/catalogue' }],
     },
     {
@@ -191,6 +191,7 @@ function knowledge(config: StoreConfig): Entry[] {
   ];
   // Les questions de la FAQ de l'accueil complètent la base.
   for (const [question, answer] of faqs)
+    if (config.features.flockOffer || question !== flockFaq)
     entries.push({
       id: 'faq-' + normalize(question),
       keywords: tokens(question),

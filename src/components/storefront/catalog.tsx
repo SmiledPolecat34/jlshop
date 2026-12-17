@@ -115,7 +115,9 @@ function ProductCard({
         <Link href={'/produit/' + product.id}>{product.name}</Link>
         <div className="price">
           {euros(product.price)}{' '}
-          {config.features.promotions && product.previousPrice && (
+          {config.features.promotions &&
+            config.features.strikePrice &&
+            product.previousPrice && (
             <del>{euros(product.previousPrice)}</del>
           )}
         </div>

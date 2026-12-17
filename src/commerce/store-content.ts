@@ -161,6 +161,9 @@ export const productSelections = {
   ],
 };
 
+/** Question de la FAQ liée à l'offre « flocage offert » (masquée si l'offre est coupée). */
+export const flockFaq = 'Flocage offert';
+
 export const faqs = [
   [
     'Délais de livraison',
@@ -183,7 +186,7 @@ export const faqs = [
     'Les photos du catalogue sont des visuels de démonstration. Une mention « Photo d’illustration » signale ceux qui peuvent différer du modèle indiqué.',
   ],
   [
-    'Flocage offert',
+    flockFaq,
     'Le flocage (nom, numéro, texte sous le numéro) est offert dès 3 maillots dans le même panier. En dessous, le nom et le numéro sont à 2,50 € chacun.',
   ],
   [

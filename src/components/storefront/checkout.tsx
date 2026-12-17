@@ -150,7 +150,7 @@ export function Basket({
           </div>
           <aside className="panel stack checkout-panel">
             <h2>Récapitulatif</h2>
-            {withFlocking && (
+            {withFlocking && config.features.flockOffer && (
               <p className={'flock-offer' + (flockOffered ? ' on' : '')} role="status">
                 <Gift size={16} aria-hidden="true" />
                 <span>

@@ -215,11 +215,14 @@ export function ProductPage({
   // Flocage offert dès 3 maillots dans le panier, cet article compris.
   const jerseysAfter =
     jerseyCount(cart) + (isJersey(product.id) ? qty : 0);
-  const flockFree = isJersey(product.id) && jerseysAfter >= flockOfferFrom;
+  const flockFree =
+    config.features.flockOffer &&
+    isJersey(product.id) &&
+    jerseysAfter >= flockOfferFrom;
   const charged = flockFree ? 0 : extras;
   const [whole, cents] = product.price.toFixed(2).split('.');
   const saving =
-    config.features.promotions && product.previousPrice
+    config.features.promotions && config.features.strikePrice && product.previousPrice
       ? product.previousPrice - product.price
       : 0;
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -469,6 +472,7 @@ export function ProductPage({
                   title="Floquer le maillot"
                   tag="Optionnel"
                 />
+                {config.features.flockOffer && (
                 <p className={'flock-offer' + (flockFree ? ' on' : '')}>
                   <Gift size={16} aria-hidden="true" />
                   <span>
@@ -485,6 +489,7 @@ export function ProductPage({
                     )}
                   </span>
                 </p>
+                )}
                 <label className={'check flock-toggle' + (withName ? ' on' : '')}>
                   <input
                     type="checkbox"

@@ -17,6 +17,7 @@ import type { Product } from '@/commerce/data';
 import {
   collectionCards,
   faqs,
+  flockFaq,
   productSelections,
   reviews,
 } from '@/commerce/store-content';
@@ -294,7 +295,9 @@ export function Home({
     faq: (section) => (
       <section className="home-section faq" id="questions">
         <SectionTitle section={section} href={section.href} />
-        {faqs.map(([question, answer]) => (
+        {faqs
+          .filter(([question]) => config.features.flockOffer || question !== flockFaq)
+          .map(([question, answer]) => (
           <details key={question}>
             <summary>
               {question}

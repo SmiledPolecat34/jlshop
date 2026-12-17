@@ -330,7 +330,7 @@ export const useShop = create<State>()(
         }));
       },
       add: (line) =>
-        set(({ cart }) => ({
+        set(({ cart, config }) => ({
           cart: applyFlockOffer(
             cart.some((item) => item.key === line.key)
               ? cart.map((item) =>
@@ -339,16 +339,18 @@ export const useShop = create<State>()(
                     : item,
                 )
               : [...cart, line],
+            config.features.flockOffer,
           ),
         })),
       quantity: (key, value) =>
-        set(({ cart }) => ({
+        set(({ cart, config }) => ({
           cart: applyFlockOffer(
             value <= 0
               ? cart.filter((item) => item.key !== key)
               : cart.map((item) =>
                   item.key === key ? { ...item, quantity: value } : item,
                 ),
+            config.features.flockOffer,
           ),
         })),
       favorite: (id) =>
@@ -393,10 +395,11 @@ export const useShop = create<State>()(
           },
         })),
       saveConfig: (config) =>
-        set(({ presets, activePresetId }) => {
+        set(({ presets, activePresetId, cart }) => {
           const saved = configuration.validate(config);
           return {
             config: saved,
+            cart: applyFlockOffer(cart, saved.features.flockOffer),
             presets: syncActivePreset(presets, activePresetId, saved),
           };
         }),
@@ -493,7 +496,10 @@ export const useShop = create<State>()(
             );
             return sample ? { ...order, postalCode: sample.postalCode } : order;
           }) ?? current.orders;
-        const cart = applyFlockOffer(stored?.cart ?? current.cart);
+        const cart = applyFlockOffer(
+          stored?.cart ?? current.cart,
+          config.features.flockOffer,
+        );
         return { ...current, ...stored, config, orders, cart };
       },
     },

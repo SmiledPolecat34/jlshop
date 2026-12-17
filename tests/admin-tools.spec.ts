@@ -163,3 +163,34 @@ test('le flocage est offert dès 3 maillots dans le panier', async ({ page }) =>
   await expect(page.locator('.flock-offer')).toContainText('Flocage offert');
   await expect(page.locator('.checkout-panel .spread').first()).not.toHaveText(before ?? '');
 });
+
+test('le CMS coupe le prix barré et le message du flocage offert', async ({ page }) => {
+  const struck = '/produit/psg-domicile';
+  await page.goto('/admin/produits');
+  await expect(async () => {
+    await page.getByLabel('Montant de la réduction').fill('10');
+    await page.getByRole('button', { name: 'Enregistrer le produit' }).click();
+    await expect(page.getByRole('status')).toHaveText('Produit enregistré.', { timeout: 1000 });
+  }).toPass();
+  await page.goto(struck);
+  await expect(page.locator('.product-price-panel del')).toHaveCount(1);
+  await page.goto('/produit/france-domicile');
+  await expect(page.locator('.flock-offer')).toBeVisible();
+
+  await page.goto('/admin/settings/storefront?onglet=fonctionnalites');
+  await page.getByLabel('Prix barrés (ancien prix et réduction)').uncheck();
+  await page.getByLabel('Flocage offert dès 3 maillots').uncheck();
+  await page.getByRole('button', { name: 'Enregistrer la configuration' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Configuration enregistrée' })).toBeVisible();
+
+  await page.goto(struck);
+  await expect(page.locator('.product-price-panel del')).toHaveCount(0);
+  await page.goto('/produit/france-domicile');
+  await expect(page.locator('.flock-offer')).toHaveCount(0);
+  await page.getByText('M', { exact: true }).click();
+  await page.getByLabel('Ajouter un nom').check();
+  await page.getByLabel('Nom', { exact: true }).fill('Mbappé');
+  await page.locator('.qty button').last().click();
+  await page.locator('.qty button').last().click();
+  await expect(page.locator('.buy-cta')).toContainText('100,47');
+});

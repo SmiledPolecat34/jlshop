@@ -104,7 +104,7 @@ export function PriceFields({
         </p>
         {!promotions && (
           <p className="muted">
-            Les promotions sont désactivées, la réduction reste masquée.{' '}
+            Les prix barrés sont désactivés, la réduction reste masquée.{' '}
             <Link className="text-link" href="/admin/settings/storefront?onglet=fonctionnalites">
               Les activer
             </Link>

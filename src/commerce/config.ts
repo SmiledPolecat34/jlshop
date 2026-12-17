@@ -6,6 +6,8 @@ export const featureLabels = {
   favorites: 'Favoris',
   newsletter: 'Newsletter',
   promotions: 'Promotions',
+  strikePrice: 'Prix barrés (ancien prix et réduction)',
+  flockOffer: 'Flocage offert dès 3 maillots',
   search: 'Recherche avancée',
   leagueNav: 'Accès par championnat',
   personalization: 'Personnalisation',
@@ -37,6 +39,8 @@ const flags = z
   .extend({
     leagueNav: z.boolean().default(true),
     cookies: z.boolean().default(true),
+    strikePrice: z.boolean().default(true),
+    flockOffer: z.boolean().default(true),
   });
 
 /** Polices proposées dans l'administration (toutes chargées localement). */

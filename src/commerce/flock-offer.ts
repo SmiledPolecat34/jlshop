@@ -23,11 +23,11 @@ export const lineFees = (line: CartLine) =>
 
 /**
  * Flocage offert dès 3 maillots : le supplément de chaque ligne est retiré du
- * prix unitaire (et remis si le panier repasse sous le seuil). Sans effet sur
+ * prix unitaire (et remis si le panier repasse sous le seuil ou si l'offre est désactivée dans l'administration). Sans effet sur
  * les lignes qui n'ont pas de flocage.
  */
-export function applyFlockOffer(lines: CartLine[]): CartLine[] {
-  const offered = jerseyCount(lines) >= flockOfferFrom;
+export function applyFlockOffer(lines: CartLine[], enabled = true): CartLine[] {
+  const offered = enabled && jerseyCount(lines) >= flockOfferFrom;
   return lines.map((line) => {
     const fees = lineFees(line);
     if (!fees || Boolean(line.flockOffered) === offered) return line;

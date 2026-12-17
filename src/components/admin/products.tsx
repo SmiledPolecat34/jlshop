@@ -177,7 +177,7 @@ export function Products({ config }: { config: StoreConfig }) {
             price={product.price}
             previousPrice={product.previousPrice}
             discountKind={product.discountKind}
-            promotions={config.features.promotions}
+            promotions={config.features.promotions && config.features.strikePrice}
             count={filtered.length}
             onApplyAll={discountAll}
           />
