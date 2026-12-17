@@ -2141,8 +2141,11 @@ label {
     width: 34px;
   }
   .header-brand .brand {
-    gap: 7px;
+    gap: 0;
     font-size: 1.52rem;
+  }
+  .header-brand .brand-name {
+    margin-left: -1px;
   }
   .header-brand .brand-mark {
     width: 34px;
