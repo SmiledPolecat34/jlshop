@@ -1991,8 +1991,6 @@ label {
 .supplier-products {
   display: grid;
   gap: 7px;
-  max-height: 245px;
-  overflow: auto;
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 8px 10px;
