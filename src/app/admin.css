@@ -689,3 +689,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-main .supplier-category {
+  padding: 8px 0;
+  border-top: 1px solid #e2e8ef;
+}
+
+.admin-main .supplier-category > summary {
+  cursor: pointer;
+}
+
+.admin-main .supplier-category > .stack {
+  max-height: 260px;
+  margin-top: 8px;
+  overflow: auto;
+}

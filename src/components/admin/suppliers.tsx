@@ -22,6 +22,12 @@ function SupplierForm({
       .filter((product) => product.supplier === supplier?.id)
       .map((product) => product.id),
   );
+  const groups = Object.entries(
+    products.reduce<Record<string, Product[]>>((acc, product) => {
+      (acc[product.category || 'Autres'] ??= []).push(product);
+      return acc;
+    }, {}),
+  ).sort(([a], [b]) => a.localeCompare(b, 'fr'));
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -63,23 +69,60 @@ function SupplierForm({
       <p className="muted">Utilise uniquement des coordonnées fictives.</p>
       <fieldset className="supplier-products">
         <legend>Produits associés</legend>
-        {products.map((product) => (
-          <label key={product.id} className="check">
-            <input
-              type="checkbox"
-              checked={selected.includes(product.id)}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setSelected((previous) =>
-                  checked
-                    ? [...previous, product.id]
-                    : previous.filter((id) => id !== product.id),
-                );
-              }}
-            />
-            {product.name}
-          </label>
-        ))}
+        <p className="muted">
+          Coche une catégorie pour lui attribuer d’un coup tous ses produits,
+          ou déplie-la pour faire des exceptions produit par produit.
+        </p>
+        {groups.map(([category, items]) => {
+          const ids = items.map((item) => item.id);
+          const count = ids.filter((id) => selected.includes(id)).length;
+          return (
+            <details key={category} className="supplier-category">
+              <summary className="spread">
+                <label className="check" onClick={(event) => event.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label={'Toute la catégorie ' + category}
+                    checked={count === ids.length}
+                    ref={(node) => {
+                      if (node) node.indeterminate = count > 0 && count < ids.length;
+                    }}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setSelected((previous) => {
+                        const rest = previous.filter((id) => !ids.includes(id));
+                        return checked ? [...rest, ...ids] : rest;
+                      });
+                    }}
+                  />
+                  {category}
+                </label>
+                <span className="muted">
+                  {count} / {ids.length}
+                </span>
+              </summary>
+              <div className="stack">
+                {items.map((product) => (
+                  <label key={product.id} className="check">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(product.id)}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setSelected((previous) =>
+                          checked
+                            ? [...previous, product.id]
+                            : previous.filter((id) => id !== product.id),
+                        );
+                      }}
+                    />
+                    {product.name}
+                  </label>
+                ))}
+              </div>
+            </details>
+          );
+        })}
       </fieldset>
       <p className="muted">
         Les produits cochés sont attribués à ce fournisseur pour les prochaines

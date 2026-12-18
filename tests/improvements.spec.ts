@@ -102,6 +102,22 @@ test('le CMS enregistre les produits et les liens choisis', async ({ page }) => 
   await expect(page.getByRole('link', { name: /Tout voir/ }).first()).toHaveAttribute('href', '/catalogue?collection=Nations');
 });
 
+test('un fournisseur peut recevoir une catégorie entière', async ({ page }) => {
+  await page.goto('/admin/fournisseurs');
+  await page.getByRole('button', { name: 'Ajouter un fournisseur' }).click();
+  await page.getByLabel('Nom du fournisseur').fill('Atelier catégorie');
+  await page.getByLabel('Toute la catégorie Survêtements').check();
+  await page
+    .getByRole('button', { name: 'Enregistrer le fournisseur' })
+    .click();
+  await expect(page.getByText('Fournisseur enregistré.')).toBeVisible();
+  await page.getByRole('button', { name: 'Modifier Atelier catégorie' }).click();
+  await expect(
+    page.getByLabel('Toute la catégorie Survêtements'),
+  ).toBeChecked();
+  await expect(page.getByLabel('Toute la catégorie Maillots')).not.toBeChecked();
+});
+
 test('répertoire fournisseur, WhatsApp fictif et association des nouvelles commandes', async ({
   page,
 }) => {
@@ -118,6 +134,11 @@ test('répertoire fournisseur, WhatsApp fictif et association des nouvelles comm
   ).toBeVisible();
   await page.getByLabel('Numéro WhatsApp').fill('+1 (202) 555-0123');
   await page
+    .locator('summary')
+    .filter({ hasText: /^Maillots/ })
+    .locator('.muted')
+    .click();
+  await page
     .getByRole('checkbox', { name: 'Maillot PSG Domicile 2 étoiles' })
     .check();
   await page
@@ -127,6 +148,11 @@ test('répertoire fournisseur, WhatsApp fictif et association des nouvelles comm
   await page.reload();
   await page.getByRole('button', { name: 'Modifier Atelier fictif' }).click();
   await expect(page.getByLabel('Numéro WhatsApp')).toHaveValue('+12025550123');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Maillots/ })
+    .locator('.muted')
+    .click();
   await expect(
     page.getByRole('checkbox', { name: 'Maillot PSG Domicile 2 étoiles' }),
   ).toBeChecked();
